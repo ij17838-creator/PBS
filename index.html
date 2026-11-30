@@ -404,6 +404,14 @@ details.card.later summary small{font-weight:400;color:var(--muted);margin-left:
 .va-btog small{color:var(--muted)}.va-btog.on{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 10%,var(--surface))}.va-btog.off{border-style:dashed}.va-btog:disabled{cursor:default;opacity:.75}
 .va-btog .va-sw{width:16px;height:16px;border-radius:4px}
 @media (max-width:900px){.va-bd-mid{grid-template-columns:minmax(0,1fr)}.va-bd-say{font-size:1.5rem}}
+.va-ch-s{display:none}
+.va-chart.sm .va-tick{font-size:12px}.va-chart.sm .va-phase{font-size:12.5px}
+@media (min-width:601px) and (max-width:860px){.va-cells{display:grid;grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.va-ch-l{display:none}.va-ch-s{display:block}
+  .va-cells{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding-bottom:6px;scrollbar-width:thin}
+  .va-cell{flex:0 0 82%;scroll-snap-align:start}
+  .va-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.va-chip{flex:0 0 auto}
+  .va-why>.hint:last-child{display:none}}
 .r-file{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface-2)}
 .r-thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--sunk)}
 .r-doc{width:64px;height:64px;display:grid;place-items:center;border-radius:8px;background:var(--sunk);font-family:var(--font-mono);font-weight:600;font-size:.8rem;color:var(--muted)}
@@ -3485,19 +3493,19 @@ function vaCalc(p){
 /* 그래프: 기초선(A)|중재(B), 축 제목·상황 제목·구분선·목표선·사건 메모(회기 메모)·켠 겹 */
 function vaLab(x,y,t,c,anchor,fs){const w=[...t].reduce((s,ch)=>s+(/[가-힣]/.test(ch)?fs:fs*0.62),0)+10;const bx=anchor==='end'?x-w+4:anchor==='middle'?x-w/2:x-6;
   return `<rect x="${bx}" y="${y-fs-1.5}" width="${w}" height="${fs+6}" rx="4" class="va-tbg"/><text x="${x}" y="${y}" text-anchor="${anchor}" class="${c}">${esc(t)}</text>`;}
-function vaChart(p,r,big){
-  const W=big?1240:780,H=big?720:380,L=62,R=24,T=48,Bm=52,pw=W-L-R,ph=H-T-Bm,fs=big?16.5:11.5;
+function vaChart(p,r,big,sm){
+  const W=big?1240:sm?420:780,H=big?720:sm?330:380,L=sm?34:62,R=sm?12:24,T=48,Bm=sm?36:52,pw=W-L-R,ph=H-T-Bm,fs=big?16.5:sm?13:11.5,hid=big?'b':sm?'s':'';
   const A=r.A,B=r.B,nA=r.nA,nB=r.nB,N=nA+nB,all=A.concat(B),on=vaUI.on;
   const goal=r.goal;let top=Math.max(1,...all,goal||0);
   const stp=top<=3?0.5:top<=10?1:top<=25?5:top<=50?10:Math.pow(10,Math.floor(Math.log10(top)));top=Math.ceil(top/stp)*stp+stp;
   const x=i=>L+pw*(i-0.5)/N,y=v=>T+ph-(v/top)*ph,pX=(x(nA)+x(nA+1))/2,lab=(a,b,t,c,an)=>vaLab(a,b,t,c,an,fs);
   const df=p.procs.define.data;
-  let g=`<defs><pattern id="va-hatch${big?'b':''}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--qc2)" fill-opacity=".08"/><line x1="0" y1="0" x2="0" y2="7" stroke="var(--qc2)" stroke-opacity=".45" stroke-width="2"/></pattern></defs>`;
+  let g=`<defs><pattern id="va-hatch${hid}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--qc2)" fill-opacity=".08"/><line x1="0" y1="0" x2="0" y2="7" stroke="var(--qc2)" stroke-opacity=".45" stroke-width="2"/></pattern></defs>`;
   for(let v=0;v<=top+1e-9;v+=stp)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="bl-grid"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" class="va-tick">${vaR2(v)}</text>`;
   g+=`<line x1="${L}" x2="${L}" y1="${T-6}" y2="${T+ph}" class="va-axis"/><line x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" class="va-axis"/>`;
-  const ev=Math.max(1,Math.ceil(N/(big?24:16)));for(let i=1;i<=N;i++)if(i%ev===0||i===1||i===N)g+=`<text x="${x(i)}" y="${T+ph+18}" text-anchor="middle" class="va-tick">${i}</text>`;
-  g+=`<text x="${L+pw/2}" y="${H-10}" text-anchor="middle" class="va-ttl">회기</text>`;
-  g+=`<text transform="translate(18 ${T+ph/2}) rotate(-90)" text-anchor="middle" class="va-ttl">${esc(df.name||'표적행동')}${r.sr.unit?` (${esc(r.sr.unit)}${r.sr.conv?' 환산':''})`:''}</text>`;
+  const ev=Math.max(1,Math.ceil(N/(big?24:sm?8:16)));for(let i=1;i<=N;i++)if(i%ev===0||i===1||i===N)g+=`<text x="${x(i)}" y="${T+ph+18}" text-anchor="middle" class="va-tick">${i}</text>`;
+  g+=`<text x="${L+pw/2}" y="${H-6}" text-anchor="middle" class="va-ttl">회기</text>`;
+  if(!sm)g+=`<text transform="translate(18 ${T+ph/2}) rotate(-90)" text-anchor="middle" class="va-ttl">${esc(df.name||'표적행동')}${r.sr.unit?` (${esc(r.sr.unit)}${r.sr.conv?' 환산':''})`:''}</text>`;
   g+=`<line x1="${pX}" x2="${pX}" y1="${T-26}" y2="${T+ph}" class="bl-phase"/><text x="${(L+pX)/2}" y="${T-22}" text-anchor="middle" class="va-phase">기초선 (A)</text><text x="${(pX+W-R)/2}" y="${T-22}" text-anchor="middle" class="va-phase">중재 (B)</text>`;
   const a=r.a,b=r.b;
   if(on.has('range')){
@@ -3507,7 +3515,7 @@ function vaChart(p,r,big){
     g+=lab(W-R-10,y(b.max)-8,`범위 ${vaR2(b.min)}~${vaR2(b.max)}`,'va-range-t','end');
   }
   if(on.has('overlap')){
-    g+=`<rect x="${pX}" width="${W-R-pX}" y="${y(a.max)}" height="${Math.max(2,y(a.min)-y(a.max))}" fill="url(#va-hatch${big?'b':''})"/><line x1="${L}" x2="${W-R}" y1="${y(a.max)}" y2="${y(a.max)}" class="va-ov-edge"/><line x1="${L}" x2="${W-R}" y1="${y(a.min)}" y2="${y(a.min)}" class="va-ov-edge"/>`;
+    g+=`<rect x="${pX}" width="${W-R-pX}" y="${y(a.max)}" height="${Math.max(2,y(a.min)-y(a.max))}" fill="url(#va-hatch${hid})"/><line x1="${L}" x2="${W-R}" y1="${y(a.max)}" y2="${y(a.max)}" class="va-ov-edge"/><line x1="${L}" x2="${W-R}" y1="${y(a.min)}" y2="${y(a.min)}" class="va-ov-edge"/>`;
     B.forEach((v,i)=>{if(v>=a.min&&v<=a.max)g+=`<circle cx="${x(nA+i+1)}" cy="${y(v)}" r="${big?13:10}" class="va-ring"/>`;});
     g+=lab(W-R-10,y(a.max)-8-(on.has('range')&&Math.abs(y(a.max)-y(b.max))<20?20:0),`기초선 범위 안 ${r.ovK}점 / ${nB}점 = ${r.ov}%`,'va-ov-t','end');
   }
@@ -3533,8 +3541,8 @@ function vaChart(p,r,big){
     return `<g class="bl-pt"><circle cx="${x(off+i+1)}" cy="${y(v)}" r="${rd}" class="bl-dot ${c}"/><title>${c==='b'?'중재':'기초선'} ${off+i+1}회기 · ${esc((s.date||'').slice(5).replace('-','/'))}: ${vaR2(v)}${s.mins?` (${esc(s.mins)}분)`:''}${s.note?' · '+esc(s.note):''}</title></g>`;}).join(''):'';
   g+=pl(0,A,'a')+pl(nA,B,'b');
   ses.forEach((s,i)=>{const t=String(s.note||'').trim();if(!t)return;const px=x(i+1),py=y(all[i])-(big?16:13);const tt=t.length>12?t.slice(0,11)+'…':t;
-    g+=`<g class="va-pin" data-act="va-pin" data-t="${esc(`${i+1}회기: ${t}`)}"><path d="M${px} ${py} l-6 -10 a7 7 0 1 1 12 0 z"/><circle cx="${px}" cy="${py-14}" r="2.6" fill="var(--surface-2)"/>${N<=20?lab(px+10,py-18,tt,'va-pin-t','start'):''}<title>${esc(t)}</title></g>`;});
-  return `<svg class="va-chart${big?' big':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc((df.name||'표적행동')+` 회기별 그래프: 기초선 ${nA}회기 평균 ${rnd(a.m)}, 중재 ${nB}회기 평균 ${rnd(b.m)}`)}">${g}</svg>`;
+    g+=`<g class="va-pin" data-act="va-pin" data-t="${esc(`${i+1}회기: ${t}`)}"><path d="M${px} ${py} l-6 -10 a7 7 0 1 1 12 0 z"/><circle cx="${px}" cy="${py-14}" r="2.6" fill="var(--surface-2)"/>${N<=20&&!sm?lab(px+10,py-18,tt,'va-pin-t','start'):''}<title>${esc(t)}</title></g>`;});
+  return `<svg class="va-chart${big?' big':''}${sm?' sm':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc((df.name||'표적행동')+` 회기별 그래프: 기초선 ${nA}회기 평균 ${rnd(a.m)}, 중재 ${nB}회기 평균 ${rnd(b.m)}`)}">${g}</svg>`;
 }
 const VA_ICON={
   level:'<path d="M2 8h8M12 15h8" stroke="var(--muted)" stroke-width="2.4" stroke-dasharray="4 2"/>',
@@ -3621,7 +3629,7 @@ function vaView(p){
   if(!p.procs.baseline.data.dir)return `<div class="va-verdict va-muted"><span class="va-tag" style="align-self:flex-start"><i></i>목표 방향이 필요해요</span><p class="va-say">이 행동을 줄이려는지 늘리려는지 골라 주세요. 방향을 알아야 좋아졌는지 판정할 수 있어요.</p><div class="va-next">${BL_DIRS.map(v=>`<button type="button" class="btn small" data-act="va-dir" data-v="${esc(v)}">${esc(v)}</button>`).join('')}<small class="muted">기초선의 '목표 방향'과 같은 칸이에요</small></div></div>`;
   return `${vaVerdict(r)}
     <div class="va-split"><div class="va-fig"><div class="va-legend"><span><i class="va-key a"></i>기초선</span><span><i class="va-key b"></i>중재</span>${r.goal!=null?'<span><i class="va-key g"></i>목표</span>':''}<span><i class="va-key p"></i>회기 메모</span></div>
-      ${vaChart(p,r,false)}<p class="va-cap"><b>그림 1.</b> ${esc(p.procs.define.data.name||'표적행동')}의 기초선(A)과 중재(B) 회기별 ${esc(p.procs.define.data.measure||'기록')}${r.sr.conv?`(${r.sr.per}분 기준 환산)`:''}. AB 설계.</p></div>
+      <div class="va-ch-l">${vaChart(p,r,false)}</div><div class="va-ch-s">${vaChart(p,r,false,true)}<p class="hint">핀을 누르면 메모가 보여요 · 가로로 돌리면 크게</p></div><p class="va-cap"><b>그림 1.</b> ${esc(p.procs.define.data.name||'표적행동')}의 기초선(A)과 중재(B) 회기별 ${esc(p.procs.define.data.measure||'기록')}${r.sr.conv?`(${r.sr.per}분 기준 환산)`:''}. AB 설계.</p></div>
       <aside class="va-why"><div><h3 class="h3">왜 그렇게 봤나요?</h3><p class="hint">칸을 누르면 그래프에 그 선이 켜져요</p></div><div class="va-cells">${vaCells(r)}</div>
       <p class="hint">한 가지만 보고 판단하지 않아요. 다섯 가지를 함께 본 결과가 위 판정이에요.</p></aside></div>
     ${vaMore(r)}${vaUI.big?vaBig(p,r):''}`;
@@ -8689,6 +8697,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-11-30-4',d:'2026-11-30',k:'web',t:'평가 화면 폰·탭에서 보기 편하게',items:['폰은 글자 큰 그래프를 따로','폰 근거 칸은 옆으로 넘겨 보기','탭 세로는 근거 칸 2줄']},
   {id:'2026-11-30-3',d:'2026-11-30',k:'web',t:'평가 그래프 보기 편하게',items:['30회기 넘으면 점을 작게','메모 핀 누르면 메모 내용','고대비에서 선 굵고 글자 진하게']},
   {id:'2026-11-30-2',d:'2026-11-30',k:'web',t:'평가 판정 헷갈림 줄이기',items:['목표 방향 안 골랐으면 평가에서 먼저 물음','판정이 달라진 기초선엔 \'기준이 바뀌었어요\' 한 줄','확정한 기초선은 그대로']},
   {id:'2026-11-30-1',d:'2026-11-30',k:'web',t:'평가 화면 시각적 분석',items:['맨 위 판정 카드와 다음 할 일 버튼','근거 다섯 칸 누르면 그래프에 선','기초선 안정은 교재대로 평균 ±15%','계산이 틀어지면 \'계산 안 함\'+이유','믿기 어려운 값엔 주의 표시','관찰 시간 다르면 같은 분으로 환산','전자칠판용 크게 보기']},
