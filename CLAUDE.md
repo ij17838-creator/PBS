@@ -6,3 +6,4 @@
 - 사용자가 요청하지 않은 기존 코드·기능은 건드리지 않는다.
 - 사용자에게 보이는 변화를 `main`에 올릴 때는 `index.html`의 `NOTICES` 맨 앞에 공지 항목을 넣는다(앱 안 '공지'에 보임).
   - android 폴더를 바꿨으면 `k:'apk'`, `PbsCounterPlugin`의 `ver`를 올리고 그 값을 `need`에 적는다. index.html만이면 `k:'web'`.
+- 작업 전 `POSTMORTEM.md` 게이트 중 이번 변경에 해당하는 것만 확인한다. 평가·기초선 계산·판정·그래프를 바꿨으면 반영 전 `node scripts/va-check.mjs`가 통과해야 한다(G-001).
