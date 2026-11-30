@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" 2>/dev/null && [ -d .githooks ] && git config core.hooksPath .githooks && chmod +x .githooks/* 2>/dev/null; exit 0"
+          }
+        ]
+      }
+    ]
+  }
+}

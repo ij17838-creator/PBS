@@ -7,3 +7,5 @@
 - 사용자에게 보이는 변화를 `main`에 올릴 때는 `index.html`의 `NOTICES` 맨 앞에 공지 항목을 넣는다(앱 안 '공지'에 보임).
   - android 폴더를 바꿨으면 `k:'apk'`, `PbsCounterPlugin`의 `ver`를 올리고 그 값을 `need`에 적는다. index.html만이면 `k:'web'`.
 - 작업 전 `POSTMORTEM.md` 게이트 중 이번 변경에 해당하는 것만 확인한다. 평가·기초선 계산·판정·그래프를 바꿨으면 반영 전 `node scripts/va-check.mjs`가 통과해야 한다(G-001).
+- 앱 코드를 고치거나 더하기 전에 `pbs-precheck` 스킬로 사전 점검부터 한다(작은 수정은 짧게).
+  - 커밋 전 자동 검사가 켜져 있는지 확인: `git config core.hooksPath`가 `.githooks`가 아니면 `git config core.hooksPath .githooks` (G-003).
