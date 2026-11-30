@@ -351,6 +351,8 @@ details.card.later summary small{font-weight:400;color:var(--muted);margin-left:
 .va-dz-row{display:flex;flex-wrap:wrap;gap:6px}
 .va-dwarn{margin:-4px 0 10px;padding:8px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:.88rem}
 .va-dnote{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--sunk);font-size:.88rem}
+.va-off{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0 0;font-size:.8rem;color:var(--muted)}.va-off-i{font-weight:700}
+.va-off-i.va-jump-t{color:var(--qc4)}.va-off-i.va-ov-t{color:var(--qc2)}.va-off-i.va-trend-t{color:var(--qc3)}.va-off-i.va-range-t{color:var(--qc1)}.va-off-i.va-goal-t{color:var(--ok)}.va-off-i.va-pin-t{color:var(--c)}
 .va-bar.a{fill:var(--ser-a);fill-opacity:.75}.va-bar.b{fill:var(--ser-b);fill-opacity:.8}
 @media (max-width:600px){.va-dgrid{grid-template-columns:minmax(0,1fr)}}.va-dz.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .va-fig{display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -3503,6 +3505,19 @@ function vaCalc(p){
   return r;
 }
 /* 그래프: 기초선(A)|중재(B), 축 제목·상황 제목·구분선·목표선·사건 메모(회기 메모)·켠 겹 */
+/* 그래프 글자 자리 잡기: 중요한 글자부터 놓고, 다른 글자·자료점과 겹치면 위아래로 옮겨 본다. 자리가 없으면 그래프 아래 목록으로 */
+const VA_LPRI={'va-jump-t':1,'va-ov-t':2,'va-trend-t':3,'va-range-t':4,'va-level-t':5,'va-goal-t':6,'va-pin-t':7};
+function vaPlace(LB,pts,fs,top,bot,W){
+  const box=(x,y,t,an)=>{const w=[...t].reduce((s,ch)=>s+(/[가-힣]/.test(ch)?fs:fs*0.62),0)+10;return {x0:an==='end'?x-w+4:an==='middle'?x-w/2:x-6,y0:y-fs-1.5,w,h:fs+6};};
+  const hit=(a,b)=>a.x0<b.x0+b.w&&b.x0<a.x0+a.w&&a.y0<b.y0+b.h&&b.y0<a.y0+a.h;
+  const used=pts.map(([x,y,r])=>({x0:x-r-1,y0:y-r-1,w:2*r+2,h:2*r+2}));let g='';const off=[];
+  LB.map((l,i)=>[l,i]).sort((a,b)=>(VA_LPRI[a[0][3]]||9)-(VA_LPRI[b[0][3]]||9)||a[1]-b[1]).forEach(([[x,y,t,c,an]])=>{
+    const st=fs+5;let ok=null;
+    for(const k of [0,-1,1,-2,2,-3,3,-4,4]){const yy=y+k*st;const b=box(x,yy,t,an);if(b.y0<top-28||b.y0+b.h>bot+2||b.x0<0||b.x0+b.w>W)continue;if(!used.some(u=>hit(u,b))){ok=[yy,b];break;}}
+    if(!ok){off.push([t,c]);return;}used.push(ok[1]);g+=vaLab(x,ok[0],t,c,an,fs);});
+  return {g,off};
+}
+function vaOff(off){return off.length?`<p class="va-off"><span>그래프에 자리가 없어 여기 적어요:</span>${off.map(([t,c])=>`<span class="va-off-i ${c}">${esc(t)}</span>`).join('')}</p>`:'';}
 function vaLab(x,y,t,c,anchor,fs){const w=[...t].reduce((s,ch)=>s+(/[가-힣]/.test(ch)?fs:fs*0.62),0)+10;const bx=anchor==='end'?x-w+4:anchor==='middle'?x-w/2:x-6;
   return `<rect x="${bx}" y="${y-fs-1.5}" width="${w}" height="${fs+6}" rx="4" class="va-tbg"/><text x="${x}" y="${y}" text-anchor="${anchor}" class="${c}">${esc(t)}</text>`;}
 function vaChart(p,r,big,sm){
@@ -3510,7 +3525,7 @@ function vaChart(p,r,big,sm){
   const A=r.A,B=r.B,nA=r.nA,nB=r.nB,N=nA+nB,all=A.concat(B),on=vaUI.on;
   const goal=r.goal;let top=Math.max(1,...all,goal||0);
   const stp=top<=3?0.5:top<=10?1:top<=25?5:top<=50?10:Math.pow(10,Math.floor(Math.log10(top)));top=Math.ceil(top/stp)*stp+stp;
-  const Z=big?26:sm?14:16,x=i=>L+pw*(i-0.5)/N,y=v=>T+ph-Z-(v/top)*(ph-Z),pX=(x(nA)+x(nA+1))/2,lab=(a,b,t,c,an)=>vaLab(a,b,t,c,an,fs);
+  const Z=big?26:sm?14:16,x=i=>L+pw*(i-0.5)/N,y=v=>T+ph-Z-(v/top)*(ph-Z),pX=(x(nA)+x(nA+1))/2,LB=[],lab=(a,b,t,c,an)=>{LB.push([a,b,t,c,an]);return '';};
   const df=p.procs.define.data;
   let g=`<defs><pattern id="va-hatch${hid}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--qc2)" fill-opacity=".08"/><line x1="0" y1="0" x2="0" y2="7" stroke="var(--qc2)" stroke-opacity=".45" stroke-width="2"/></pattern></defs>`;
   for(let v=0;v<=top+1e-9;v+=stp)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="bl-grid"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" class="va-tick">${vaR2(v)}</text>`;
@@ -3554,7 +3569,8 @@ function vaChart(p,r,big,sm){
   g+=pl(0,A,'a')+pl(nA,B,'b');
   ses.forEach((s,i)=>{const t=String(s.note||'').trim();if(!t)return;const px=x(i+1),py=y(all[i])-(big?16:13);const tt=t.length>12?t.slice(0,11)+'…':t;
     g+=`<g class="va-pin" data-act="va-pin" data-t="${esc(`${i+1}회기: ${t}`)}"><path d="M${px} ${py} l-6 -10 a7 7 0 1 1 12 0 z"/><circle cx="${px}" cy="${py-14}" r="2.6" fill="var(--surface-2)"/>${N<=20&&!sm?lab(px+10,py-18,tt,'va-pin-t','start'):''}<title>${esc(t)}</title></g>`;});
-  return `<svg class="va-chart${big?' big':''}${sm?' sm':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc((df.name||'표적행동')+` 회기별 그래프: 기초선 ${nA}회기 평균 ${rnd(a.m)}, 중재 ${nB}회기 평균 ${rnd(b.m)}`)}">${g}</svg>`;
+  const pl0=vaPlace(LB,all.map((v,k)=>[x(k+1),y(v),rd+1]),fs,T,T+ph,W);g+=pl0.g;
+  return `<svg class="va-chart${big?' big':''}${sm?' sm':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc((df.name||'표적행동')+` 회기별 그래프: 기초선 ${nA}회기 평균 ${rnd(a.m)}, 중재 ${nB}회기 평균 ${rnd(b.m)}`)}">${g}</svg>${vaOff(pl0.off)}`;
 }
 const VA_ICON={
   level:'<path d="M2 8h8M12 15h8" stroke="var(--muted)" stroke-width="2.4" stroke-dasharray="4 2"/>',
@@ -3732,7 +3748,7 @@ function vaChartAbab(p,r,sm){
   const W=sm?420:780,H=sm?330:380,L=sm?34:62,R=sm?12:24,T=48,Bm=sm?36:52,pw=W-L-R,ph=H-T-Bm,fs=sm?13:11.5;
   const P=r.P.filter(x=>x.v.length),all=[].concat(...P.map(x=>x.v)),N=all.length,goal=r.goal,on=vaUI.on;
   let top=Math.max(1,...all,goal||0);const stp=top<=3?0.5:top<=10?1:top<=25?5:top<=50?10:Math.pow(10,Math.floor(Math.log10(top)));top=Math.ceil(top/stp)*stp+stp;
-  const Z=sm?14:16,x=i=>L+pw*(i-0.5)/N,y=v=>T+ph-Z-(v/top)*(ph-Z),lab=(a,b,t,c,an)=>vaLab(a,b,t,c,an,fs),df=p.procs.define.data;
+  const Z=sm?14:16,x=i=>L+pw*(i-0.5)/N,y=v=>T+ph-Z-(v/top)*(ph-Z),LB=[],lab=(a,b,t,c,an)=>{LB.push([a,b,t,c,an]);return '';},df=p.procs.define.data;
   let g=`<defs><marker id="va-ah${sm?'s':''}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--qc3)"/></marker></defs>`;
   for(let v=0;v<=top+1e-9;v+=stp)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="bl-grid"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" class="va-tick">${vaR2(v)}</text>`;
   g+=`<line x1="${L}" x2="${L}" y1="${T-6}" y2="${T+ph}" class="va-axis"/><line x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" class="va-axis"/>`;
@@ -3752,7 +3768,8 @@ function vaChartAbab(p,r,sm){
     g+=`<path d="M${xa+18} ${ya} Q ${(xa+xb)/2} ${cy} ${xb-18} ${yb}" class="va-trend" fill="none" marker-end="url(#va-ah${sm?'s':''})"/>`+lab((xa+xb)/2,cy+2,`${c.ok?'✓':'✗'} ${c.toB?(r.dec?'줄어듦':'늘어남'):(r.dec?'다시 늘어남':'다시 줄어듦')}`,'va-trend-t','middle');});
   ses.forEach(([i,v,z])=>{const t=String(z.note||'').trim();if(!t)return;const px=x(i),py=y(v)-13;
     g+=`<g class="va-pin" data-act="va-pin" data-t="${esc(`${i}회기: ${t}`)}"><path d="M${px} ${py} l-6 -10 a7 7 0 1 1 12 0 z"/><circle cx="${px}" cy="${py-14}" r="2.6" fill="var(--surface-2)"/><title>${esc(t)}</title></g>`;});
-  return `<svg class="va-chart${sm?' sm':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc((df.name||'표적행동')+' ABAB 그래프: '+P.map(q=>`${q.nm} ${q.k} 평균 ${rnd(q.m)}`).join(', '))}">${g}</svg>`;
+  const pl0=vaPlace(LB,ses.map(([i,v])=>[x(i),y(v),(N>30?3.5:5)+1]),fs,T,T+ph,W);g+=pl0.g;
+  return `<svg class="va-chart${sm?' sm':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc((df.name||'표적행동')+' ABAB 그래프: '+P.map(q=>`${q.nm} ${q.k} 평균 ${rnd(q.m)}`).join(', '))}">${g}</svg>${vaOff(pl0.off)}`;
 }
 function vaViewAbab(p){
   const r=vaCalcAbab(p);
@@ -8850,6 +8867,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-11-30-8',d:'2026-11-30',k:'web',t:'평가 그래프 글자 겹침 줄임',items:['선을 다 켜도 글자끼리 안 겹치게','점과 겹치면 위아래로 비켜 놓음','자리가 없으면 그래프 아래에 적음']},
   {id:'2026-11-30-7',d:'2026-11-30',k:'web',t:'평가 그래프 자동 선택·바꾸기',items:['설계 틀을 자료 보고 자동으로 고름','고른 이유를 한 줄로 보여 줌','다른 형식으로 보기: 틀·그래프 모양','누적·단계 평균 막대는 보기용','판정은 늘 꺾은선 기준','자료와 안 맞는 틀이면 알림']},
   {id:'2026-11-30-6',d:'2026-11-30',k:'web',t:'평가 그래프 0을 축에서 띄움',items:['0 값이 가로축에 묻히지 않게','평가(시각적 분석) 그래프만']},
   {id:'2026-11-30-5',d:'2026-11-30',k:'web',t:'평가에 ABAB 설계 추가',items:['평가 맨 위 설계 틀: AB·ABAB','ABAB면 중재 회기마다 단계 칸','새 회기는 앞 회기 단계 그대로','바뀔 때마다 따라 바뀌었나 3번 중 몇 번','변화 문장도 ABAB로']},
