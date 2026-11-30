@@ -14,7 +14,7 @@ const GOLDEN = path.join(here, 'va-golden.json');
 // 꺼낼 이름: 상수 줄과 함수
 const LINES = ['const esc=', 'const BL_MIN=', 'const BL_DIRS=', 'const VA_STAB=', 'const VA_OV=', 'const vaUI=', 'const AB_PH=', 'const VA_CHARTS=', 'const VA_LPRI='];
 const FUNCS = ['blNum', 'blSorted', 'blVals', 'blDir', 'blStats', 'rnd', 'unitShort', 'vaR2', 'vaMean', 'vaMed', 'vaSplit',
-  'vaSeries', 'vaCalc', 'vaHasPh', 'vaDesign', 'vaChartMode', 'vaChartAlt', 'vaCalcAbab', 'vaPlace', 'vaOff', 'vaLab', 'vaChart', 'vaChartAbab', 'blJudge', 'blWasStable', 'blJudge0', 'evSentence', 'evSentenceAbab'];
+  'vaSeries', 'vaCalc', 'vaHasPh', 'vaDesign', 'vaChartMode', 'vaChartAlt', 'vaCalcAbab', 'vaTW', 'vaPlace', 'vaOff', 'vaLab', 'vaChart', 'vaChartAbab', 'blJudge', 'blWasStable', 'blJudge0', 'evSentence', 'evSentenceAbab'];
 
 function grabLine(prefix) {
   const i = html.indexOf('\n' + prefix);

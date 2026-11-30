@@ -3508,7 +3508,7 @@ function vaCalc(p){
 /* 그래프 글자 자리 잡기: 중요한 글자부터 놓고, 다른 글자·자료점과 겹치면 위아래로 옮겨 본다. 자리가 없으면 그래프 아래 목록으로 */
 const VA_LPRI={'va-jump-t':1,'va-ov-t':2,'va-trend-t':3,'va-range-t':4,'va-level-t':5,'va-goal-t':6,'va-pin-t':7};
 function vaPlace(LB,pts,fs,top,bot,W){
-  const box=(x,y,t,an)=>{const w=[...t].reduce((s,ch)=>s+(/[가-힣]/.test(ch)?fs:fs*0.62),0)+10;return {x0:an==='end'?x-w+4:an==='middle'?x-w/2:x-6,y0:y-fs-1.5,w,h:fs+6};};
+  const box=(x,y,t,an)=>{const w=vaTW(t,fs);return {x0:an==='end'?x-w+4:an==='middle'?x-w/2:x-6,y0:y-fs-1.5,w,h:fs+6};};
   const hit=(a,b)=>a.x0<b.x0+b.w&&b.x0<a.x0+a.w&&a.y0<b.y0+b.h&&b.y0<a.y0+a.h;
   const used=pts.map(([x,y,r])=>({x0:x-r-1,y0:y-r-1,w:2*r+2,h:2*r+2}));let g='';const off=[];
   LB.map((l,i)=>[l,i]).sort((a,b)=>(VA_LPRI[a[0][3]]||9)-(VA_LPRI[b[0][3]]||9)||a[1]-b[1]).forEach(([[x,y,t,c,an]])=>{
@@ -3518,7 +3518,14 @@ function vaPlace(LB,pts,fs,top,bot,W){
   return {g,off};
 }
 function vaOff(off){return off.length?`<p class="va-off"><span>그래프에 자리가 없어 여기 적어요:</span>${off.map(([t,c])=>`<span class="va-off-i ${c}">${esc(t)}</span>`).join('')}</p>`:'';}
-function vaLab(x,y,t,c,anchor,fs){const w=[...t].reduce((s,ch)=>s+(/[가-힣]/.test(ch)?fs:fs*0.62),0)+10;const bx=anchor==='end'?x-w+4:anchor==='middle'?x-w/2:x-6;
+/* 글자 폭 어림(자리 잡기용): 한글 0.92em, 숫자·영문 0.58em, 빈칸·문장부호 0.32em */
+function vaTW(t,fs){return [...String(t)].reduce((s,ch)=>s+fs*(/[가-힣]/.test(ch)?0.92:/[\s.,·:()~\-+/%]/.test(ch)?0.32:0.58),0)+10;}
+/* 그린 뒤 실제 글자 폭에 맞춰 바탕 상자를 줄이거나 늘림 */
+function vaFit(){document.querySelectorAll('svg.va-chart rect.va-tbg:not([data-fit])').forEach(r=>{const t=r.nextElementSibling;if(!t||t.tagName.toLowerCase()!=='text')return;let b;try{b=t.getBBox();}catch(e){return;}if(!b||!b.width)return;
+  r.setAttribute('x',b.x-4);r.setAttribute('width',b.width+8);r.setAttribute('y',b.y-1);r.setAttribute('height',b.height+2);r.setAttribute('data-fit','1');});}
+let vaFitQ=0;const vaFitSoon=()=>{if(vaFitQ)return;vaFitQ=1;requestAnimationFrame(()=>{vaFitQ=0;vaFit();});};
+try{new MutationObserver(vaFitSoon).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener('resize',vaFitSoon);}catch(e){}
+function vaLab(x,y,t,c,anchor,fs){const w=vaTW(t,fs);const bx=anchor==='end'?x-w+4:anchor==='middle'?x-w/2:x-6;
   return `<rect x="${bx}" y="${y-fs-1.5}" width="${w}" height="${fs+6}" rx="4" class="va-tbg"/><text x="${x}" y="${y}" text-anchor="${anchor}" class="${c}">${esc(t)}</text>`;}
 function vaChart(p,r,big,sm){
   const W=big?1240:sm?420:780,H=big?720:sm?330:380,L=sm?34:62,R=sm?12:24,T=48,Bm=sm?36:52,pw=W-L-R,ph=H-T-Bm,fs=big?16.5:sm?13:11.5,hid=big?'b':sm?'s':'';
@@ -8867,6 +8874,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-11-30-9',d:'2026-11-30',k:'web',t:'그래프 글자 바탕 칸을 글자에 맞게',items:['평가 그래프 글자 뒤 흰 칸이 글자 길이만큼만','화면 크기가 바뀌어도 다시 맞춤']},
   {id:'2026-11-30-8',d:'2026-11-30',k:'web',t:'평가 그래프 글자 겹침 줄임',items:['선을 다 켜도 글자끼리 안 겹치게','점과 겹치면 위아래로 비켜 놓음','자리가 없으면 그래프 아래에 적음']},
   {id:'2026-11-30-7',d:'2026-11-30',k:'web',t:'평가 그래프 자동 선택·바꾸기',items:['설계 틀을 자료 보고 자동으로 고름','고른 이유를 한 줄로 보여 줌','다른 형식으로 보기: 틀·그래프 모양','누적·단계 평균 막대는 보기용','판정은 늘 꺾은선 기준','자료와 안 맞는 틀이면 알림']},
   {id:'2026-11-30-6',d:'2026-11-30',k:'web',t:'평가 그래프 0을 축에서 띄움',items:['0 값이 가로축에 묻히지 않게','평가(시각적 분석) 그래프만']},
