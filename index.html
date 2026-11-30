@@ -3247,7 +3247,7 @@ function hypoSentence(p,h){
 /* 2. baseline (기초선 측정)
    회기 기록은 id 목록: 기초선 = baseline.data.sessions, 중재 = intervene.data.sessions (항목: date·time·mins·setting·value·observer·note).
    입력칸 data-f: 기초선 칸 'base:칸', 회기 'ses:bl|iv:id:칸'. 측정 방법·단위는 표적행동 정의에서 가져온다. */
-const BL_MIN=3,BL_GOOD=5,BL_BAND=0.15,BL_TREND=0.25;/* 믿을 만한 회기 수 기준 3~5, 안정 범위(교재: 평균 ±15% 안에 80% 이상, 2026-11-30), 추세 판단 폭 */
+const BL_MIN=3,BL_GOOD=5,BL_BAND=0.15,BL_TREND=0.25,BL_RULE_DAY='2026-11-30';/* 믿을 만한 회기 수 기준 3~5, 안정 범위(교재: 평균 ±15% 안에 80% 이상, 2026-11-30), 추세 판단 폭 */
 const BL_DIRS=['줄이기','늘리기'];
 /* 기본 회기 길이(분, 2026-11-26): 관찰 시간을 따로 안 정했으면 새 회기에 이 값. 설정 '기본 회기 길이'(pbs-ses-min, 계정 저장), 기본 15 */
 const SES_MIN_KEY='pbs-ses-min',SES_MIN_DEF=15,SES_MINS=[5,10,15,20,30,40,45,60];
@@ -3273,7 +3273,12 @@ function blStats(vals){
 }
 function blDir(p){return p.procs.baseline.data.dir||'줄이기';}
 /* 기초선 판단: 회기 수 → 추세 → 변동 순으로 하나만 크게 알린다 */
-function blJudge(p){
+function blJudge(p){const j=blJudge0(p);if(j.cls!=='ok'&&/±15%/.test(j.msg)&&blWasStable(p))j.msg+=` ※ ${BL_RULE_DAY.slice(5).replace('-','/')}부터 교재 기준(평균 ±15%)으로 바뀌어 예전 '안정' 판정이 달라졌어요.${p.procs.baseline.data.fixed?' 확정한 기초선은 그대로예요.':''}`;return j;}
+/* 예전 기준(중앙값 ±25%)으로는 안정이었고, 기준을 바꾸기 전에 기록·확정한 기초선인지 */
+function blWasStable(p){const bd=p.procs.baseline.data,v=blVals(bd.sessions),n=v.length;if(n<BL_MIN)return false;
+  const old=(bd.fixed&&(bd.fixedAt||'')<BL_RULE_DAY)||bd.sessions.some(x=>x.date&&x.date<BL_RULE_DAY);if(!old)return false;
+  const st=blStats(v);return st.median?v.filter(x=>Math.abs(x-st.median)<=st.median*0.25+1e-9).length/n>=0.8:v.every(x=>x===0);}
+function blJudge0(p){
   const st=blStats(blVals(p.procs.baseline.data.sessions));const dec=blDir(p)!=='늘리기';
   if(st.n<BL_MIN)return {cls:'muted',msg:`값이 있는 회기가 ${st.n}개입니다. 기초선은 ${BL_MIN}~${BL_GOOD}회기면 믿을 만합니다. 최소 ${BL_MIN}회기 측정하세요.`};
   const better=st.trend===(dec?'down':'up'),worse=st.trend===(dec?'up':'down');
@@ -3377,7 +3382,7 @@ function viewBaseline(p){
     <label class="field"><span>메모</span><textarea id="bl-note" data-f="base:note" rows="3" placeholder="예: 3회기는 행사로 수업 시간이 짧았음">${esc(bd.note)}</textarea></label>
   </section>
   <section class="card"><h2 class="h3">목표 기준</h2>
-    <fieldset class="field"><legend>목표 방향</legend><div class="chips">${BL_DIRS.map(v=>chip('bldir',v,bd.dir===v,'b')).join('')}</div><p class="hint">미선택 시 줄이기</p></fieldset>
+    <fieldset class="field"><legend>목표 방향</legend><div class="chips">${BL_DIRS.map(v=>chip('bldir',v,bd.dir===v,'b')).join('')}</div><p class="hint">평가 판정에 필요해요(안 고르면 평가에서 먼저 물어요)</p></fieldset>
     <div class="two">
       <label class="field"><span>목표 값 <small>그래프에 목표선으로 표시</small></span><span class="bl-val-in"><input id="bl-goal" data-f="base:goal" value="${esc(bd.goal)}" inputmode="decimal" placeholder="${esc(p.procs.define.data.unit||'숫자')}"><button type="button" class="btn small" data-act="bl-goal">평균 기준 제안</button></span></label>
       <label class="field"><span>달성 기준</span><textarea rows="1" class="one" id="bl-goalnote" data-f="base:goalNote" placeholder="예: 3회기 연속 목표 값 이하">${esc(bd.goalNote)}</textarea></label>
@@ -3611,6 +3616,7 @@ function vaBig(p,r){
 function vaView(p){
   const r=vaCalc(p);
   if(!r.ok)return `<p class="muted">${!r.nA?'기초선 회기 기록이 아직 없습니다.':'중재 회기 기록이 아직 없습니다. 중재 실행 기록에서 회기를 추가하세요.'}</p>`;
+  if(!p.procs.baseline.data.dir)return `<div class="va-verdict va-muted"><span class="va-tag" style="align-self:flex-start"><i></i>목표 방향이 필요해요</span><p class="va-say">이 행동을 줄이려는지 늘리려는지 골라 주세요. 방향을 알아야 좋아졌는지 판정할 수 있어요.</p><div class="va-next">${BL_DIRS.map(v=>`<button type="button" class="btn small" data-act="va-dir" data-v="${esc(v)}">${esc(v)}</button>`).join('')}<small class="muted">기초선의 '목표 방향'과 같은 칸이에요</small></div></div>`;
   return `${vaVerdict(r)}
     <div class="va-split"><div class="va-fig"><div class="va-legend"><span><i class="va-key a"></i>기초선</span><span><i class="va-key b"></i>중재</span>${r.goal!=null?'<span><i class="va-key g"></i>목표</span>':''}<span><i class="va-key p"></i>회기 메모</span></div>
       ${vaChart(p,r,false)}<p class="va-cap"><b>그림 1.</b> ${esc(p.procs.define.data.name||'표적행동')}의 기초선(A)과 중재(B) 회기별 ${esc(p.procs.define.data.measure||'기록')}${r.sr.conv?`(${r.sr.per}분 기준 환산)`:''}. AB 설계.</p></div>
@@ -4461,12 +4467,13 @@ const actions={
   'bl-unfix':()=>{const p=curProject();p.procs.baseline.data.fixed=false;touch(p,'baseline');saveNow();refreshBl(p);toast('기초선 확정을 풀었습니다');},
   'va-tog':el=>{const k=el.dataset.k;vaUI.on.has(k)?vaUI.on.delete(k):vaUI.on.add(k);vaRefresh();},
   'va-more':el=>{vaUI.more=!vaUI.more;const d=el.closest('details');if(d)d.open=vaUI.more;},
+  'va-dir':el=>{const p=curProject();p.procs.baseline.data.dir=el.dataset.v;touch(p,'baseline');saveNow();const y=window.scrollY;render();window.scrollTo(0,y);toast(`목표 방향을 '${el.dataset.v}'로 정했습니다`);},
   'va-big':()=>{vaUI.big=!vaUI.big;vaRefresh();},
   'va-next':el=>{const p=curProject();const v=el.dataset.v;vaUI.big=false;
     if(v==='bl'){go('proc',{proc:'baseline'});return;}
     const d=p.procs.evaluate.data;d.decPick=v;touch(p,'evaluate');saveNow();const y=window.scrollY;render();window.scrollTo(0,y);toast(`결정을 '${v}'(으)로 골랐습니다. 아래 결정 칸에 이유를 적으세요`);},
   'ev-fill':()=>{
-    const p=curProject();const t=evSentence(p);if(!t)return;evPut(p,t);/* 수치 근거 변화 문장(규칙으로 작성) */
+    const p=curProject();const t=evSentence(p);if(!t){if(!p.procs.baseline.data.dir)toast('먼저 목표 방향(줄이기·늘리기)을 골라 주세요');return;}evPut(p,t);/* 수치 근거 변화 문장(규칙으로 작성) */
   },
   'r-add':el=>{
     const p=curProject();const d=ratingData(p);const id=uid('r');
@@ -8535,6 +8542,7 @@ function ivAutoView(p){
 
 /* 평가: 수치 근거로 변화 문장 쓰기(규칙) + AI 문장 */
 function evSentence(p){
+  if(!p.procs.baseline.data.dir)return '';
   const vr=vaCalc(p);const A=vr.A,B=vr.B;
   const a=blStats(A),b=blStats(B);if(!a.n||!b.n)return '';
   const df=p.procs.define.data;const u=vr.sr.conv?' 회':(unitShort(df.unit)?' '+unitShort(df.unit):'');const dec=blDir(p)!=='늘리기';const nm=df.name?`「${df.name}」`:'표적행동';
@@ -8678,6 +8686,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-11-30-2',d:'2026-11-30',k:'web',t:'평가 판정 헷갈림 줄이기',items:['목표 방향 안 골랐으면 평가에서 먼저 물음','기준 바뀌어 기초선 판정이 달라지면 한 줄 알림','확정한 기초선은 그대로']},
   {id:'2026-11-30-1',d:'2026-11-30',k:'web',t:'평가 화면 시각적 분석',items:['맨 위 판정 카드와 다음 할 일 버튼','근거 다섯 칸 누르면 그래프에 선','기초선 안정은 교재대로 평균 ±15%','계산이 틀어지면 \'계산 안 함\'+이유','믿기 어려운 값엔 주의 표시','관찰 시간 다르면 같은 분으로 환산','전자칠판용 크게 보기']},
   {id:'2026-11-28-1',d:'2026-11-28',k:'web',t:'AI 도우미에 클로드 추가',items:['AI 설정 모델에 Claude Opus·Claude Sonnet','클로드는 내 Anthropic API 키를 넣어 사용(이 기기에만 저장)','요금은 Anthropic 콘솔 계정으로, 제미나이는 그대로']},
   {id:'2026-11-27-6',d:'2026-11-27',k:'web',t:'입력칸 커서 작고 얇게',items:['PC 입력칸 커서를 입력 글자와 같은 크기로','흰 테두리는 그대로라 계속 잘 보임']},
