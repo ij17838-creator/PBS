@@ -362,6 +362,8 @@ details.card.later summary small{font-weight:400;color:var(--muted);margin-left:
 .va-chart.big .va-tick{font-size:15px}.va-chart.big .va-ttl{font-size:16px}.va-chart.big .va-phase{font-size:18px}
 .va-chart.big :is(.va-level-t,.va-trend-t,.va-range-t,.va-ov-t,.va-jump-t){font-size:16.5px}.va-chart.big :is(.va-pin-t,.va-goal-t){font-size:14px}
 .va-chart.big .bl-line{stroke-width:3.5}
+.va-pin{cursor:pointer}
+:root.hc .va-chart .bl-line{stroke-width:3}:root.hc .va-level,:root.hc .va-trend,:root.hc .va-goal{stroke-width:3}:root.hc .va-range{stroke:var(--qc1);stroke-opacity:1;stroke-width:1.5}:root.hc .va-chart text{font-weight:700}
 .va-why{display:flex;flex-direction:column;gap:10px;min-width:0}
 .va-cells{display:flex;flex-direction:column;gap:8px}
 .va-cell{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font:inherit;color:inherit;cursor:pointer;width:100%;min-height:56px}
@@ -3526,12 +3528,12 @@ function vaChart(p,r,big){
     g+=`<path d="M${xa+7} ${ya} H${pX} V${yb} H${xb-7}" class="va-jump"/><circle cx="${xa}" cy="${ya}" r="${big?13:10}" class="va-jump"/><circle cx="${xb}" cy="${yb}" r="${big?13:10}" class="va-jump"/>`;
     g+=lab(pX-14,y(Math.min(r.lastA,r.firstB)-top*0.04),`즉각 변화 ${vaR2(r.lastA)} → ${vaR2(r.firstB)} (${r.jump>0?'+':''}${r.jump}${r.jumpPct!=null?', '+r.jumpPct+'%':''})`,'va-jump-t','end');
   }
-  const ses=r.sr.SA.concat(r.sr.SB),rd=big?7:5;
+  const ses=r.sr.SA.concat(r.sr.SB),rd=(big?7:5)*(N>30?0.7:1);
   const pl=(off,list,c)=>list.length?`<polyline points="${list.map((v,i)=>`${x(off+i+1)},${y(v)}`).join(' ')}" class="bl-line ${c}"/>`+list.map((v,i)=>{const s=ses[off+i];
     return `<g class="bl-pt"><circle cx="${x(off+i+1)}" cy="${y(v)}" r="${rd}" class="bl-dot ${c}"/><title>${c==='b'?'중재':'기초선'} ${off+i+1}회기 · ${esc((s.date||'').slice(5).replace('-','/'))}: ${vaR2(v)}${s.mins?` (${esc(s.mins)}분)`:''}${s.note?' · '+esc(s.note):''}</title></g>`;}).join(''):'';
   g+=pl(0,A,'a')+pl(nA,B,'b');
   ses.forEach((s,i)=>{const t=String(s.note||'').trim();if(!t)return;const px=x(i+1),py=y(all[i])-(big?16:13);const tt=t.length>12?t.slice(0,11)+'…':t;
-    g+=`<g class="va-pin"><path d="M${px} ${py} l-6 -10 a7 7 0 1 1 12 0 z"/><circle cx="${px}" cy="${py-14}" r="2.6" fill="var(--surface-2)"/>${N<=20?lab(px+10,py-18,tt,'va-pin-t','start'):''}<title>${esc(t)}</title></g>`;});
+    g+=`<g class="va-pin" data-act="va-pin" data-t="${esc(`${i+1}회기: ${t}`)}"><path d="M${px} ${py} l-6 -10 a7 7 0 1 1 12 0 z"/><circle cx="${px}" cy="${py-14}" r="2.6" fill="var(--surface-2)"/>${N<=20?lab(px+10,py-18,tt,'va-pin-t','start'):''}<title>${esc(t)}</title></g>`;});
   return `<svg class="va-chart${big?' big':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc((df.name||'표적행동')+` 회기별 그래프: 기초선 ${nA}회기 평균 ${rnd(a.m)}, 중재 ${nB}회기 평균 ${rnd(b.m)}`)}">${g}</svg>`;
 }
 const VA_ICON={
@@ -4468,6 +4470,7 @@ const actions={
   'va-tog':el=>{const k=el.dataset.k;vaUI.on.has(k)?vaUI.on.delete(k):vaUI.on.add(k);vaRefresh();},
   'va-more':el=>{vaUI.more=!vaUI.more;const d=el.closest('details');if(d)d.open=vaUI.more;},
   'va-dir':el=>{const p=curProject();p.procs.baseline.data.dir=el.dataset.v;touch(p,'baseline');saveNow();const y=window.scrollY;render();window.scrollTo(0,y);toast(`목표 방향을 '${el.dataset.v}'로 정했습니다`);},
+  'va-pin':el=>toast(el.dataset.t),
   'va-big':()=>{vaUI.big=!vaUI.big;vaRefresh();},
   'va-next':el=>{const p=curProject();const v=el.dataset.v;vaUI.big=false;
     if(v==='bl'){go('proc',{proc:'baseline'});return;}
@@ -8686,6 +8689,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-11-30-3',d:'2026-11-30',k:'web',t:'평가 그래프 보기 편하게',items:['30회기 넘으면 점을 작게','메모 핀 누르면 메모 내용','고대비에서 선 굵고 글자 진하게']},
   {id:'2026-11-30-2',d:'2026-11-30',k:'web',t:'평가 판정 헷갈림 줄이기',items:['목표 방향 안 골랐으면 평가에서 먼저 물음','판정이 달라진 기초선엔 \'기준이 바뀌었어요\' 한 줄','확정한 기초선은 그대로']},
   {id:'2026-11-30-1',d:'2026-11-30',k:'web',t:'평가 화면 시각적 분석',items:['맨 위 판정 카드와 다음 할 일 버튼','근거 다섯 칸 누르면 그래프에 선','기초선 안정은 교재대로 평균 ±15%','계산이 틀어지면 \'계산 안 함\'+이유','믿기 어려운 값엔 주의 표시','관찰 시간 다르면 같은 분으로 환산','전자칠판용 크게 보기']},
   {id:'2026-11-28-1',d:'2026-11-28',k:'web',t:'AI 도우미에 클로드 추가',items:['AI 설정 모델에 Claude Opus·Claude Sonnet','클로드는 내 Anthropic API 키를 넣어 사용(이 기기에만 저장)','요금은 Anthropic 콘솔 계정으로, 제미나이는 그대로']},
