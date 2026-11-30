@@ -12,9 +12,9 @@ const html = fs.readFileSync(path.join(here, '..', 'index.html'), 'utf8');
 const GOLDEN = path.join(here, 'va-golden.json');
 
 // 꺼낼 이름: 상수 줄과 함수
-const LINES = ['const esc=', 'const BL_MIN=', 'const BL_DIRS=', 'const VA_STAB=', 'const VA_OV=', 'const vaUI=', 'const AB_PH='];
+const LINES = ['const esc=', 'const BL_MIN=', 'const BL_DIRS=', 'const VA_STAB=', 'const VA_OV=', 'const vaUI=', 'const AB_PH=', 'const VA_CHARTS='];
 const FUNCS = ['blNum', 'blSorted', 'blVals', 'blDir', 'blStats', 'rnd', 'unitShort', 'vaR2', 'vaMean', 'vaMed', 'vaSplit',
-  'vaSeries', 'vaCalc', 'vaDesign', 'vaCalcAbab', 'vaLab', 'vaChart', 'vaChartAbab', 'blJudge', 'blWasStable', 'blJudge0', 'evSentence', 'evSentenceAbab'];
+  'vaSeries', 'vaCalc', 'vaHasPh', 'vaDesign', 'vaChartMode', 'vaChartAlt', 'vaCalcAbab', 'vaLab', 'vaChart', 'vaChartAbab', 'blJudge', 'blWasStable', 'blJudge0', 'evSentence', 'evSentenceAbab'];
 
 function grabLine(prefix) {
   const i = html.indexOf('\n' + prefix);
@@ -32,8 +32,8 @@ function grabFunc(name) {
 const code = [...LINES.map(grabLine), ...FUNCS.map(grabFunc)].join('\n');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(code + '\nthis.api={vaCalc,vaCalcAbab,blJudge,evSentence,vaChart,vaChartAbab,vaUI};', ctx);
-const {vaCalc, vaCalcAbab, blJudge, evSentence, vaChart, vaChartAbab, vaUI} = ctx.api;
+vm.runInContext(code + '\nthis.api={vaCalc,vaCalcAbab,blJudge,evSentence,vaChart,vaChartAbab,vaChartAlt,vaDesign,vaUI};', ctx);
+const {vaCalc, vaCalcAbab, blJudge, evSentence, vaChart, vaChartAbab, vaChartAlt, vaDesign, vaUI} = ctx.api;
 // 그래프는 모든 겹을 켜고 PC·폰·크게 보기로 그려서 오류만 확인한다(PM-001)
 ['level', 'trend', 'range', 'overlap', 'jump', 'arrow'].forEach(k => vaUI.on.add(k));
 
@@ -48,6 +48,8 @@ const CASES = {
   '7 긴 기록 42회기': {A: [6, 7, 5, 6, 7, 6, 5, 7, 6, 6, 7, 5], B: [5, 6, 4, 5, 3, 4, 3, 3, 2, 3, 2, 2, 1, 2, 1, 2, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0], goal: '1'},
   '8 ABAB 3/3': {A: [6, 7, 6, 7, 6], B: [4, 3, 2, 2, 2, 4, 5, 6, 6, 3, 2, 1, 1, 1], ph: 'B1 B1 B1 B1 B1 A2 A2 A2 A2 B2 B2 B2 B2 B2', goal: '1'},
   '9 ABAB 멈춤만': {A: [6, 7, 6, 7, 6], B: [4, 3, 2, 2, 2, 4, 5], ph: 'B1 B1 B1 B1 B1 A2 A2', goal: '1'},
+  '11 ABAB 자동 선택(직접 안 고름)': {A: [6, 7, 6, 7, 6], B: [4, 3, 2, 2, 2, 4, 5, 6, 6, 3, 2, 1, 1, 1], ph: 'B1 B1 B1 B1 B1 A2 A2 A2 A2 B2 B2 B2 B2 B2', goal: '1', design: ''},
+  '12 단계 있는데 AB로 직접 고름': {A: [6, 7, 6, 7, 6], B: [4, 3, 2, 2, 2, 4, 5, 6, 6, 3, 2, 1, 1, 1], ph: 'B1 B1 B1 B1 B1 A2 A2 A2 A2 B2 B2 B2 B2 B2', goal: '1', design: 'AB'},
   '10 ABAB 2/3': {A: [6, 7, 6, 7, 6], B: [4, 3, 2, 2, 2, 2, 3, 2, 2, 2, 1], ph: 'B1 B1 B1 B1 B1 A2 A2 A2 B2 B2 B2', goal: '1'},
 };
 function project(c) {
@@ -60,20 +62,23 @@ function project(c) {
     define: {data: {name: '예시 행동', measure: '빈도', unit: '회/40분'}},
     baseline: {data: {sessions: A, dir: c.dir != null ? c.dir : '줄이기', goal: c.goal, goalNote: '',
       fixed: !!c.fixed, fixedAt: c.fixed ? '2026-11-10T09:00:00' : ''}},
-    intervene: {data: {sessions: B, design: c.ph ? 'ABAB' : ''}},
+    intervene: {data: {sessions: B, design: c.design != null ? c.design : c.ph ? 'ABAB' : ''}},
   }};
 }
 const r2 = v => v == null ? null : Math.round(v * 100) / 100;
 function summary(c) {
   const p = project(c);
-  const out = {기초선판정: blJudge(p).cls, 기초선문구: blJudge(p).msg, 문장: evSentence(p)};
-  if (c.ph) {
+  const out = {설계: vaDesign(p) || 'AB', 기초선판정: blJudge(p).cls, 기초선문구: blJudge(p).msg, 문장: evSentence(p)};
+  if (vaDesign(p) === 'ABAB') {
     const r = vaCalcAbab(p);
     vaChartAbab(p, r, false); vaChartAbab(p, r, true);
+    for (const m of ['cum', 'bar']) for (const sm of [false, true]) vaChartAlt(p, r.P, m, sm, r.goal, r.dec);
     Object.assign(out, {판정: r.v.cls, 맞은곳: r.k, 단계평균: r.P.map(q => q.v.length ? r2(q.m) : null), 주의: Object.keys(r.WN)});
   } else {
     const r = vaCalc(p);
     vaChart(p, r, false); vaChart(p, r, false, true); vaChart(p, r, true);
+    const P = [{k: 'A', nm: '기초선', kind: 'a', v: r.A, S: r.sr.SA}, {k: 'B', nm: '중재', kind: 'b', v: r.B, S: r.sr.SB}];
+    for (const m of ['cum', 'bar']) for (const sm of [false, true]) vaChartAlt(p, P, m, sm, r.goal, r.dec);
     Object.assign(out, {판정: r.v.cls, 수준: r.lvl, 중첩: r.ov, PND: r.pnd, NAP: r.nap, 안정: r.a.pct,
       경향A: r.tA ? r2(r.tA.slope) : null, 경향B: r.tB ? r2(r.tB.slope) : null, 계산안함: Object.keys(r.X), 주의: Object.keys(r.WN)});
   }

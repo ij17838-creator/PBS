@@ -2,6 +2,21 @@
 
 HANDOFF.md에서 옮긴 오래된 항목입니다.
 
+## 2026-11-30 · 평가 폰·탭 화면 + ABAB 설계
+### 한 일
+- 폰·탭(시안 폰탭.patch 그대로): 폰은 vaChart(…,sm) 420×330 그래프를 따로(600px 이하), 근거 칸 가로 넘김, 판정 칩 한 줄 넘김. 탭 세로(601~860px)는 근거 칸 2열. 공지 2026-11-30-4
+- ABAB: 평가 맨 위 '설계 틀' AB·ABAB(intervene.data.design). ABAB면 중재 실행 회기에 '단계' 칸(phase B1·A2·B2, 빈칸=B1, 새 회기는 앞 회기 단계 이어받음, A2 회기 제목 '멈춤'). 판정: 바뀌는 곳 3군데(A1→B1·B1→A2·A2→B2) 평균이 기대 방향으로 10% 넘게 움직였나 → 3/3 분명·2/3 확인 필요·그 밑 효과 안 보임. A2·B2 없으면 기다림 카드+중재 실행으로 가기. 3회기 미만 단계는 주의. 그래프는 단계별 평균선+보라 화살표(✓/✗). evSentence도 ABAB 문장(기능적 관계). 공지 2026-11-30-5. 앱 재시작만
+### 확인한 것
+- Playwright: 3/3·2/3·A2만 있음·폰·단계 칸 이어받기·B2로 바꾸면 제목 바뀜·AB로 되돌리기, 오류 없음
+### 알려진 한계
+- 중재 실행 화면 그래프(ivLive·blCompare)·보고서 그래프는 ABAB여도 A2를 중재로 묶어 그림. 단계는 날짜 순서대로 이어진다고 봄(섞여 있으면 단계별로 모아 그림)
+- 기준 변경·중다기초선은 아직(시안만: screens/시각적분석-시안/설계틀/)
+### 코드 위치 (index.html)
+- AB_PH·vaDesign·vaDesignRow·vaCalcAbab·vaChartAbab·vaViewAbab·evSentenceAbab(vaRefresh 앞), vaView 분기, 액션 va-design·va-next 'iv', sesRow abab 단계 칸, ses-add phase 이어받기, onField ses phase면 다시 그림, CSS .va-design·.va-dz·.va-ch-s
+### 다음에 할 일
+- 사용자 확인 뒤 기준 변경 → 중다기초선. 그 뒤 docs/시각적분석-개념모음.md로 스킬
+
+
 ## 2026-11-30 · 평가 그래프: 긴 기록·고대비(3번 중 작은 것)
 ### 한 일
 - vaChart: 30회기 넘으면 점 0.7배. 회기 번호는 원래 16개마다 솎음, 핀 글자는 20회기 넘으면 숨김(그대로) → 핀 누르면 "n회기: 메모" 토스트(액션 va-pin)

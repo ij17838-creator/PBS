@@ -344,7 +344,15 @@ details.card.later summary small{font-weight:400;color:var(--muted);margin-left:
 @media (max-width:600px){.va-v-top [data-act=va-big]{display:none}}
 .va-design{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .va-dz{font:inherit;color:inherit;border:1px solid var(--line);background:var(--surface-2);border-radius:99px;padding:4px 12px;cursor:pointer}
-.va-dz small{color:var(--muted)}.va-dz.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.va-dz small{color:var(--muted)}
+.va-auto{font-size:.9rem}.va-auto small{color:var(--muted)}
+.va-dmore{margin-left:auto}.va-dmore>summary{cursor:pointer;font-size:.88rem;color:var(--accent);font-weight:600;list-style:none}.va-dmore>summary::-webkit-details-marker{display:none}.va-dmore>summary::after{content:' ▾'}
+.va-dmore[open]{flex-basis:100%;margin-left:0}.va-dgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.va-dz-row{display:flex;flex-wrap:wrap;gap:6px}
+.va-dwarn{margin:-4px 0 10px;padding:8px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:.88rem}
+.va-dnote{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--sunk);font-size:.88rem}
+.va-bar.a{fill:var(--ser-a);fill-opacity:.75}.va-bar.b{fill:var(--ser-b);fill-opacity:.8}
+@media (max-width:600px){.va-dgrid{grid-template-columns:minmax(0,1fr)}}.va-dz.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .va-fig{display:flex;flex-direction:column;gap:8px;min-width:0}
 .va-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muted)}.va-legend span{display:inline-flex;align-items:center;gap:6px}
 .va-key{display:inline-block;width:22px;height:0;border-top:2px solid var(--ser-a);position:relative}.va-key.b{border-color:var(--ser-b)}.va-key.g{border-top:2px dotted var(--ok)}
@@ -3634,16 +3642,69 @@ function vaView(p){
   if(vaDesign(p)==='ABAB')return vaViewAbab(p);
   return `${vaDesignRow(p)}${vaVerdict(r)}
     <div class="va-split"><div class="va-fig"><div class="va-legend"><span><i class="va-key a"></i>기초선</span><span><i class="va-key b"></i>중재</span>${r.goal!=null?'<span><i class="va-key g"></i>목표</span>':''}<span><i class="va-key p"></i>회기 메모</span></div>
-      <div class="va-ch-l">${vaChart(p,r,false)}</div><div class="va-ch-s">${vaChart(p,r,false,true)}<p class="hint">핀을 누르면 메모가 보여요 · 가로로 돌리면 크게</p></div><p class="va-cap"><b>그림 1.</b> ${esc(p.procs.define.data.name||'표적행동')}의 기초선(A)과 중재(B) 회기별 ${esc(p.procs.define.data.measure||'기록')}${r.sr.conv?`(${r.sr.per}분 기준 환산)`:''}. AB 설계.</p></div>
+      ${vaFig(p,sm=>vaChart(p,r,false,sm),[{k:'A',nm:'기초선',kind:'a',v:r.A,S:r.sr.SA},{k:'B',nm:'중재',kind:'b',v:r.B,S:r.sr.SB}],r.goal,r.dec)}<p class="va-cap"><b>그림 1.</b> ${esc(p.procs.define.data.name||'표적행동')}의 기초선(A)과 중재(B) 회기별 ${esc(p.procs.define.data.measure||'기록')}${r.sr.conv?`(${r.sr.per}분 기준 환산)`:''}. AB 설계.</p></div>
       <aside class="va-why"><div><h3 class="h3">왜 그렇게 봤나요?</h3><p class="hint">칸을 누르면 그래프에 그 선이 켜져요</p></div><div class="va-cells">${vaCells(r)}</div>
       <p class="hint">한 가지만 보고 판단하지 않아요. 다섯 가지를 함께 본 결과가 위 판정이에요.</p></aside></div>
     ${vaMore(r)}${vaUI.big?vaBig(p,r):''}`;
 }
 /* 설계 틀: AB(기본) · ABAB(중재 잠깐 멈춤). 중재 실행 회기의 phase('B1'·'A2'·'B2', 빈칸=B1)로 나눈다 */
 const AB_PH=[['B1','중재'],['A2','멈춤'],['B2','다시 중재']];
-function vaDesign(p){return p.procs.intervene.data.design==='ABAB'?'ABAB':'';}
-function vaDesignRow(p){const d=vaDesign(p);const o=(v,t,s)=>`<button type="button" class="va-dz${d===v?' on':''}" data-act="va-design" data-v="${v}" aria-pressed="${d===v}"><b>${t}</b> <small>${s}</small></button>`;
-  return `<div class="va-design"><span class="va-lab">설계 틀</span>${o('','AB','기초선 → 중재')}${o('ABAB','ABAB','중재를 잠깐 멈춰 확인')}</div>`;}
+/* 설계 틀: intervene.data.design ''=자동(멈춤·다시 중재 회기가 있으면 ABAB, 아니면 AB) · 'AB'·'ABAB'=직접 고름 */
+function vaHasPh(p){return (p.procs.intervene.data.sessions||[]).some(s=>s.phase==='A2'||s.phase==='B2');}
+function vaDesign(p){const d=p.procs.intervene.data.design;return d==='ABAB'?'ABAB':d==='AB'?'':vaHasPh(p)?'ABAB':'';}
+/* 그래프 모양: evaluate.data.chart ''=꺾은선(판정 기준) · 'cum'=누적 · 'bar'=단계 평균 막대 (보기용) */
+const VA_CHARTS=[['','꺾은선','판정 기준'],['cum','누적','빈도를 길게 볼 때'],['bar','단계 평균 막대','학부모·보고용']];
+function vaChartMode(p){const c=p.procs.evaluate.data.chart;return c==='cum'||c==='bar'?c:'';}
+function vaDesignRow(p){
+  const raw=p.procs.intervene.data.design||'',d=vaDesign(p),auto=raw!=='AB'&&raw!=='ABAB',cm=vaChartMode(p);
+  const why=auto?(d==='ABAB'?'멈춤·다시 중재 회기가 있어서':'기초선 → 중재 자료라서'):'직접 고름';
+  const warn=raw==='AB'&&vaHasPh(p)?'멈춤(A2)·다시 중재(B2) 회기가 있는데 AB로 보고 있어요. 멈춤 회기도 중재로 묶여 계산돼요. ABAB나 자동을 권해요.':'';
+  const o=(act,v,on,t,s)=>`<button type="button" class="va-dz${on?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${on}"><b>${t}</b>${s?` <small>${s}</small>`:''}</button>`;
+  const cmName=VA_CHARTS.find(x=>x[0]===cm)[1];
+  return `<div class="va-design"><span class="va-lab">설계 틀</span><span class="va-auto"><b>${d==='ABAB'?'ABAB':'AB'}</b> · ${auto?'자동':'직접'}<small> (${why})</small></span>${cm?`<span class="va-auto">그래프 <b>${cmName}</b> <small>보기용</small></span>`:''}
+    <details class="va-dmore"${vaUI.dOpen?' open':''}><summary data-act="va-dmore">다른 형식으로 보기</summary><div class="va-dgrid">
+      <span class="va-lab">설계 틀</span><div class="va-dz-row">${o('va-design','',auto,'자동','자료에 맞게')}${o('va-design','AB',raw==='AB','AB','기초선 → 중재')}${o('va-design','ABAB',raw==='ABAB','ABAB','중재 잠깐 멈춤')}</div>
+      <span class="va-lab">그래프 모양</span><div class="va-dz-row">${VA_CHARTS.map(([v,t,s])=>o('va-chart',v,cm===v,t,s)).join('')}</div>
+      <p class="hint" style="grid-column:1/-1">판정과 근거 칸은 늘 꺾은선 그래프 기준이에요. 누적·막대는 보기용이에요.</p></div></details></div>${warn?`<p class="va-dwarn">⚠ ${warn}</p>`:''}`;
+}
+/* 보기용 그래프: 누적·단계 평균 막대. P=[{k,nm,kind,v,S}] */
+function vaChartAlt(p,P,mode,sm,goal,dec){
+  const W=sm?420:780,H=sm?330:380,L=sm?34:62,R=sm?12:24,T=48,Bm=sm?36:52,pw=W-L-R,ph=H-T-Bm,Z=sm?14:16,fs=sm?13:11.5,df=p.procs.define.data;
+  P=P.filter(q=>q.v.length);const N=P.reduce((s,q)=>s+q.v.length,0);if(!N)return '';
+  let cum=0;const C=P.map(q=>q.v.map(v=>(cum+=v)));const M=P.map(q=>vaMean(q.v));
+  let top=mode==='cum'?Math.max(1,cum):Math.max(1,...M,goal||0);const stp=top<=3?0.5:top<=10?1:top<=25?5:top<=50?10:Math.pow(10,Math.floor(Math.log10(top)));top=Math.ceil(top/stp)*stp+(mode==='cum'?0:stp);
+  const y=v=>T+ph-Z-(v/top)*(ph-Z),lab=(a,b,t,c,an)=>vaLab(a,b,t,c,an,fs);let g='';
+  for(let v=0;v<=top+1e-9;v+=stp)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="bl-grid"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" class="va-tick">${vaR2(v)}</text>`;
+  g+=`<line x1="${L}" x2="${L}" y1="${T-6}" y2="${T+ph}" class="va-axis"/><line x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" class="va-axis"/>`;
+  if(!sm)g+=`<text transform="translate(18 ${T+ph/2}) rotate(-90)" text-anchor="middle" class="va-ttl">${mode==='cum'?'누적 ':'단계 평균 '}${esc(df.name||'표적행동')}</text>`;
+  if(mode==='cum'){
+    const x=i=>L+pw*(i-0.5)/N;let s=0;
+    P.forEach((q,k)=>{const a=s+1,b=s+q.v.length,x0=x(a)-pw/N/2,x1=x(b)+pw/N/2;
+      if(k)g+=`<line x1="${x0}" x2="${x0}" y1="${T-26}" y2="${T+ph}" class="bl-phase"/>`;
+      g+=`<text x="${(x0+x1)/2}" y="${T-22}" text-anchor="middle" class="va-phase">${sm?q.k:q.nm+' '+q.k}</text>`;
+      const pts=C[k].map((v,i)=>`${x(a+i)},${y(v)}`);if(k){const pv=C[k-1][C[k-1].length-1];pts.unshift(`${x(a-1)},${y(pv)}`);}
+      g+=`<polyline points="${pts.join(' ')}" class="bl-line ${q.kind}"/>`+C[k].map((v,i)=>`<g class="bl-pt"><circle cx="${x(a+i)}" cy="${y(v)}" r="${N>30?3.5:5}" class="bl-dot ${q.kind}"/><title>${a+i}회기: 이번 ${vaR2(q.v[i])} · 누적 ${vaR2(v)}</title></g>`).join('');
+      s=b;});
+    const ev=Math.max(1,Math.ceil(N/(sm?8:16)));for(let i=1;i<=N;i++)if(i%ev===0||i===1||i===N)g+=`<text x="${x(i)}" y="${T+ph+18}" text-anchor="middle" class="va-tick">${i}</text>`;
+    g+=`<text x="${L+pw/2}" y="${H-6}" text-anchor="middle" class="va-ttl">회기</text>`;
+    g+=lab(L+10,T+4,`기울기가 ${dec?'완만해질수록 줄어든 것':'가팔라질수록 늘어난 것'}`,'va-level-t','start');
+  }else{
+    const n=P.length,bw=pw/n;
+    P.forEach((q,k)=>{const cx=L+bw*(k+0.5),w=Math.min(bw*0.56,140),m=M[k];
+      g+=`<rect x="${cx-w/2}" y="${y(m)}" width="${w}" height="${y(0)-y(m)}" rx="4" class="va-bar ${q.kind}"><title>${q.nm} ${q.k} 평균 ${rnd(m)} (${q.v.length}회기)</title></rect>`;
+      g+=lab(cx,y(m)-8,`평균 ${rnd(m)}`,'va-level-t','middle');
+      g+=`<text x="${cx}" y="${T+ph+18}" text-anchor="middle" class="va-tick">${sm?q.k:q.nm+' '+q.k} · ${q.v.length}회기</text>`;});
+    if(goal!=null)g+=`<line x1="${L}" x2="${W-R}" y1="${y(goal)}" y2="${y(goal)}" class="va-goal"/>`+lab(W-R-10,goal?y(goal)+fs+6:y(goal)-8,`목표 ${vaR2(goal)} ${dec?'이하':'이상'}`,'va-goal-t','end');
+    g+=lab(L+10,T+4,'평균만 보여요 · 회기마다의 변화와 경향은 꺾은선에서','va-level-t','start');
+  }
+  return `<svg class="va-chart${sm?' sm':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc((df.name||'표적행동')+(mode==='cum'?' 누적 그래프':' 단계 평균 막대그래프')+' (보기용)')}">${g}</svg>`;
+}
+/* 그래프 칸: 꺾은선이면 원래 그래프, 아니면 보기용 그래프+판정 기준 안내 */
+function vaFig(p,line,P,goal,dec){
+  const m=vaChartMode(p);
+  if(!m)return `<div class="va-ch-l">${line(false)}</div><div class="va-ch-s">${line(true)}<p class="hint">핀을 누르면 메모가 보여요 · 가로로 돌리면 크게</p></div>`;
+  return `<p class="va-dnote">보기용 그래프예요. 위 판정과 근거 칸은 꺾은선 그래프 기준이에요. <button type="button" class="btn small" data-act="va-chart" data-v="">꺾은선으로 보기</button></p><div class="va-ch-l">${vaChartAlt(p,P,m,false,goal,dec)}</div><div class="va-ch-s">${vaChartAlt(p,P,m,true,goal,dec)}</div>`;
+}
 function vaCalcAbab(p){
   const sr=vaSeries(p),dec=blDir(p)!=='늘리기';
   const P=[{k:'A1',nm:'기초선',kind:'a',v:sr.A.slice(),S:sr.SA.slice()}].concat(AB_PH.map(([k,t])=>({k,nm:t,kind:k[0]==='A'?'a':'b',v:[],S:[]})));
@@ -3705,7 +3766,7 @@ function vaViewAbab(p){
     ${chips?`<div class="va-chips">${chips}</div>`:''}
     <div class="va-next"><span class="va-lab">다음 할 일</span>${vaNext(r)}<span class="va-why">${esc(v.why)}</span></div></div>
     <div class="va-split"><div class="va-fig"><div class="va-legend"><span><i class="va-key a"></i>기초선·멈춤</span><span><i class="va-key b"></i>중재</span>${r.goal!=null?'<span><i class="va-key g"></i>목표</span>':''}</div>
-      <div class="va-ch-l">${vaChartAbab(p,r,false)}</div><div class="va-ch-s">${vaChartAbab(p,r,true)}</div>
+      ${vaFig(p,sm=>vaChartAbab(p,r,sm),r.P,r.goal,r.dec)}
       <p class="va-cap"><b>그림 1.</b> ${esc(df.name||'표적행동')}의 ABAB 설계 회기별 ${esc(df.measure||'기록')}${r.sr.conv?`(${r.sr.per}분 기준 환산)`:''}. 보라 화살표 = 단계가 바뀔 때 평균이 움직인 방향.</p>
       <div class="va-next" style="border:0;padding-top:4px">${[['level','평균선'],['arrow','바뀐 방향 화살표']].map(([k,t])=>`<button type="button" class="btn small${vaUI.on.has(k)?' primary':''}" data-act="va-tog" data-k="${k}" aria-pressed="${vaUI.on.has(k)}">${t}</button>`).join('')}</div></div>
       <aside class="va-why"><div><h3 class="h3">왜 그렇게 봤나요?</h3><p class="hint">단계가 바뀐 곳마다 평균이 기대한 방향으로 움직였는지 봐요</p></div><div class="va-cells">${cells||'<p class="hint">단계가 바뀐 곳이 아직 없어요</p>'}</div>
@@ -4563,11 +4624,13 @@ const actions={
     Object.assign(bd,{fixed:true,fixedAt:nowISO(),fixedN:String(st.n),fixedMean:String(rnd(st.mean))});touch(p,'baseline');saveNow();refreshBl(p);toast('기초선을 확정했습니다');
   },
   'bl-unfix':()=>{const p=curProject();p.procs.baseline.data.fixed=false;touch(p,'baseline');saveNow();refreshBl(p);toast('기초선 확정을 풀었습니다');},
-  'va-tog':el=>{const k=el.dataset.k;vaUI.on.has(k)?vaUI.on.delete(k):vaUI.on.add(k);vaRefresh();},
+  'va-tog':el=>{const k=el.dataset.k;const p=curProject();if(p&&vaChartMode(p)){p.procs.evaluate.data.chart='';touch(p,'evaluate');saveNow();vaUI.on.add(k);toast('근거 선은 꺾은선 그래프에서 보여요');}else vaUI.on.has(k)?vaUI.on.delete(k):vaUI.on.add(k);vaRefresh();},
+  'va-chart':el=>{const p=curProject();p.procs.evaluate.data.chart=el.dataset.v;touch(p,'evaluate');saveNow();vaRefresh();toast(el.dataset.v?`${VA_CHARTS.find(x=>x[0]===el.dataset.v)[1]} 그래프로 봅니다(보기용, 판정은 꺾은선 기준)`:'꺾은선 그래프로 봅니다');},
+  'va-dmore':el=>{vaUI.dOpen=!vaUI.dOpen;const d=el.closest('details');if(d)d.open=vaUI.dOpen;},
   'va-more':el=>{vaUI.more=!vaUI.more;const d=el.closest('details');if(d)d.open=vaUI.more;},
   'va-dir':el=>{const p=curProject();p.procs.baseline.data.dir=el.dataset.v;touch(p,'baseline');saveNow();const y=window.scrollY;render();window.scrollTo(0,y);toast(`목표 방향을 '${el.dataset.v}'로 정했습니다`);},
   'va-pin':el=>toast(el.dataset.t),
-  'va-design':el=>{const p=curProject();p.procs.intervene.data.design=el.dataset.v;touch(p,'intervene');saveNow();const y=window.scrollY;render();window.scrollTo(0,y);toast(el.dataset.v?"ABAB로 바꿨습니다. 중재 실행 회기마다 '단계'를 고르세요":'AB로 바꿨습니다');},
+  'va-design':el=>{const p=curProject();const v=el.dataset.v;p.procs.intervene.data.design=v;touch(p,'intervene');saveNow();const y=window.scrollY;render();window.scrollTo(0,y);toast(v==='ABAB'?"ABAB로 봅니다. 중재 실행 회기마다 '단계'를 고르세요":v==='AB'?'AB로 봅니다':`자동으로 봅니다(지금 ${vaDesign(p)==='ABAB'?'ABAB':'AB'})`);},
   'va-big':()=>{vaUI.big=!vaUI.big;vaRefresh();},
   'va-next':el=>{const p=curProject();const v=el.dataset.v;vaUI.big=false;
     if(v==='bl'){go('proc',{proc:'baseline'});return;}if(v==='iv'){go('proc',{proc:'intervene'});return;}
@@ -8787,6 +8850,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-11-30-7',d:'2026-11-30',k:'web',t:'평가 그래프 자동 선택·바꾸기',items:['설계 틀을 자료 보고 자동으로 고름','고른 이유를 한 줄로 보여 줌','다른 형식으로 보기: 틀·그래프 모양','누적·단계 평균 막대는 보기용','판정은 늘 꺾은선 기준','자료와 안 맞는 틀이면 알림']},
   {id:'2026-11-30-6',d:'2026-11-30',k:'web',t:'평가 그래프 0을 축에서 띄움',items:['0 값이 가로축에 묻히지 않게','평가(시각적 분석) 그래프만']},
   {id:'2026-11-30-5',d:'2026-11-30',k:'web',t:'평가에 ABAB 설계 추가',items:['평가 맨 위 설계 틀: AB·ABAB','ABAB면 중재 회기마다 단계 칸','새 회기는 앞 회기 단계 그대로','바뀔 때마다 따라 바뀌었나 3번 중 몇 번','변화 문장도 ABAB로']},
   {id:'2026-11-30-4',d:'2026-11-30',k:'web',t:'평가 화면 폰·탭에서 보기 편하게',items:['폰은 글자 큰 그래프를 따로','폰 근거 칸은 옆으로 넘겨 보기','탭 세로는 근거 칸 2줄']},
