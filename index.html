@@ -317,6 +317,91 @@ details.card.later summary small{font-weight:400;color:var(--muted);margin-left:
 .bl-cmp div{background:var(--surface-2);border-radius:10px;padding:10px 12px}
 .bl-cmp dt{font-size:.8rem;color:var(--muted)}
 .bl-cmp dd{margin:0;font-weight:600}
+/* 평가 시각적 분석(va-*): 판정 카드·그래프·근거 다섯 칸·자세히·크게 보기. 그래프·표는 불투명 */
+.va-verdict{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-left:8px solid var(--ok);border-radius:var(--r);padding:16px 16px 16px 18px;background:var(--surface)}
+.va-v-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.va-tag{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;border-radius:999px;padding:3px 10px;color:var(--ok);background:var(--ok-soft)}
+.va-tag i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.va-ref{font-size:.75rem;font-weight:700;border:1px solid var(--line-strong);border-radius:999px;padding:2px 9px;color:var(--muted)}
+.va-say{font-size:1.3rem;font-weight:700;line-height:1.4;margin-top:6px}.va-say em{font-style:normal;color:var(--ok)}
+.va-warn{border-left-color:var(--warn)}.va-warn .va-tag{color:var(--warn);background:var(--warn-soft)}.va-warn .va-say em,.va-warn .va-bd-say em{color:var(--warn)}
+.va-muted{border-left-color:var(--line-strong)}.va-muted .va-tag{color:var(--muted);background:var(--sunk)}.va-muted .va-say em,.va-muted .va-bd-say em{color:var(--ink)}
+.va-rec{border-left-color:var(--rec)}.va-rec .va-tag{color:var(--rec);background:var(--rec-soft)}.va-rec .va-say em,.va-rec .va-bd-say em{color:var(--rec)}
+.btn .va-rec{font-size:.68rem;font-weight:700;background:rgba(255,255,255,.25);border-radius:6px;padding:1px 6px;border:0;color:inherit}
+.va-cav{display:flex;flex-direction:column;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.va-cav-h{font-size:.8rem;font-weight:700;color:var(--muted)}
+.va-cav-i{display:flex;gap:8px;align-items:flex-start;font-size:.88rem;line-height:1.45}.va-cav-i>span:first-child{margin-top:2px;flex-shrink:0}
+.va-xb,.va-wb{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:5px;font-size:.72rem;font-weight:800;margin-left:4px;vertical-align:1px}
+.va-xb{background:var(--sunk);color:var(--muted)}.va-wb{background:var(--warn-soft);color:var(--warn)}
+.va-chips{display:flex;flex-wrap:wrap;gap:6px}
+.va-chip{font-size:.82rem;font-weight:600;padding:3px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);display:inline-flex;gap:6px;align-items:center}
+.va-chip.off{color:var(--muted);border-style:dashed;background:transparent}
+.va-sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex-shrink:0}
+.va-next{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px dashed var(--line)}
+.va-lab{font-size:.82rem;font-weight:700;color:var(--muted)}.va-why{font-size:.82rem;color:var(--muted)}
+.va-split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:860px){.va-split{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.va-v-top [data-act=va-big]{display:none}}
+.va-fig{display:flex;flex-direction:column;gap:8px;min-width:0}
+.va-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muted)}.va-legend span{display:inline-flex;align-items:center;gap:6px}
+.va-key{display:inline-block;width:22px;height:0;border-top:2px solid var(--ser-a);position:relative}.va-key.b{border-color:var(--ser-b)}.va-key.g{border-top:2px dotted var(--ok)}
+.va-key.a::after,.va-key.b::after{content:"";position:absolute;left:7px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--ser-a)}.va-key.b::after{background:var(--surface);border:2px solid var(--ser-b);width:5px;height:5px}
+.va-key.p{width:10px;height:12px;border:0;background:var(--c);clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+.va-cap{font-size:.84rem;color:var(--muted)}.va-cap b{color:var(--ink)}
+.va-chart{width:100%;height:auto;display:block;background:var(--surface-2);border-radius:10px;font-family:var(--font-body)}
+.va-tick{fill:var(--muted);font-size:11px}.va-ttl{fill:var(--ink);font-size:12px;font-weight:700}.va-phase{fill:var(--ink);font-size:12.5px;font-weight:700}
+.va-axis{stroke:var(--line-strong);stroke-width:1.5}
+.va-tbg{fill:var(--surface-2);fill-opacity:.88}
+.va-goal{stroke:var(--ok);stroke-width:1.5;stroke-dasharray:2 4}.va-goal-t{fill:var(--ok);font-size:11px;font-weight:700}
+.va-level{stroke:var(--muted);stroke-width:2;stroke-dasharray:7 4}.va-level-t{fill:var(--muted);font-size:11.5px;font-weight:700}
+.va-trend{stroke:var(--qc3);stroke-width:2.5}.va-proj{stroke-dasharray:6 5;stroke-opacity:.6}.va-trend-t{fill:var(--qc3);font-size:11.5px;font-weight:700}
+.va-range{fill:var(--qc1);fill-opacity:.12;stroke:var(--qc1);stroke-opacity:.5;stroke-dasharray:3 3}.va-range-t{fill:var(--qc1);font-size:11.5px;font-weight:700}
+.va-ov-edge{stroke:var(--qc2);stroke-width:1.2;stroke-dasharray:4 3}.va-ring{fill:none;stroke:var(--qc2);stroke-width:2.5}.va-ov-t{fill:var(--qc2);font-size:11.5px;font-weight:700}
+.va-jump{stroke:var(--qc4);stroke-width:2.5;fill:none}.va-jump-t{fill:var(--qc4);font-size:11.5px;font-weight:700}
+.va-pin path{fill:var(--c)}.va-pin-t{fill:var(--c);font-size:10.5px;font-weight:700}
+.va-chart.big .va-tick{font-size:15px}.va-chart.big .va-ttl{font-size:16px}.va-chart.big .va-phase{font-size:18px}
+.va-chart.big :is(.va-level-t,.va-trend-t,.va-range-t,.va-ov-t,.va-jump-t){font-size:16.5px}.va-chart.big :is(.va-pin-t,.va-goal-t){font-size:14px}
+.va-chart.big .bl-line{stroke-width:3.5}
+.va-why{display:flex;flex-direction:column;gap:10px;min-width:0}
+.va-cells{display:flex;flex-direction:column;gap:8px}
+.va-cell{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font:inherit;color:inherit;cursor:pointer;width:100%;min-height:56px}
+.va-ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line)}
+.va-nm{font-weight:700;font-size:.92rem;display:block}.va-nm small{font-weight:500;margin-left:6px;font-size:.74rem}
+.va-rs{display:block;font-size:.84rem;line-height:1.4}
+.va-note{display:block;font-size:.76rem;line-height:1.35;margin-top:3px}.va-note.w{color:var(--warn)}.va-note.x{color:var(--muted)}
+.va-tg{font-size:.7rem;font-weight:700;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.va-cell.on{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 9%,var(--surface))}.va-cell.on .va-tg{background:var(--cc);border-color:var(--cc);color:var(--surface)}
+.va-cell.off{border-style:dashed;background:var(--surface)}.va-cell.off .va-ic{opacity:.45}.va-cell.off .va-rs{color:var(--muted)}.va-cell:disabled{cursor:default}.va-cell:disabled .va-tg{background:var(--sunk);border-color:transparent}
+.va-more{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.va-more>summary{cursor:pointer;padding:14px 16px;font-weight:700}.va-more>summary small{margin-left:6px}
+.va-more[open]>summary{border-bottom:1px solid var(--line)}
+.va-more-b{padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.va-calc{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:.86rem}
+.va-calc h4{margin:0;font-size:.92rem;display:flex;align-items:center;gap:8px}.va-calc b{font-family:var(--font-mono)}
+.va-calc ol{margin:0;padding-left:18px}.va-calc.off{border-style:dashed;background:var(--surface)}
+.va-f{font-weight:600;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.va-book{font-size:.8rem;color:var(--muted);border-left:3px solid var(--line-strong);padding-left:8px}
+.va-es{grid-column:1/-1}.va-es-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.va-es-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.va-es-box.off{border-style:dashed}
+.va-es-box .t{font-size:.82rem;font-weight:700}.va-es-box .n{font-family:var(--font-mono);font-size:1.4rem;font-weight:600}.va-es-box .n.s{font-family:var(--font-body);font-size:1rem;color:var(--muted);padding:6px 0}.va-es-box .d{font-size:.78rem;color:var(--muted)}
+/* 크게 보기(전자칠판·협의회): 판정·큰 그래프·다음 할 일·근거 켜기 */
+.va-bigl{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:18px;padding:max(20px,env(safe-area-inset-top)) 28px 20px;font-size:1.15rem;overflow:auto}
+.va-bd-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.va-bd-top b{font-size:1.4rem}
+.va-bd-mid{display:grid;grid-template-columns:minmax(300px,460px) minmax(0,1fr);gap:24px;min-height:0}
+.va-bd-v{display:flex;flex-direction:column;gap:18px;padding:24px;border:1px solid var(--line);border-left:10px solid var(--ok);border-radius:16px;background:var(--surface);overflow:auto}
+.va-bd-v.va-warn{border-left-color:var(--warn)}.va-bd-v.va-muted{border-left-color:var(--line-strong)}.va-bd-v.va-rec{border-left-color:var(--rec)}
+.va-bd-v .va-tag{font-size:1rem;padding:5px 14px}
+.va-bd-say{font-size:2rem;font-weight:700;line-height:1.35}.va-bd-say em{font-style:normal;color:var(--ok)}
+.va-bd-facts{display:flex;flex-direction:column;gap:10px}.va-bd-facts div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:8px}.va-bd-facts b{font-family:var(--font-mono)}
+.va-bd-next{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.va-bigl .btn{min-height:64px;font-size:1.15rem;border-radius:14px}
+.va-bd-g{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;min-height:0;display:flex}
+.va-bd-g .va-chart{max-height:100%;width:100%;height:100%}
+.va-bd-bot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.va-btog{flex:1 1 160px;display:flex;align-items:center;gap:12px;min-height:72px;border-radius:14px;border:2px solid var(--line);background:var(--surface);padding:0 16px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.va-btog small{color:var(--muted)}.va-btog.on{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 10%,var(--surface))}.va-btog.off{border-style:dashed}.va-btog:disabled{cursor:default;opacity:.75}
+.va-btog .va-sw{width:16px;height:16px;border-radius:4px}
+@media (max-width:900px){.va-bd-mid{grid-template-columns:minmax(0,1fr)}.va-bd-say{font-size:1.5rem}}
 .r-file{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface-2)}
 .r-thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--sunk)}
 .r-doc{width:64px;height:64px;display:grid;place-items:center;border-radius:8px;background:var(--sunk);font-family:var(--font-mono);font-weight:600;font-size:.8rem;color:var(--muted)}
@@ -3162,7 +3247,7 @@ function hypoSentence(p,h){
 /* 2. baseline (기초선 측정)
    회기 기록은 id 목록: 기초선 = baseline.data.sessions, 중재 = intervene.data.sessions (항목: date·time·mins·setting·value·observer·note).
    입력칸 data-f: 기초선 칸 'base:칸', 회기 'ses:bl|iv:id:칸'. 측정 방법·단위는 표적행동 정의에서 가져온다. */
-const BL_MIN=3,BL_GOOD=5,BL_BAND=0.25;/* 믿을 만한 회기 수 기준 3~5,  안정 범위(중앙값 ±25%) */
+const BL_MIN=3,BL_GOOD=5,BL_BAND=0.15,BL_TREND=0.25;/* 믿을 만한 회기 수 기준 3~5, 안정 범위(교재: 평균 ±15% 안에 80% 이상, 2026-11-30), 추세 판단 폭 */
 const BL_DIRS=['줄이기','늘리기'];
 /* 기본 회기 길이(분, 2026-11-26): 관찰 시간을 따로 안 정했으면 새 회기에 이 값. 설정 '기본 회기 길이'(pbs-ses-min, 계정 저장), 기본 15 */
 const SES_MIN_KEY='pbs-ses-min',SES_MIN_DEF=15,SES_MINS=[5,10,15,20,30,40,45,60];
@@ -3180,10 +3265,10 @@ function blStats(vals){
   const n=vals.length;if(!n)return {n:0};
   const mean=vals.reduce((a,b)=>a+b,0)/n;const so=vals.slice().sort((a,b)=>a-b);
   const median=n%2?so[(n-1)/2]:(so[n/2-1]+so[n/2])/2;
-  const within=median?vals.filter(v=>Math.abs(v-median)<=median*BL_BAND).length/n:vals.filter(v=>v===0).length/n;
+  const within=mean?vals.filter(v=>Math.abs(v-mean)<=mean*BL_BAND+1e-9).length/n:vals.filter(v=>v===0).length/n;
   let trend='';
   if(n>=4){const h=Math.floor(n/2);const m1=vals.slice(0,h).reduce((a,b)=>a+b,0)/h;const m2=vals.slice(n-h).reduce((a,b)=>a+b,0)/h;
-    const ref=Math.max(median,mean,1);const rel=(m2-m1)/ref;trend=rel>=BL_BAND?'up':rel<=-BL_BAND?'down':'flat';}
+    const ref=Math.max(median,mean,1);const rel=(m2-m1)/ref;trend=rel>=BL_TREND?'up':rel<=-BL_TREND?'down':'flat';}
   return {n,mean,median,min:so[0],max:so[n-1],within,trend};
 }
 function blDir(p){return p.procs.baseline.data.dir||'줄이기';}
@@ -3193,7 +3278,8 @@ function blJudge(p){
   if(st.n<BL_MIN)return {cls:'muted',msg:`값이 있는 회기가 ${st.n}개입니다. 기초선은 ${BL_MIN}~${BL_GOOD}회기면 믿을 만합니다. 최소 ${BL_MIN}회기 측정하세요.`};
   const better=st.trend===(dec?'down':'up'),worse=st.trend===(dec?'up':'down');
   if(better)return {cls:'warn',msg:'중재 없이도 나아지는 추세가 보입니다. 추세가 멈출 때까지 기초선을 더 측정하세요.'};
-  if(st.within<0.8)return {cls:'warn',msg:`변동이 큽니다(중앙값 ±25% 안에 ${Math.round(st.within*100)}%). 회기를 더 모으거나, 값이 튄 날의 상황 차이를 메모로 확인하세요.`};
+  if(p.procs.define.data.measure==='빈도'&&st.mean<VA_LOW)return {cls:'muted',msg:`행동이 적어(평균 ${rnd(st.mean)}회) 평균 ±15% 안정 판정은 하지 않습니다. 범위 ${rnd(st.min)}~${rnd(st.max)}로 보고, 회기를 더 모으세요.`};
+  if(st.within<0.8)return {cls:'warn',msg:`변동이 큽니다(평균 ±15% 안에 ${Math.round(st.within*100)}%, 80% 이상이면 안정).${st.n===3?' 3회기에서는 한 점만 벗어나도 불안정으로 나옵니다.':''} 회기를 더 모으거나, 값이 튄 날의 상황 차이를 메모로 확인하세요.`};
   if(worse)return {cls:'ok',msg:'점점 나빠지는 추세입니다. 바로 중재를 시작해도 되는 근거가 됩니다.'};
   if(st.n<BL_GOOD)return {cls:'ok',msg:`값이 안정적입니다. ${BL_MIN}회기부터 믿을 만합니다(기준 ${BL_MIN}~${BL_GOOD}회기). 기초선을 확정해도 됩니다.`};
   return {cls:'ok',msg:'값이 안정적입니다. 기초선을 확정하고 중재를 시작해도 됩니다.'};
@@ -3224,7 +3310,7 @@ function blChart(p,withB){
   g+=`<text x="${W-R}" y="${H-4}" text-anchor="end" class="bl-tick">회기</text>`;
   if(unit)g+=`<text x="${L}" y="14" class="bl-tick">${esc(unit)}</text>`;
   const ax=A.length?x(A.length-1):L;
-  if(st.n&&!withB&&st.median>0)g+=`<rect x="${L}" width="${pw}" y="${y(Math.min(top,st.median*(1+BL_BAND)))}" height="${Math.max(0,y(Math.max(0,st.median*(1-BL_BAND)))-y(Math.min(top,st.median*(1+BL_BAND))))}" class="bl-band"><title>안정 범위: 중앙값 ±25%</title></rect>`;
+  if(st.n&&!withB&&st.mean>0&&!(p.procs.define.data.measure==='빈도'&&st.mean<VA_LOW))g+=`<rect x="${L}" width="${pw}" y="${y(Math.min(top,st.mean*(1+BL_BAND)))}" height="${Math.max(0,y(Math.max(0,st.mean*(1-BL_BAND)))-y(Math.min(top,st.mean*(1+BL_BAND))))}" class="bl-band"><title>안정 범위: 평균 ±15%</title></rect>`;
   if(st.n){const xe=withB&&B.length?W-R:(A.length?Math.max(ax+12,W-R):W-R);g+=`<line x1="${L}" x2="${xe}" y1="${y(st.mean)}" y2="${y(st.mean)}" class="bl-mean"/><text x="${xe}" y="${y(st.mean)-6}" text-anchor="end" class="bl-lab">기초선 평균 ${rnd(st.mean)}</text>`;}
   if(goal!=null){g+=`<line x1="${withB&&A.length&&B.length?(ax+x(A.length))/2:L}" x2="${W-R}" y1="${y(goal)}" y2="${y(goal)}" class="bl-goal"/><text x="${W-R}" y="${y(goal)+15}" text-anchor="end" class="bl-lab">목표 ${rnd(goal)}</text>`;}
   if(A.length&&B.length){const px=(ax+x(A.length))/2;g+=`<line x1="${px}" x2="${px}" y1="${T-8}" y2="${T+ph}" class="bl-phase"/><text x="${px-6}" y="${T-12}" text-anchor="end" class="bl-lab">기초선(A)</text><text x="${px+6}" y="${T-12}" class="bl-lab">중재(B)</text>`;}
@@ -3283,7 +3369,7 @@ function viewBaseline(p){
     ${measureLine(p)}<p class="hint">같은 정의·방법·상황 유지</p>
     ${sesSection(p,'bl')}
   </section>
-  <section class="card"><div class="sec-head"><h2 class="h3">그래프 · 안정성</h2><span class="meta">음영: ±25% 안정 범위</span></div>
+  <section class="card"><div class="sec-head"><h2 class="h3">그래프 · 안정성</h2><span class="meta">음영: 평균 ±15% 안정 범위</span></div>
     <div id="bl-live">${blLive(p)}</div>
   </section>
   <section class="card"><h2 class="h3">기초선 확정</h2>
@@ -3304,17 +3390,236 @@ function blCompare(p){
   const a=blStats(A),b=blStats(B);const dec=blDir(p)!=='늘리기';const goal=blNum(p.procs.baseline.data.goal);const unit=p.procs.define.data.unit||'';
   if(!a.n||!b.n)return {html:`<p class="muted">${!a.n?'기초선 회기 기록이 아직 없습니다.':'중재 회기 기록이 아직 없습니다. 중재 실행 기록에서 회기를 추가하세요.'}</p>`,text:''};
   const ch=a.mean?Math.round((b.mean-a.mean)/a.mean*100):null;
-  const pnd=Math.round(B.filter(v=>dec?v<a.min:v>a.max).length/B.length*100);
+  const pndX=dec&&a.min===0;const pnd=Math.round(B.filter(v=>dec?v<a.min:v>a.max).length/B.length*100);
   const last=B.slice(-3);const lm=last.reduce((x,y)=>x+y,0)/last.length;
   const met=goal!=null?last.every(v=>dec?v<=goal:v>=goal):null;
   const rows=[['기초선 평균',`${rnd(a.mean)}${unit?' '+unit:''} (${a.n}회기)`],['중재 평균',`${rnd(b.mean)}${unit?' '+unit:''} (${b.n}회기)`],
     ['변화',ch==null?`${rnd(b.mean-a.mean)} 차이`:`${ch>0?'+':''}${ch}%`],['최근 3회기 평균',`${rnd(lm)}`],
-    ['겹치지 않는 비율(PND)',`${pnd}% — 중재 회기 중 기초선 ${dec?'최솟값보다 낮은':'최댓값보다 높은'} 회기`]];
+    ['겹치지 않는 비율(PND)',pndX?'계산 안 함 — 기초선에 0이 있어 더 낮은 점이 없음(평가에서 NAP 확인)':`${pnd}% — 중재 회기 중 기초선 ${dec?'최솟값보다 낮은':'최댓값보다 높은'} 회기`]];
   if(goal!=null)rows.push(['목표',`${rnd(goal)} — 최근 ${last.length}회기 ${met?'모두 충족':'모두 충족하지는 못함'}`]);
   const html=`<dl class="bl-cmp">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><p class="hint">PND 70% 이상 효과적</p>`;
-  const text=`기초선 평균 ${rnd(a.mean)}(${a.n}회기) → 중재 평균 ${rnd(b.mean)}(${b.n}회기)${ch!=null?`, ${ch>0?'+':''}${ch}%`:''}. PND ${pnd}%.${goal!=null?` 목표 ${rnd(goal)}: 최근 ${last.length}회기 ${met?'모두 충족':'일부 미충족'}.`:''}`;
+  const text=`기초선 평균 ${rnd(a.mean)}(${a.n}회기) → 중재 평균 ${rnd(b.mean)}(${b.n}회기)${ch!=null?`, ${ch>0?'+':''}${ch}%`:''}. ${pndX?'PND 계산 안 함(기초선에 0)':'PND '+pnd+'%'}.${goal!=null?` 목표 ${rnd(goal)}: 최근 ${last.length}회기 ${met?'모두 충족':'일부 미충족'}.`:''}`;
   return {html,text};
 }
+/* ===== 평가 시각적 분석(2026-11-30, 교재 13~14장): 판정 카드 → 그래프 하나 → 근거 다섯 칸(누르면 그래프 위 겹) → 자세히.
+   자료 조건이 안 맞으면 값을 빼고(⊘ 계산 안 함 + 이유), 뺄 수 없는 건 계산하되 ⚠ 주의. 계산은 vaCalc 한 곳 ===== */
+const VA_STAB=0.15,VA_STAB_OK=80,VA_LOW=3,VA_TREND_MIN=4;
+const VA_OV={level:['수준','평균선','--muted'],trend:['경향','경향선','--qc3'],range:['변화율','범위 띠','--qc1'],overlap:['중첩','겹침 영역','--qc2'],jump:['즉각 변화','끝·첫 점','--qc4']};
+const vaUI={on:new Set(['level']),more:false,big:false};
+const vaR2=v=>Math.round(v*100)/100;
+function vaMean(a){return a.reduce((x,y)=>x+y,0)/a.length;}
+function vaMed(a){const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+/* 중앙 이분 경향선: 반으로 나눠(홀수면 가운데 점 제외) 각 반의 (가운데 회기, 중앙값)을 잇고, 잔차 중앙값만큼 평행 이동해 위아래 점 수를 맞춤.
+   상황 전체 변화가 중앙값의 10% 미만이면 무변화. 경향 안정성 = 경향선 ±(중앙값 15%) 안의 점 비율 */
+function vaSplit(xs,ys){
+  const n=ys.length,h=n>>1,i1=[...Array(h).keys()],i2=i1.map(i=>n-h+i);
+  const x1=vaMed(i1.map(i=>xs[i])),y1=vaMed(i1.map(i=>ys[i])),x2=vaMed(i2.map(i=>xs[i])),y2=vaMed(i2.map(i=>ys[i]));
+  const slope=(y2-y1)/(x2-x1);let b=y1-slope*x1;const shift=vaMed(ys.map((y,i)=>y-(slope*xs[i]+b)));b+=shift;
+  const f=x=>slope*x+b;const md=vaMed(ys)||1;
+  const above=ys.filter((y,i)=>y>f(xs[i])+1e-9).length,below=ys.filter((y,i)=>y<f(xs[i])-1e-9).length;
+  const dir=Math.abs(slope*(xs[n-1]-xs[0]))<md*0.1?'무변화':slope<0?'감소':'증가';
+  const tstab=Math.round(ys.filter((y,i)=>Math.abs(y-f(xs[i]))<=md*VA_STAB+1e-9).length/n*100);
+  return {x1,y1,x2,y2,slope,b,shift,f,above,below,dir,tstab};
+}
+/* 빈도이고 회기마다 관찰 시간이 다르면 가장 흔한 시간(per분) 기준 횟수로 바꿈 */
+function vaSeries(p){
+  const df=p.procs.define.data;const freq=df.measure==='빈도';
+  const get=list=>blSorted(list).filter(s=>blNum(s.value)!=null);
+  const SA=get(p.procs.baseline.data.sessions),SB=get(p.procs.intervene.data.sessions);
+  const all=SA.concat(SB);const ms=all.map(s=>blNum(s.mins)).filter(v=>v>0);
+  const conv=freq&&new Set(ms).size>1;let per=0;
+  if(conv){const c={};ms.forEach(m=>c[m]=(c[m]||0)+1);per=+Object.entries(c).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0][0];}
+  const val=s=>{const v=blNum(s.value),m=blNum(s.mins);return conv&&m>0?vaR2(v*per/m):v;};
+  return {SA,SB,A:SA.map(val),B:SB.map(val),conv,per,miss:conv&&ms.length<all.length,freq,unit:conv?`회/${per}분`:(df.unit||'')};
+}
+function vaCalc(p){
+  const sr=vaSeries(p),A=sr.A,B=sr.B,nA=A.length,nB=B.length,dec=blDir(p)!=='늘리기',df=p.procs.define.data;
+  const r={sr,A,B,nA,nB,dec,X:{},WN:{},ok:nA>0&&nB>0};if(!r.ok)return r;
+  const st=a=>{const m=vaMean(a),lo=m*(1-VA_STAB),hi=m*(1+VA_STAB),k=a.filter(v=>v>=lo-1e-9&&v<=hi+1e-9).length;return {m,md:vaMed(a),min:Math.min(...a),max:Math.max(...a),lo,hi,k,pct:Math.round(k/a.length*100)};};
+  r.a=st(A);r.b=st(B);
+  r.tA=nA>=VA_TREND_MIN?vaSplit(A.map((_,i)=>i+1),A):null;r.tB=nB>=VA_TREND_MIN?vaSplit(B.map((_,i)=>nA+i+1),B):null;
+  r.lvl=r.a.m?Math.round((r.b.m-r.a.m)/r.a.m*100):null;
+  r.ovK=B.filter(v=>v>=r.a.min&&v<=r.a.max).length;r.ov=Math.round(r.ovK/nB*100);
+  r.pndK=B.filter(v=>dec?v<r.a.min:v>r.a.max).length;r.pnd=Math.round(r.pndK/nB*100);
+  let s=0;A.forEach(a=>B.forEach(b=>{s+=dec?(b<a?1:b===a?.5:0):(b>a?1:b===a?.5:0);}));r.napS=s;r.napN=nA*nB;r.nap=Math.round(s/r.napN*100);
+  r.lastA=A[nA-1];r.firstB=B[0];r.jump=vaR2(r.firstB-r.lastA);r.jumpPct=r.lastA?Math.round(r.jump/r.lastA*100):null;
+  r.jumpWord=r.jumpPct==null?(r.jump?'있음':'없음'):Math.abs(r.jumpPct)>=50?'큼':Math.abs(r.jumpPct)>=20?'보통':'작음';
+  r.l3A=vaMean(A.slice(-3));r.f3B=vaMean(B.slice(0,3));
+  const X=r.X,W=r.WN;
+  if(!r.tA&&!r.tB)X.trend=`두 상황 모두 점이 ${VA_TREND_MIN}개보다 적어요. 경향선은 점 ${VA_TREND_MIN}개부터 그려요.`;
+  else if(!r.tA||!r.tB)W.trend=`${!r.tA?'기초선':'중재'} 점이 ${!r.tA?nA:nB}개라 그 상황의 경향선은 그리지 않았어요(${VA_TREND_MIN}개부터).`;
+  if(sr.freq&&r.a.m<VA_LOW)X.stab=`기초선 평균이 ${vaR2(r.a.m)}회로 낮아요. ±15% 띠(${vaR2(r.a.lo)}~${vaR2(r.a.hi)})가 너무 좁아 안정 판정을 하지 않았어요.`;
+  if(dec&&r.a.min===0)X.pnd='기초선에 0이 있어요. 0보다 낮은 점은 없으니 PND를 낼 수 없어요. NAP를 대신 보세요.';
+  else if(!dec&&df.measure==='간격 기록'&&r.a.max>=100)X.pnd='기초선에 100%가 있어요. 더 높은 점은 없으니 PND를 낼 수 없어요. NAP를 대신 보세요.';
+  if(nA<5)W.few=`기초선이 ${nA}회기뿐이에요. ${nA<3?'최소 3회기':5-nA+'회 더'} 재면 판단이 정확해져요.`;
+  if(r.tA&&r.tA.dir===(dec?'감소':'증가'))W.base=`기초선 때부터 이미 ${r.tA.dir}하고 있었어요(회기당 ${vaR2(r.tA.slope)}). 중재 없이도 변하던 중일 수 있어요.`;
+  if(sr.conv)W.conv=`관찰 시간이 회기마다 달라 ${sr.per}분 기준 횟수로 바꿔 비교했어요.${sr.miss?' 관찰 시간이 빈 회기는 그대로 두어 정확하지 않을 수 있어요.':''}`;
+  r.nX=Object.keys(X).length;r.nW=Object.keys(W).length;
+  /* 판정 */
+  const good=dec?r.b.m<r.a.m:r.b.m>r.a.m;r.good=good;
+  const goal=blNum(p.procs.baseline.data.goal),last=B.slice(-3);r.goal=goal;r.last3=last;
+  r.goalMet=goal!=null&&last.length>=3&&last.every(v=>dec?v<=goal:v>=goal);
+  let beyond=null;if(W.base){const k=B.filter((v,i)=>{const e=r.tA.f(nA+i+1);return dec?v<e-1e-9:v>e+1e-9;}).length;beyond=k/nB;}r.beyond=beyond;
+  const bdn=p.procs.baseline.data.goalNote||(goal!=null?`${rnd(goal)} ${dec?'이하':'이상'}`:'');
+  const gwhy=goal!=null?`목표(${bdn}) ${r.goalMet?'달성: 최근 3회기 모두 충족':'아직'} · 최근 3회기 ${last.map(vaR2).join(', ')}`:'목표 값을 정하면 달성 여부도 알려 줘요';
+  const mv=dec?'줄어들고':'늘어나고';
+  if(nA<BL_MIN||nB<3||r.nX>=2)r.v={cls:'muted',tag:'아직 판단하기 일러요',say:`자료가 아직 적어 <em>효과를 말하기 어려워요</em>.`,
+    next:nB<3?[['중재 계속하며 지켜보기','유지']]:[['기초선 더 재기','bl'],['중재 계속하며 지켜보기','유지']],why:nB<3?'중재 회기가 3회 이상이면 판정해요':'점이 4개 이상이면 경향선도 그릴 수 있어요'};
+  else if(beyond!=null&&beyond<0.5)r.v={cls:'warn',tag:'확인이 필요해요',say:`중재 뒤 ${good?(dec?'줄었':'늘었'):'바뀌었'}지만, <em>기초선 때부터 이미 ${r.tA.dir}하고 있었어요</em>. 중재 효과인지 확실하지 않아요.`,
+    next:[['잠깐 멈춰 확인 (ABAB)','수정'],['중재 유지','유지'],['중재 바꾸기 검토','수정']],why:'중재 점 대부분이 기초선 경향을 이어 그린 선보다 나아지지 않았어요'};
+  else if(good&&r.ov<=30)r.v={cls:'ok',tag:'효과가 보여요',say:`중재 뒤 <em>${mv} 있어요</em>. 기초선과 겹침도 적어요.`,
+    next:r.goalMet?[['기준 올리기','수정'],['중재 유지','유지']]:[['중재 유지','유지'],['기준 올리기','수정'],['중재 바꾸기 검토','수정']],why:gwhy};
+  else if(good)r.v={cls:'warn',tag:'조금 나아졌어요',say:`${dec?'줄었':'늘었'}지만 <em>기초선과 겹침이 ${r.ov}%</em>라 아직 뚜렷하지 않아요.`,
+    next:[['중재 유지하며 지켜보기','유지'],['중재 바꾸기 검토','수정']],why:gwhy};
+  else r.v={cls:'rec',tag:'효과가 보이지 않아요',say:`중재 뒤 <em>목표 방향으로 바뀌지 않았어요</em>.`,next:[['중재 바꾸기 검토','수정'],['중재 유지','유지'],['중단','중단']],why:gwhy};
+  if(r.nX||r.nW)r.v.ref=`참고용${r.nX?` · 계산 안 함 ${r.nX}`:''}${r.nW?` · 주의 ${r.nW}`:''}`;
+  return r;
+}
+/* 그래프: 기초선(A)|중재(B), 축 제목·상황 제목·구분선·목표선·사건 메모(회기 메모)·켠 겹 */
+function vaLab(x,y,t,c,anchor,fs){const w=[...t].reduce((s,ch)=>s+(/[가-힣]/.test(ch)?fs:fs*0.62),0)+10;const bx=anchor==='end'?x-w+4:anchor==='middle'?x-w/2:x-6;
+  return `<rect x="${bx}" y="${y-fs-1.5}" width="${w}" height="${fs+6}" rx="4" class="va-tbg"/><text x="${x}" y="${y}" text-anchor="${anchor}" class="${c}">${esc(t)}</text>`;}
+function vaChart(p,r,big){
+  const W=big?1240:780,H=big?720:380,L=62,R=24,T=48,Bm=52,pw=W-L-R,ph=H-T-Bm,fs=big?16.5:11.5;
+  const A=r.A,B=r.B,nA=r.nA,nB=r.nB,N=nA+nB,all=A.concat(B),on=vaUI.on;
+  const goal=r.goal;let top=Math.max(1,...all,goal||0);
+  const stp=top<=3?0.5:top<=10?1:top<=25?5:top<=50?10:Math.pow(10,Math.floor(Math.log10(top)));top=Math.ceil(top/stp)*stp+stp;
+  const x=i=>L+pw*(i-0.5)/N,y=v=>T+ph-(v/top)*ph,pX=(x(nA)+x(nA+1))/2,lab=(a,b,t,c,an)=>vaLab(a,b,t,c,an,fs);
+  const df=p.procs.define.data;
+  let g=`<defs><pattern id="va-hatch${big?'b':''}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--qc2)" fill-opacity=".08"/><line x1="0" y1="0" x2="0" y2="7" stroke="var(--qc2)" stroke-opacity=".45" stroke-width="2"/></pattern></defs>`;
+  for(let v=0;v<=top+1e-9;v+=stp)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="bl-grid"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" class="va-tick">${vaR2(v)}</text>`;
+  g+=`<line x1="${L}" x2="${L}" y1="${T-6}" y2="${T+ph}" class="va-axis"/><line x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" class="va-axis"/>`;
+  const ev=Math.max(1,Math.ceil(N/(big?24:16)));for(let i=1;i<=N;i++)if(i%ev===0||i===1||i===N)g+=`<text x="${x(i)}" y="${T+ph+18}" text-anchor="middle" class="va-tick">${i}</text>`;
+  g+=`<text x="${L+pw/2}" y="${H-10}" text-anchor="middle" class="va-ttl">회기</text>`;
+  g+=`<text transform="translate(18 ${T+ph/2}) rotate(-90)" text-anchor="middle" class="va-ttl">${esc(df.name||'표적행동')}${r.sr.unit?` (${esc(r.sr.unit)}${r.sr.conv?' 환산':''})`:''}</text>`;
+  g+=`<line x1="${pX}" x2="${pX}" y1="${T-26}" y2="${T+ph}" class="bl-phase"/><text x="${(L+pX)/2}" y="${T-22}" text-anchor="middle" class="va-phase">기초선 (A)</text><text x="${(pX+W-R)/2}" y="${T-22}" text-anchor="middle" class="va-phase">중재 (B)</text>`;
+  const a=r.a,b=r.b;
+  if(on.has('range')){
+    g+=`<rect x="${L+4}" width="${Math.max(0,pX-L-8)}" y="${y(a.max)}" height="${y(a.min)-y(a.max)}" class="va-range" rx="4"/><rect x="${pX+4}" width="${Math.max(0,W-R-pX-8)}" y="${y(b.max)}" height="${y(b.min)-y(b.max)}" class="va-range" rx="4"/>`;
+    const t=`범위 ${vaR2(a.min)}~${vaR2(a.max)} · ${r.X.stab?'안정 판정 안 함':'안정 '+a.pct+'%'}`;
+    g+=a.min===0?lab(pX-10,y(0)-6,t,'va-range-t','end'):lab(L+10,y(a.min)+16,t,'va-range-t','start');
+    g+=lab(W-R-10,y(b.max)-8,`범위 ${vaR2(b.min)}~${vaR2(b.max)}`,'va-range-t','end');
+  }
+  if(on.has('overlap')){
+    g+=`<rect x="${pX}" width="${W-R-pX}" y="${y(a.max)}" height="${Math.max(2,y(a.min)-y(a.max))}" fill="url(#va-hatch${big?'b':''})"/><line x1="${L}" x2="${W-R}" y1="${y(a.max)}" y2="${y(a.max)}" class="va-ov-edge"/><line x1="${L}" x2="${W-R}" y1="${y(a.min)}" y2="${y(a.min)}" class="va-ov-edge"/>`;
+    B.forEach((v,i)=>{if(v>=a.min&&v<=a.max)g+=`<circle cx="${x(nA+i+1)}" cy="${y(v)}" r="${big?13:10}" class="va-ring"/>`;});
+    g+=lab(W-R-10,y(a.max)-8-(on.has('range')&&Math.abs(y(a.max)-y(b.max))<20?20:0),`기초선 범위 안 ${r.ovK}점 / ${nB}점 = ${r.ov}%`,'va-ov-t','end');
+  }
+  if(goal!=null)g+=`<line x1="${pX}" x2="${W-R}" y1="${y(goal)}" y2="${y(goal)}" class="va-goal"/>`+lab(pX+10,goal?y(goal)+fs+6:y(goal)-8,`목표 ${vaR2(goal)} ${r.dec?'이하':'이상'}`,'va-goal-t','start');
+  if(on.has('level')){
+    g+=`<line x1="${L+4}" x2="${pX-4}" y1="${y(a.m)}" y2="${y(a.m)}" class="va-level"/>`+lab(x(Math.max(1,nA-0.5)),y(a.m)+(big?40:21),`평균 ${rnd(a.m)}`,'va-level-t','middle');
+    g+=`<line x1="${pX+4}" x2="${W-R-4}" y1="${y(b.m)}" y2="${y(b.m)}" class="va-level"/>`+lab(W-R-8,y(b.m)-8,`평균 ${rnd(b.m)}`,'va-level-t','end');
+  }
+  if(on.has('trend')){
+    const ar=d=>d==='감소'?'↘':d==='증가'?'↗':'→',tl=(t,x0,x1)=>`<line x1="${x(x0)}" x2="${x(x1)}" y1="${y(t.f(x0))}" y2="${y(t.f(x1))}" class="va-trend"/>`;
+    if(r.tA){g+=tl(r.tA,1,nA)+lab(x(1),y(top*0.96),`${ar(r.tA.dir)} 경향 ${r.tA.dir}`,'va-trend-t','start');
+      if(r.WN.base){const z=r.tA.slope?-r.tA.b/r.tA.slope:N;const xe=Math.max(nA+0.5,Math.min(N,z>nA?z:N));
+        g+=`<line x1="${x(nA)}" x2="${x(xe)}" y1="${y(r.tA.f(nA))}" y2="${y(Math.max(0,r.tA.f(xe)))}" class="va-trend va-proj"/>`+lab(x(xe)-8,y(Math.max(0,r.tA.f(xe)))-8,'기초선 경향을 이어 그린 선','va-trend-t','end');}}
+    if(r.tB)g+=tl(r.tB,nA+1,N)+lab(W-R-10,y(top*0.99),`${ar(r.tB.dir)} 중재 경향 ${r.tB.dir} (회기당 ${vaR2(r.tB.slope)})`,'va-trend-t','end');
+  }
+  if(on.has('jump')){
+    const xa=x(nA),xb=x(nA+1),ya=y(r.lastA),yb=y(r.firstB);
+    g+=`<path d="M${xa+7} ${ya} H${pX} V${yb} H${xb-7}" class="va-jump"/><circle cx="${xa}" cy="${ya}" r="${big?13:10}" class="va-jump"/><circle cx="${xb}" cy="${yb}" r="${big?13:10}" class="va-jump"/>`;
+    g+=lab(pX-14,y(Math.min(r.lastA,r.firstB)-top*0.04),`즉각 변화 ${vaR2(r.lastA)} → ${vaR2(r.firstB)} (${r.jump>0?'+':''}${r.jump}${r.jumpPct!=null?', '+r.jumpPct+'%':''})`,'va-jump-t','end');
+  }
+  const ses=r.sr.SA.concat(r.sr.SB),rd=big?7:5;
+  const pl=(off,list,c)=>list.length?`<polyline points="${list.map((v,i)=>`${x(off+i+1)},${y(v)}`).join(' ')}" class="bl-line ${c}"/>`+list.map((v,i)=>{const s=ses[off+i];
+    return `<g class="bl-pt"><circle cx="${x(off+i+1)}" cy="${y(v)}" r="${rd}" class="bl-dot ${c}"/><title>${c==='b'?'중재':'기초선'} ${off+i+1}회기 · ${esc((s.date||'').slice(5).replace('-','/'))}: ${vaR2(v)}${s.mins?` (${esc(s.mins)}분)`:''}${s.note?' · '+esc(s.note):''}</title></g>`;}).join(''):'';
+  g+=pl(0,A,'a')+pl(nA,B,'b');
+  ses.forEach((s,i)=>{const t=String(s.note||'').trim();if(!t)return;const px=x(i+1),py=y(all[i])-(big?16:13);const tt=t.length>12?t.slice(0,11)+'…':t;
+    g+=`<g class="va-pin"><path d="M${px} ${py} l-6 -10 a7 7 0 1 1 12 0 z"/><circle cx="${px}" cy="${py-14}" r="2.6" fill="var(--surface-2)"/>${N<=20?lab(px+10,py-18,tt,'va-pin-t','start'):''}<title>${esc(t)}</title></g>`;});
+  return `<svg class="va-chart${big?' big':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc((df.name||'표적행동')+` 회기별 그래프: 기초선 ${nA}회기 평균 ${rnd(a.m)}, 중재 ${nB}회기 평균 ${rnd(b.m)}`)}">${g}</svg>`;
+}
+const VA_ICON={
+  level:'<path d="M2 8h8M12 15h8" stroke="var(--muted)" stroke-width="2.4" stroke-dasharray="4 2"/>',
+  trend:'<path d="M3 5L19 17" stroke="var(--qc3)" stroke-width="2.6"/>',
+  range:'<rect x="3" y="6" width="16" height="10" rx="2" fill="var(--qc1)" fill-opacity=".2" stroke="var(--qc1)" stroke-dasharray="2 2"/>',
+  overlap:'<rect x="3" y="6" width="16" height="10" fill="var(--qc2)" fill-opacity=".25"/><circle cx="14" cy="11" r="3.5" fill="none" stroke="var(--qc2)" stroke-width="2"/>',
+  jump:'<path d="M4 5h7v12h7" fill="none" stroke="var(--qc4)" stroke-width="2.4"/>'
+};
+function vaCellInfo(r){
+  const a=r.a,b=r.b,ovW=r.ov<=30?'적음':r.ov<=60?'보통':'많음';
+  return {
+    level:{rs:`평균 ${vaR2(a.m)} → ${vaR2(b.m)}${r.lvl!=null?` (${r.lvl>0?'+':''}${r.lvl}%)`:''}`,w:r.WN.conv?`${r.sr.per}분 기준으로 바꿔 계산`:''},
+    trend:r.X.trend?{x:1,rs:'계산 안 함',xn:r.X.trend}:{rs:`기초선 ${r.tA?r.tA.dir:'-'} · 중재 ${r.tB?r.tB.dir:'-'}`,w:r.WN.base?`기초선 때부터 이미 ${r.tA.dir} 중이에요`:r.WN.trend?`${!r.tA?'기초선':'중재'} 점이 4개 미만`:''},
+    range:r.X.stab?{x:1,keep:1,rs:`안정 판정 안 함 · 범위만: 기초선 ${vaR2(a.min)}~${vaR2(a.max)}, 중재 ${vaR2(b.min)}~${vaR2(b.max)}`,xn:'평균이 낮아 ±15% 띠가 너무 좁아요',w:r.WN.few?`기초선 ${r.nA}회기뿐`:''}
+      :r.WN.base?{rs:`평균 둘레 ${a.pct}% · 경향선 둘레 ${r.tA.tstab}%`,w:r.tA.tstab>=VA_STAB_OK?'경향을 따라 안정 (평균만 보면 불안정)':'경향선 둘레도 흔들려요'}
+      :{rs:`기초선 ${a.pct>=VA_STAB_OK?'안정':'불안정'} ${a.pct}% · 중재 ${vaR2(b.min)}~${vaR2(b.max)}${r.tB&&r.tB.tstab<VA_STAB_OK?'로 흔들림':''}`,w:r.WN.few?`기초선 ${r.nA}회기뿐`:''},
+    overlap:{rs:`${r.ovK}/${r.nB}점 겹침 = ${r.ov}% (${ovW})`},
+    jump:{rs:`${vaR2(r.lastA)} → ${vaR2(r.firstB)}${r.jumpPct!=null?`, ${r.jumpPct}%`:''} (${r.jumpWord})`}
+  };
+}
+function vaCells(r,big){
+  const I=vaCellInfo(r);
+  return Object.entries(VA_OV).map(([k,[nm,sub,c]])=>{const o=I[k],dead=o.x&&!o.keep,on=vaUI.on.has(k)&&!dead;
+    const badges=`${o.x?'<span class="va-xb" title="계산 안 함">⊘</span>':''}${o.w?'<span class="va-wb" title="주의">!</span>':''}`;
+    if(big)return `<button type="button" class="va-btog${on?' on':''}${o.x?' off':''}" style="--cc:var(${c})" ${dead?'disabled':`data-act="va-tog" data-k="${k}"`} aria-pressed="${on}"><i class="va-sw" style="background:var(${c})"></i><span><b>${nm}</b> ${badges}<br><small>${dead?'계산 안 함':sub}</small></span></button>`;
+    return `<button type="button" class="va-cell${on?' on':''}${o.x?' off':''}" style="--cc:var(${c})" ${dead?'disabled':`data-act="va-tog" data-k="${k}"`} aria-pressed="${on}">
+      <span class="va-ic"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">${VA_ICON[k]}</svg></span>
+      <span><span class="va-nm">${nm}<small>${sub}</small>${badges}</span><span class="va-rs">${esc(o.rs)}</span>${o.x?`<span class="va-note x">${esc(o.xn)}</span>`:''}${o.w?`<span class="va-note w">⚠ ${esc(o.w)}</span>`:''}</span>
+      <span class="va-tg">${dead?'계산 안 함':on?'켜짐':'보기'}</span></button>`;}).join('');
+}
+function vaCav(r){return [...Object.values(r.X).map(t=>`<div class="va-cav-i"><span class="va-xb">⊘</span><span><b>계산 안 함</b> · ${esc(t)}</span></div>`),...Object.values(r.WN).map(t=>`<div class="va-cav-i"><span class="va-wb">!</span><span><b>주의</b> · ${esc(t)}</span></div>`)].join('');}
+function vaNext(r,big){return r.v.next.map(([t,v],i)=>`<button type="button" class="btn${i?'':' primary'}${big?'':' small'}" data-act="va-next" data-v="${v}">${esc(t)}${i?'':' <span class="va-rec">추천</span>'}</button>`).join('');}
+function vaVerdict(r){
+  const v=r.v,chip=(c,t,b,off,w)=>`<span class="va-chip${off?' off':''}"><i class="va-sw" style="background:var(${c})"></i>${t} <b>${b}</b>${w?'<span class="va-wb">!</span>':''}</span>`;
+  return `<div class="va-verdict va-${v.cls}"><div class="va-v-top"><div>
+      <span class="va-tag"><i></i>${v.tag}</span>${v.ref?` <span class="va-ref">${v.ref}</span>`:''}
+      <p class="va-say">${v.say}</p></div><button type="button" class="btn small" data-act="va-big">크게 보기</button></div>
+    ${r.nX||r.nW?`<div class="va-cav"><span class="va-cav-h">이 판정을 읽기 전에</span>${vaCav(r)}</div>`:''}
+    <div class="va-chips">${chip('--muted','수준',r.lvl!=null?(r.lvl>0?'+':'')+r.lvl+'%':'-',0,r.WN.conv)}${chip('--qc3','경향',r.X.trend?'계산 안 함':(r.tB?r.tB.dir:'-'),r.X.trend,r.WN.base)}${chip('--qc2','중첩',r.ov+'%')}${chip('--qc4','즉각 변화',r.jumpWord)}${chip('--qc1','변화율',r.X.stab?'판정 안 함':r.WN.base?'경향 따라':(r.a.pct>=VA_STAB_OK?'기초선 안정':'기초선 흔들림'),r.X.stab)}</div>
+    <div class="va-next"><span class="va-lab">다음 할 일</span>${vaNext(r)}<span class="va-why">${esc(v.why)}</span></div></div>`;
+}
+function vaMore(r){
+  const a=r.a,b=r.b,t=r.tB||r.tA,tw=r.tB?'중재':'기초선',n=r.tB?r.nB:r.nA,A=r.A,B=r.B,sw=c=>`<i class="va-sw" style="background:var(${c})"></i>`;
+  const sum=x=>vaR2(x.reduce((p,q)=>p+q,0));
+  return `<details class="va-more"${vaUI.more?' open':''}><summary data-act="va-more">자세히 <small>계산식, 교재 예시, 효과 크기 (연구·보고서용)</small></summary><div class="va-more-b">
+    <div class="va-calc"><h4>${sw('--muted')}수준 · 평균과 중앙값</h4><p class="va-f">평균 = 점수 합 ÷ 회기 수</p>
+      <p>기초선 ${sum(A)} ÷ ${r.nA} = <b>${vaR2(a.m)}</b> · 중앙값 <b>${vaR2(a.md)}</b></p><p>중재 ${sum(B)} ÷ ${r.nB} = <b>${vaR2(b.m)}</b> · 중앙값 <b>${vaR2(b.md)}</b></p>
+      ${r.lvl!=null?`<p>수준 변화 (${vaR2(b.m)} − ${vaR2(a.m)}) ÷ ${vaR2(a.m)} = <b>${r.lvl}%</b></p>`:''}${r.WN.conv?`<p class="va-note w">⚠ ${esc(r.WN.conv)}</p>`:''}</div>
+    <div class="va-calc"><h4>${sw('--qc1')}변화율 · 안정성</h4><p class="va-f">평균 ±15% 안에 든 점 ÷ 전체 점 ≥ 80% → 안정</p>
+      ${r.X.stab?`<p class="va-note x">⊘ ${esc(r.X.stab)}</p><p>대신 범위로만 봐요: 기초선 ${vaR2(a.min)}~${vaR2(a.max)}, 중재 ${vaR2(b.min)}~${vaR2(b.max)}</p>`
+      :`<p>기초선 띠 ${vaR2(a.lo)}~${vaR2(a.hi)} → ${a.k}/${r.nA} = <b>${a.pct}%</b> · ${a.pct>=VA_STAB_OK?'안정':'평균 둘레로는 불안정'}</p>
+      ${r.WN.base?`<p>기초선 경향선 둘레 ±15% → <b>${r.tA.tstab}%</b></p>`:''}${r.tB?`<p>중재 경향선 둘레 ±15% → <b>${r.tB.tstab}%</b> · 변화율 ${r.tB.tstab>=VA_STAB_OK?'작음':'큼'} (범위 ${vaR2(b.min)}~${vaR2(b.max)})</p>`:''}`}
+      <p class="va-book">교재: 자료점의 80~90%가 평균 ±15% 안이면 안정. 상한~하한 범위로 '크다/작다'를 말해요.</p></div>
+    <div class="va-calc${r.X.trend?' off':''}"><h4>${sw('--qc3')}경향 · 중앙 이분 경향선</h4>
+      ${r.X.trend?`<p class="va-f">반으로 나눈 각 반에 점이 2개 이상 → 상황마다 점 ${VA_TREND_MIN}개 이상</p><p class="va-note x">⊘ ${esc(r.X.trend)}</p>`
+      :`<ol><li>${tw} ${n}점을 반으로 나눠요 (앞 ${n>>1}점, 뒤 ${n>>1}점${n%2?', 가운데 1점 제외':''}).</li><li>각 반의 가운데 회기와 중앙값: (${t.x1}회기, ${vaR2(t.y1)}) · (${t.x2}회기, ${vaR2(t.y2)})</li>
+      <li>두 점을 잇고, 위아래 점이 같도록 ${t.shift>=0?'+':''}${vaR2(t.shift)}만큼 옮겨요 → 위 ${t.above}점 · 아래 ${t.below}점</li></ol>
+      <p>${tw} 기울기 회기당 <b>${vaR2(t.slope)}</b> → <b>${t.dir}</b>${r.tB&&r.tA?` · 기초선 기울기 ${vaR2(r.tA.slope)} → ${r.tA.dir}`:''}</p>${r.WN.trend?`<p class="va-note w">⚠ ${esc(r.WN.trend)}</p>`:''}`}</div>
+    <div class="va-calc"><h4>${sw('--qc2')}중첩 정도</h4><p class="va-f">기초선 범위 안에 든 중재 점 ÷ 중재 점 전체 × 100</p>
+      <p>기초선 범위 ${vaR2(a.min)}~${vaR2(a.max)} 안: ${r.ovK}점 → ${r.ovK} ÷ ${r.nB} × 100 = <b>${r.ov}%</b></p><p class="va-book">교재 예: 4/8 = 50%. 낮을수록 효과가 뚜렷해요.</p></div>
+    <div class="va-calc"><h4>${sw('--qc4')}즉각적 변화</h4><p class="va-f">다음 상황 첫 점 − 앞 상황 마지막 점</p>
+      <p>${vaR2(r.firstB)} − ${vaR2(r.lastA)} = <b>${r.jump}</b>${r.jumpPct!=null?` (${r.jumpPct}%)`:''} · ${r.jumpWord}</p><p class="muted">참고: 마지막 3점 평균 ${vaR2(r.l3A)} → 첫 3점 평균 ${vaR2(r.f3B)}</p></div>
+    <div class="va-calc"><h4>함께 보기</h4><p>한 요인만으로 판단하지 않아요. 수준·경향·변화율·중첩·즉각 변화를 함께 보고 '${r.v.tag}'로 판정했어요.${r.nX?' ⊘ 항목은 자료 조건이 맞지 않아 빼고 판정했어요.':''}</p><p class="va-book">교재 그림 14-15: 여러 요인을 함께 봐야 해요.</p></div>
+    <div class="va-calc va-es"><h4>효과 크기 (보고서에 넣기)</h4><div class="va-es-row">
+      ${r.X.pnd?`<div class="va-es-box off"><p class="t">PND · 겹치지 않는 비율 <span class="va-xb">⊘</span></p><p class="n s">계산 안 함</p><p class="d">${esc(r.X.pnd)}</p></div>`
+        :`<div class="va-es-box"><p class="t">PND · 겹치지 않는 비율</p><p class="n">${r.pnd}%</p><p class="d">기초선 ${r.dec?'최솟값('+vaR2(a.min)+')보다 낮은':'최댓값('+vaR2(a.max)+')보다 높은'} 중재 점 ${r.pndK}/${r.nB} · 70% 이상 효과적</p></div>`}
+      <div class="va-es-box"><p class="t">NAP · 모든 쌍 비교</p><p class="n">${r.nap}%</p><p class="d">${r.napN}쌍 중 좋아진 쌍 ${r.napS} (같으면 0.5) · 극단값 하나에 덜 흔들려요</p></div>
+      <div class="va-es-box"><p class="t">중첩 정도</p><p class="n">${r.ov}%</p><p class="d">PND와 반대 방향 지표</p></div></div></div>
+  </div></details>`;
+}
+function vaBig(p,r){
+  const df=p.procs.define.data;
+  return `<div class="va-bigl" role="dialog" aria-modal="true" aria-label="크게 보기"><div class="va-bd-top"><div><b>${esc(df.name||'표적행동')}</b> <span class="muted">${esc(df.measure||'')}${r.sr.unit?` (${esc(r.sr.unit)}${r.sr.conv?' 환산':''})`:''} · 기초선 ${r.nA}회기, 중재 ${r.nB}회기</span></div><button type="button" class="btn" data-act="va-big">크게 보기 닫기 ✕</button></div>
+    <div class="va-bd-mid"><section class="va-bd-v va-${r.v.cls}"><div class="row"><span class="va-tag"><i></i>${r.v.tag}</span>${r.v.ref?`<span class="va-ref">${r.v.ref}</span>`:''}</div>
+      <p class="va-bd-say">${r.v.say}</p>
+      ${r.nX||r.nW?`<div class="va-cav">${vaCav(r)}</div>`:`<div class="va-bd-facts"><div><span>평균</span><b>${rnd(r.a.m)} → ${rnd(r.b.m)}</b></div><div><span>경향</span><b>${r.tB?r.tB.dir:'-'}</b></div><div><span>기초선과 겹침</span><b>${r.ov}%</b></div><div><span>즉각 변화</span><b>${r.jumpWord}</b></div></div>`}
+      <div class="va-bd-next"><span class="va-lab">다음 할 일</span>${vaNext(r,true)}</div></section>
+      <section class="va-bd-g">${vaChart(p,r,true)}</section></div>
+    <div class="va-bd-bot"><span class="va-lab">근거 켜기</span>${vaCells(r,true)}</div></div>`;
+}
+function vaView(p){
+  const r=vaCalc(p);
+  if(!r.ok)return `<p class="muted">${!r.nA?'기초선 회기 기록이 아직 없습니다.':'중재 회기 기록이 아직 없습니다. 중재 실행 기록에서 회기를 추가하세요.'}</p>`;
+  return `${vaVerdict(r)}
+    <div class="va-split"><div class="va-fig"><div class="va-legend"><span><i class="va-key a"></i>기초선</span><span><i class="va-key b"></i>중재</span>${r.goal!=null?'<span><i class="va-key g"></i>목표</span>':''}<span><i class="va-key p"></i>회기 메모</span></div>
+      ${vaChart(p,r,false)}<p class="va-cap"><b>그림 1.</b> ${esc(p.procs.define.data.name||'표적행동')}의 기초선(A)과 중재(B) 회기별 ${esc(p.procs.define.data.measure||'기록')}${r.sr.conv?`(${r.sr.per}분 기준 환산)`:''}. AB 설계.</p></div>
+      <aside class="va-why"><div><h3 class="h3">왜 그렇게 봤나요?</h3><p class="hint">칸을 누르면 그래프에 그 선이 켜져요</p></div><div class="va-cells">${vaCells(r)}</div>
+      <p class="hint">한 가지만 보고 판단하지 않아요. 다섯 가지를 함께 본 결과가 위 판정이에요.</p></aside></div>
+    ${vaMore(r)}${vaUI.big?vaBig(p,r):''}`;
+}
+function vaRefresh(){const p=curProject();const b=$('#va-box');if(p&&b)b.innerHTML=vaView(p);}
+
 function memoFields(p,key,only){const d=p.procs[key].data;return MEMO_FIELDS[key].filter(f=>!only||only.includes(f[0])).map(([k,l,ph])=>`<label class="field"><span>${esc(l)}</span><textarea id="mf-${k}" data-f="mf:${k}" rows="${k==='log'?6:3}" placeholder="${esc(ph)}">${esc(d[k])}</textarea></label>`).join('');}
 function ivLive(p){const c=blCompare(p);return `${blChart(p,true)}${c.text?`<p class="bl-judge pill-muted">${esc(c.text)}</p>`:''}`;}
 function viewIntervene(p){
@@ -3332,11 +3637,9 @@ function viewIntervene(p){
 }
 const EV_DECS=['유지','수정','중단'];
 function viewEvaluate(p){
-  const c=blCompare(p);
   return `
   <section class="card"><div class="sec-head"><h2 class="h3">기초선 대비 변화 (자동 계산)</h2></div>
-    ${c.html}
-    ${blChart(p,true)}
+    <div id="va-box" class="va-box">${vaView(p)}</div>
     ${evAutoView(p)}
   </section>
   <section class="card"><fieldset class="field"><legend>결정</legend><div class="chips">${EV_DECS.map(v=>chip('evdec',v,p.procs.evaluate.data.decPick===v,'b')).join('')}</div></fieldset>${memoFields(p,'evaluate')}</section>`;
@@ -4156,6 +4459,12 @@ const actions={
     Object.assign(bd,{fixed:true,fixedAt:nowISO(),fixedN:String(st.n),fixedMean:String(rnd(st.mean))});touch(p,'baseline');saveNow();refreshBl(p);toast('기초선을 확정했습니다');
   },
   'bl-unfix':()=>{const p=curProject();p.procs.baseline.data.fixed=false;touch(p,'baseline');saveNow();refreshBl(p);toast('기초선 확정을 풀었습니다');},
+  'va-tog':el=>{const k=el.dataset.k;vaUI.on.has(k)?vaUI.on.delete(k):vaUI.on.add(k);vaRefresh();},
+  'va-more':el=>{vaUI.more=!vaUI.more;const d=el.closest('details');if(d)d.open=vaUI.more;},
+  'va-big':()=>{vaUI.big=!vaUI.big;vaRefresh();},
+  'va-next':el=>{const p=curProject();const v=el.dataset.v;vaUI.big=false;
+    if(v==='bl'){go('proc',{proc:'baseline'});return;}
+    const d=p.procs.evaluate.data;d.decPick=v;touch(p,'evaluate');saveNow();const y=window.scrollY;render();window.scrollTo(0,y);toast(`결정을 '${v}'(으)로 골랐습니다. 아래 결정 칸에 이유를 적으세요`);},
   'ev-fill':()=>{
     const p=curProject();const t=evSentence(p);if(!t)return;evPut(p,t);/* 수치 근거 변화 문장(규칙으로 작성) */
   },
@@ -8226,17 +8535,21 @@ function ivAutoView(p){
 
 /* 평가: 수치 근거로 변화 문장 쓰기(규칙) + AI 문장 */
 function evSentence(p){
-  const A=blVals(p.procs.baseline.data.sessions),B=blVals(p.procs.intervene.data.sessions);
+  const vr=vaCalc(p);const A=vr.A,B=vr.B;
   const a=blStats(A),b=blStats(B);if(!a.n||!b.n)return '';
-  const df=p.procs.define.data;const u=unitShort(df.unit)?' '+unitShort(df.unit):'';const dec=blDir(p)!=='늘리기';const nm=df.name?`「${df.name}」`:'표적행동';
+  const df=p.procs.define.data;const u=vr.sr.conv?' 회':(unitShort(df.unit)?' '+unitShort(df.unit):'');const dec=blDir(p)!=='늘리기';const nm=df.name?`「${df.name}」`:'표적행동';
   const goal=blNum(p.procs.baseline.data.goal);
   const ch=a.mean?Math.round((b.mean-a.mean)/a.mean*100):null;
   const nOver=B.filter(v=>dec?v<a.min:v>a.max).length;const pnd=Math.round(nOver/B.length*100);
   const good=dec?b.mean<a.mean:b.mean>a.mean;
   const s=[];
   s.push(`${nm}은(는) 기초선 ${a.n}회기 평균 ${rnd(a.mean)}${u}(범위 ${rnd(a.min)}~${rnd(a.max)})에서 중재 ${b.n}회기 평균 ${rnd(b.mean)}${u}(범위 ${rnd(b.min)}~${rnd(b.max)})로 ${b.mean===a.mean?'변화가 없었다':(b.mean<a.mean?'줄었다':'늘었다')}${ch!=null&&b.mean!==a.mean?`(${ch>0?'+':''}${ch}%)`:''}.`);
-  s.push(`중재 회기 ${b.n}개 중 ${nOver}개가 기초선 ${dec?'최솟값':'최댓값'} ${rnd(dec?a.min:a.max)}${u}보다 ${dec?'낮아':'높아'} 겹치지 않는 비율(PND)은 ${pnd}%로, ${pnd>=90?'매우 효과적인':pnd>=70?'효과적인':pnd>=50?'효과가 의심스러운':'효과가 없는'} 수준이다.`);
-  if(b.trend)s.push(`중재기 추세는 ${b.trend==='flat'?'뚜렷하지 않다':(b.trend==='down'?'감소':'증가')+'하는 방향이다'}.`);
+  if(vr.sr.conv)s.push(`관찰 시간이 회기마다 달라 ${vr.sr.per}분 기준 횟수로 환산해 비교했다.`);
+  if(vr.X.pnd)s.push(`기초선에 ${dec?'0':'최댓값 100%'}이 있어 겹치지 않는 비율(PND)은 계산하지 않았고, 모든 쌍 비교(NAP)는 ${vr.nap}%이다.`);
+  else s.push(`중재 회기 ${b.n}개 중 ${nOver}개가 기초선 ${dec?'최솟값':'최댓값'} ${rnd(dec?a.min:a.max)}${u}보다 ${dec?'낮아':'높아'} 겹치지 않는 비율(PND)은 ${pnd}%로, ${pnd>=90?'매우 효과적인':pnd>=70?'효과적인':pnd>=50?'효과가 의심스러운':'효과가 없는'} 수준이다.`);
+  if(vr.tB)s.push(`중재기 경향(중앙 이분 경향선)은 ${vr.tB.dir==='무변화'?'뚜렷하지 않다':vr.tB.dir+'하는 방향이다(회기당 '+vaR2(vr.tB.slope)+')'}.`);
+  if(vr.WN.base)s.push(`다만 기초선 때부터 이미 ${vr.tA.dir}하는 경향이 있어 변화가 모두 중재 때문이라고 보기는 어렵다.`);
+  if(vr.X.stab)s.push(`기초선 평균이 낮아(${rnd(a.mean)}회) 평균 ±15% 안정성 판정은 하지 않았다.`);
   if(goal!=null){const last=B.slice(-3);const met=last.every(v=>dec?v<=goal:v>=goal);s.push(`목표 ${rnd(goal)}${u} 기준으로 최근 ${last.length}회기는 ${met?'모두 목표를 충족했다':`${last.filter(v=>dec?v<=goal:v>=goal).length}회기만 충족했다`}.`);}
   if(!good)s.push('목표 방향과 반대로 움직였으므로 중재 계획을 점검할 필요가 있다.');
   return s.join(' ');
@@ -8365,6 +8678,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-11-30-1',d:'2026-11-30',k:'web',t:'평가 화면 시각적 분석',items:['맨 위 판정 카드와 다음 할 일 버튼','근거 다섯 칸 누르면 그래프에 선','기초선 안정은 교재대로 평균 ±15%','계산이 틀어지면 \'계산 안 함\'+이유','믿기 어려운 값엔 주의 표시','관찰 시간 다르면 같은 분으로 환산','전자칠판용 크게 보기']},
   {id:'2026-11-28-1',d:'2026-11-28',k:'web',t:'AI 도우미에 클로드 추가',items:['AI 설정 모델에 Claude Opus·Claude Sonnet','클로드는 내 Anthropic API 키를 넣어 사용(이 기기에만 저장)','요금은 Anthropic 콘솔 계정으로, 제미나이는 그대로']},
   {id:'2026-11-27-6',d:'2026-11-27',k:'web',t:'입력칸 커서 작고 얇게',items:['PC 입력칸 커서를 입력 글자와 같은 크기로','흰 테두리는 그대로라 계속 잘 보임']},
   {id:'2026-11-27-5',d:'2026-11-27',k:'web',t:'PC 입력칸 마우스 커서 잘 보이게',items:['입력칸 위 글자 커서(I)를 또렷하게','흰 테두리+검은 심, 밝은·다크·고대비 모두 보임','마우스 쓰는 PC에서만, 탭·폰 그대로']},

@@ -35,7 +35,7 @@
 ## 절차
 - 학생 기본 정보 · viewProfile·pfRef·PF_* · 가설·중재 계획 요약 카드
 - 표적행동 정의 · viewDefine·defWarnings·MEASURES·MEASURE_GUIDE·measureTip · 기초선·중재(측정 단위), 회기 시작 줄
-- 기초선 · viewBaseline·blStats·blJudge·blChart·sesRow·sesSection·BL_* · 정의, 중재, 평가, 앱 밖 측정, 함께 ＋1. 회기 순서 blSorted(빈 시각은 같은 날 맨 뒤), ses-add는 시작 시각=지금
+- 기초선 · viewBaseline·blStats·blJudge·blChart·sesRow·sesSection·BL_*(안정=평균 ±15%·80%) · 정의, 중재, 평가, 앱 밖 측정, 함께 ＋1. 회기 순서 blSorted(빈 시각은 같은 날 맨 뒤), ses-add는 시작 시각=지금
 - 회기 안 기록(지속·지연·강도·간격) · durEdit·latEd·lvlEd·ivEd·measureOpts·IV_*·LAT_MAXS · 기초선·중재, 앱 밖 측정
 - QABF · viewQabf·qabfScores·qCompare·QABF_* · 가설
 - 행동평정척도 · viewRating·ratingCompare·RATING_* · 가설
@@ -45,7 +45,7 @@
 - 가설 · viewHypo·hyBlock·hyAnalysis·hypoSentence·QABF_FUNC · QABF, ABC, 평정, 중재 계획
 - 중재 계획 · viewPlan·aiPlanRun·AI_PLAN_KEYS · 가설, AI
 - 중재 실행 · viewIntervene·ivAutoView · 기초선과 같은 측정, 평가
-- 평가 · viewEvaluate·blCompare·evSentence·EV_DECS · 기초선·중재 값(PND 등), AI
+- 평가 · viewEvaluate·blCompare·evSentence·EV_DECS · 시각적 분석 vaCalc(수준·경향·중첩·PND·NAP·계산 안 함·주의·판정)·vaView·vaChart·vaCells·vaMore·vaBig·VA_*·vaUI · 기초선·중재 값, AI
 - 녹음·받아쓰기 · startRecording·stopRecording·attachAudio·toggleDictation · ABC, 파일(기기에만)
 
 ## 회기 측정 보조
