@@ -3320,8 +3320,8 @@ function blChart(p,withB){
   const step=top<=5?1:top<=10?2:top<=25?5:top<=50?10:Math.pow(10,Math.floor(Math.log10(top)))*(top/Math.pow(10,Math.floor(Math.log10(top)))>5?2:1);
   top=Math.ceil(top/step)*step;
   const W=640,H=250,L=44,R=16,T=26,Bm=34;const pw=W-L-R,ph=H-T-Bm;
-  const x=i=>L+(N===1?pw/2:pw*(i+0.5)/N),y=v=>T+ph-(v/top)*ph;
-  let g='';
+  const Z=14/* 0을 가로축에서 띄움(단일대상 그래프 관례) */,x=i=>L+(N===1?pw/2:pw*(i+0.5)/N),y=v=>T+ph-Z-(v/top)*(ph-Z);
+  let g=`<line x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" style="stroke:var(--line-strong,#AEDBD1);stroke-width:1.5"/><line x1="${L}" x2="${L}" y1="${T}" y2="${T+ph}" style="stroke:var(--line-strong,#AEDBD1);stroke-width:1.5"/>`;
   for(let v=0;v<=top+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="bl-grid"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" class="bl-tick">${rnd(v)}</text>`;
   const ev=Math.max(1,Math.ceil(N/12));
   all.forEach((s,i)=>{if(i%ev===0||i===N-1)g+=`<text x="${x(i)}" y="${H-Bm+18}" text-anchor="middle" class="bl-tick">${i+1}</text>`;});
@@ -3502,7 +3502,7 @@ function vaChart(p,r,big,sm){
   const A=r.A,B=r.B,nA=r.nA,nB=r.nB,N=nA+nB,all=A.concat(B),on=vaUI.on;
   const goal=r.goal;let top=Math.max(1,...all,goal||0);
   const stp=top<=3?0.5:top<=10?1:top<=25?5:top<=50?10:Math.pow(10,Math.floor(Math.log10(top)));top=Math.ceil(top/stp)*stp+stp;
-  const x=i=>L+pw*(i-0.5)/N,y=v=>T+ph-(v/top)*ph,pX=(x(nA)+x(nA+1))/2,lab=(a,b,t,c,an)=>vaLab(a,b,t,c,an,fs);
+  const Z=big?26:sm?14:16,x=i=>L+pw*(i-0.5)/N,y=v=>T+ph-Z-(v/top)*(ph-Z),pX=(x(nA)+x(nA+1))/2,lab=(a,b,t,c,an)=>vaLab(a,b,t,c,an,fs);
   const df=p.procs.define.data;
   let g=`<defs><pattern id="va-hatch${hid}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--qc2)" fill-opacity=".08"/><line x1="0" y1="0" x2="0" y2="7" stroke="var(--qc2)" stroke-opacity=".45" stroke-width="2"/></pattern></defs>`;
   for(let v=0;v<=top+1e-9;v+=stp)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="bl-grid"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" class="va-tick">${vaR2(v)}</text>`;
@@ -3671,7 +3671,7 @@ function vaChartAbab(p,r,sm){
   const W=sm?420:780,H=sm?330:380,L=sm?34:62,R=sm?12:24,T=48,Bm=sm?36:52,pw=W-L-R,ph=H-T-Bm,fs=sm?13:11.5;
   const P=r.P.filter(x=>x.v.length),all=[].concat(...P.map(x=>x.v)),N=all.length,goal=r.goal,on=vaUI.on;
   let top=Math.max(1,...all,goal||0);const stp=top<=3?0.5:top<=10?1:top<=25?5:top<=50?10:Math.pow(10,Math.floor(Math.log10(top)));top=Math.ceil(top/stp)*stp+stp;
-  const x=i=>L+pw*(i-0.5)/N,y=v=>T+ph-(v/top)*ph,lab=(a,b,t,c,an)=>vaLab(a,b,t,c,an,fs),df=p.procs.define.data;
+  const Z=sm?14:16,x=i=>L+pw*(i-0.5)/N,y=v=>T+ph-Z-(v/top)*(ph-Z),lab=(a,b,t,c,an)=>vaLab(a,b,t,c,an,fs),df=p.procs.define.data;
   let g=`<defs><marker id="va-ah${sm?'s':''}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--qc3)"/></marker></defs>`;
   for(let v=0;v<=top+1e-9;v+=stp)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="bl-grid"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" class="va-tick">${vaR2(v)}</text>`;
   g+=`<line x1="${L}" x2="${L}" y1="${T-6}" y2="${T+ph}" class="va-axis"/><line x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" class="va-axis"/>`;
@@ -8787,6 +8787,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-11-30-6',d:'2026-11-30',k:'web',t:'회기 그래프 0을 축에서 띄움',items:['0 값이 가로축에 묻히지 않게','기초선·중재·평가 그래프 모두']},
   {id:'2026-11-30-5',d:'2026-11-30',k:'web',t:'평가에 ABAB 설계 추가',items:['평가 맨 위 설계 틀: AB·ABAB','ABAB면 중재 회기마다 단계 칸','새 회기는 앞 회기 단계 그대로','바뀔 때마다 따라 바뀌었나 3번 중 몇 번','변화 문장도 ABAB로']},
   {id:'2026-11-30-4',d:'2026-11-30',k:'web',t:'평가 화면 폰·탭에서 보기 편하게',items:['폰은 글자 큰 그래프를 따로','폰 근거 칸은 옆으로 넘겨 보기','탭 세로는 근거 칸 2줄']},
   {id:'2026-11-30-3',d:'2026-11-30',k:'web',t:'평가 그래프 보기 편하게',items:['30회기 넘으면 점을 작게','메모 핀 누르면 메모 내용','고대비에서 선 굵고 글자 진하게']},
