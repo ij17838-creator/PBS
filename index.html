@@ -4461,11 +4461,12 @@ function attachTargetSheet(p,key){
 }
 
 /* ---------- example ---------- */
+const EX_VER=2;/* 예시 프로젝트 판. 올리면 이미 있는 예시도 새 예시로 바뀐다(부트) */
 function exampleProject(){
-  const p=newProject('예시-01','예시 자료입니다. 둘러본 뒤 삭제하세요.');p.example=true;
-  const base=new Date();base.setDate(base.getDate()-2);
+  const p=newProject('예시-01','가상 예시 자료입니다. 모든 절차를 둘러본 뒤 삭제하세요.');p.example=true;p.exVer=EX_VER;
+  const base=new Date();base.setDate(base.getDate()-30);
   const at=(off,h,m,s)=>{const d=new Date(base);d.setDate(d.getDate()+off);d.setHours(h,m,s||0,0);return d.toISOString();};
-  Object.assign(p.procs.define.data,{name:'자리 이탈',definition:'수업 중 교사의 허락 없이 엉덩이가 의자에서 완전히 떨어져 자리에서 1m 이상 벗어나는 행동',start:'엉덩이가 의자에서 완전히 떨어지는 순간',end:'다시 의자에 앉는 순간',examples:'학습지를 받자 일어나 창가로 걸어감\n활동 중 친구 자리로 가서 서 있음',nonExamples:'교사의 지시로 칠판 앞에 나옴\n의자에 앉은 채 몸을 뒤로 돌림',measures:['빈도','지속시간'],setting:'국어·수학 시간, 학습지 활동',checks:[0,1,2,3,4],stage:'관찰 후 수정',sources:['담임교사 의견','짧게 본 것'],sourceNote:'11/2 담임교사 면담, 국어 시간 10분 관찰',priority:['본인 학습 방해','자주 나타남'],priorityNote:'수업마다 여러 번 나타나 학습지를 끝내지 못함',boundary:'엉덩이만 들썩이고 바로 앉음 → 세지 않음\n의자를 끌고 함께 움직임 → 셈\n허락받고 나갔다가 돌아오지 않음 → 허락 범위를 넘은 때부터 셈',questions:'허락받은 이탈(화장실 등)은 어떻게 볼까?\n쉬는 시간 직전 정리 시간도 포함할까?',episode:'앉은 뒤 5초 안에 다시 일어나면 이어진 1회로 셈',planWhen:'월·수·금 국어·수학 시간',planLength:'40분 (수업 시작부터 끝까지)',planPeriod:'2주 동안 6회 이상',planObserver:'담임교사, 특수교사',planTools:'빈도는 계수기 · ABC 관찰지 함께 작성',planIoa:'관찰 3회 중 1회는 두 사람이 따로 기록해 비교 (80% 이상)',measure:'빈도',unit:'회/회기(40분)',measureWhy:'한 번 일어나면 짧게 끝나서 횟수로 셀 수 있음',revLog:'11/2 면담 후 — 허락받은 이탈은 해당하지 않는 예로 옮김'});
+  Object.assign(p.procs.define.data,{name:'자리 이탈',definition:'수업 중 교사의 허락 없이 엉덩이가 의자에서 완전히 떨어져 자리에서 1m 이상 벗어나는 행동',start:'엉덩이가 의자에서 완전히 떨어지는 순간',end:'다시 의자에 앉는 순간',examples:'학습지를 받자 일어나 창가로 걸어감\n활동 중 친구 자리로 가서 서 있음',nonExamples:'교사의 지시로 칠판 앞에 나옴\n의자에 앉은 채 몸을 뒤로 돌림',measures:['빈도','지속시간'],setting:'국어·수학 시간, 학습지 활동',checks:[0,1,2,3,4],stage:'관찰 후 수정',sources:['담임교사 의견','짧게 본 것'],sourceNote:'11/2 담임교사 면담, 국어 시간 10분 관찰',priority:['본인 학습 방해','자주 나타남'],priorityNote:'수업마다 여러 번 나타나 학습지를 끝내지 못함',boundary:'엉덩이만 들썩이고 바로 앉음 → 세지 않음\n의자를 끌고 함께 움직임 → 셈\n허락받고 나갔다가 돌아오지 않음 → 허락 범위를 넘은 때부터 셈',questions:'허락받은 이탈(화장실 등)은 어떻게 볼까?\n쉬는 시간 직전 정리 시간도 포함할까?',episode:'앉은 뒤 5초 안에 다시 일어나면 이어진 1회로 셈',planWhen:'월·수·금 국어·수학 시간',planLength:'40분 (수업 시작부터 끝까지)',planPeriod:'2주 동안 6회 이상',planObserver:'담임교사, 특수교사',planTools:'빈도는 계수기 · ABC 관찰지 함께 작성',planIoa:'관찰 3회 중 1회는 두 사람이 따로 기록해 비교 (80% 이상)',measure:'빈도',unit:'회/회기(40분)',measureWhy:'한 번 일어나면 짧게 끝나서 횟수로 셀 수 있음',revLog:'11/2 면담 후 — 허락받은 이탈은 해당하지 않는 예로 옮김',stage:'확정',measureFixed:true,planDate:ymdLocal(base),ioaDone:true,ioaNote:'3회기째 담임·특수교사가 따로 셈: 6회 vs 5회 → 일치도 83%'});
   Object.assign(p.procs.define,{status:'done',completedAt:at(0,9,0),updatedAt:at(0,9,0)});
   const r1=uid('r'),r2=uid('r');
   Object.assign(p.procs.rating.data,{scale:'학교 행동평정척도 (예시)',type:'행동 문제 선별',purpose:'자리 이탈 외에 다른 문제행동 영역이 있는지 선별',
@@ -4475,12 +4476,15 @@ function exampleProject(){
     funcs:['과제·요구 피하기'],funcNote:'"과제를 주면 자리를 뜬다" 문항에 교사 \'자주\', 보호자 \'가끔\'',
     diff:'보호자 평정이 교사보다 낮음 — 가정에서는 앉아서 오래 하는 과제가 적음',
     cautions:'예시 점수입니다. 실제 해석은 검사 지침서의 규준을 따르세요.',retestNote:'중재 6주 뒤 같은 응답자에게 다시 실시'});
-  Object.assign(p.procs.rating,{status:'progress',updatedAt:at(0,9,20)});
+  Object.assign(p.procs.rating,{status:'done',completedAt:at(0,9,20),updatedAt:at(0,9,20)});
   const vals=[[2,1,2,1,1],[3,3,2,3,2],[0,1,0,0,0],['0','0','X','0','0'],[1,0,1,1,0]];
   const ratings={};vals.forEach((arr,i)=>arr.forEach((v,k)=>{ratings[i+1+k*5]=String(v);}));
+  const vals2=[[1,1,1,0,1],[3,2,3,3,2],[1,0,0,1,0],['0','0','0','X','0'],[1,1,0,1,1]];
+  const ratings2={};vals2.forEach((arr,i)=>arr.forEach((v,k)=>{ratings2[i+1+k*5]=String(v);}));
   const fid=uid('q');
-  p.procs.qabf.data={forms:[{id:fid,rater:'담임교사',role:'담임교사',date:ymdLocal(base),behavior:'자리 이탈',ratings,note:'예시 응답입니다.',createdAt:at(0,9,30)}],activeForm:fid};
-  Object.assign(p.procs.qabf,{status:'progress',updatedAt:at(0,9,40)});
+  p.procs.qabf.data={forms:[{id:fid,rater:'담임교사',role:'담임교사',date:ymdLocal(base),behavior:'자리 이탈',ratings,note:'예시 응답입니다.',createdAt:at(0,9,30)},
+    {id:uid('q'),rater:'특수교사',role:'특수교사',date:ymdLocal(base),behavior:'자리 이탈',ratings:ratings2,note:'특수학급 국어 시간 기준 (예시)',createdAt:at(0,9,35)}],activeForm:fid};
+  Object.assign(p.procs.qabf,{status:'done',completedAt:at(0,9,40),updatedAt:at(0,9,40)});
   const A=p.procs.abc.data;
   const s1=uid('n'),s2=uid('n');
   const row=(t,a,b,c)=>({id:uid('w'),time:t,a,b,c});
@@ -4495,12 +4499,27 @@ function exampleProject(){
       note:'문제지를 받자 책상을 밀고 일어나 교실 뒤로 감. 보조인력이 손을 잡고 자리로 안내함.'})
   ];
   A.session={id:s2,running:false,activeSheetId:A.sheets[2].id};
-  Object.assign(p.procs.abc,{status:'progress',updatedAt:at(1,11,15)});
-  p.updatedAt=at(1,11,15);
+  Object.assign(p.procs.abc,{status:'done',completedAt:at(1,11,15),updatedAt:at(1,11,15)});
   {const day=off=>{const d=new Date(base);d.setDate(d.getDate()+off);return ymdLocal(d);};
-   p.procs.baseline.data.sessions=[[-6,4],[-5,5],[-4,3],[-3,4],[-2,5]].map(([o,v])=>({id:uid('bs'),date:day(o),time:'09:00',mins:'40',setting:'국어, 개별 과제',value:String(v),observer:'담임',note:''}));
-   Object.assign(p.procs.baseline.data,{dir:'줄이기',goal:'2',goalNote:'3회기 연속 목표 값 이하'});
-   Object.assign(p.procs.baseline,{status:'progress',updatedAt:at(0,9,10)});}
+   const ses=(pre,arr,note)=>arr.map(([o,v],i)=>({id:uid(pre),date:day(o),time:'09:00',mins:'40',setting:i%2?'수학, 개별 과제':'국어, 개별 과제',value:String(v),observer:'담임',note:note[i]||''}));
+   p.procs.baseline.data.sessions=ses('bs',[[2,6],[3,7],[4,5],[7,6],[8,7],[9,6]],{2:'두 사람 관찰(일치도 83%)'});
+   Object.assign(p.procs.baseline.data,{dir:'줄이기',goal:'2',goalNote:'3회기 연속 목표 값 이하',fixed:true,fixedAt:at(9,10,0),fixedN:'6',fixedMean:'6.2',note:'6회기 모두 평균 ±15% 안 → 안정, 중재 시작'});
+   Object.assign(p.procs.baseline,{status:'done',completedAt:at(9,10,0),updatedAt:at(9,10,0)});
+   p.procs.intervene.data.sessions=ses('is',[[11,5],[14,4],[15,4],[16,3],[17,3],[21,2],[22,2],[23,1],[24,2],[25,1]],{0:'첫날, 쉬기 카드 설명',5:'쉬기 카드 스스로 2번 사용',7:'과제 3묶음 모두 끝냄'});
+   Object.assign(p.procs.intervene.data,{log:'11/24 체험학습으로 관찰 못 함\n12/1 담임 출장, 특수교사가 대신 지도·기록',fidelity:'점검표 5항목(과제 나누기·그림 일과표·쉬기 카드 촉구·완료 칭찬·이탈 시 짧은 안내) 기준 평균 90%. 첫 주는 완료 칭찬을 빠뜨린 날이 있었음'});
+   Object.assign(p.procs.intervene,{status:'done',completedAt:at(25,10,0),updatedAt:at(25,10,0)});}
+  Object.assign(p.procs.hypo.data,{setting:'아침에 늦게 일어나 서둘러 온 날, 전날 잠이 부족한 날',when:'국어·수학 시간에 혼자 푸는 학습지를 받았을 때',behavior:'자리 이탈',cons:'교사가 학습지를 거두거나 이름만 부르고 과제가 중단된다',funcs:['과제·요구 피하기'],
+    evidence:'QABF 두 응답자 모두 도피·회피 점수가 가장 높음\nABC 3장 중 이탈 3건 모두 학습지 제시 직후, 3건 모두 과제 중단으로 끝남\n짝 활동으로 바꾼 15분 동안은 이탈 없음\n평정척도: 주의력 문제(교사 T 68)',confidence:'높음',memo:'관심 얻기는 교사가 이름을 불러도 바로 돌아오지 않아 가능성 낮게 봄'});
+  Object.assign(p.procs.hypo,{status:'done',completedAt:at(10,9,0),updatedAt:at(10,9,0)});
+  Object.assign(p.procs.plan.data,{antecedent:'학습지를 3문제씩 나눠 한 묶음씩 줌\n그림 일과표에 "학습지 → 블록 2분" 순서 보여 주기\n시작 전 "어려우면 쉬기 카드" 미리 알려 주기',
+    replacement:'"쉬어도 돼요?" 쉬기 카드를 내밀면 1분 쉬기(교실 뒤 쉼 자리)\n처음 3일은 학습지를 줄 때 카드를 손으로 가리켜 촉구, 이후 촉구 줄이기',
+    consequence:'한 묶음을 끝내면 바로 공룡 스티커 1장, 3장 모이면 블록 놀이 5분\n카드를 쓰면 바로 쉬게 함(같은 기능을 더 쉽게 얻게)\n자리 이탈 때는 눈 맞추지 않고 "카드 쓰고 앉자" 한 번만 말하고 과제는 그대로 둠',
+    crisis:'교실 밖으로 나가면 보조인력이 따라가 안전 확인, 담임은 수업 계속\n10분 넘게 돌아오지 않으면 특수교사에게 연락 · 보호자에게 그날 알림'});
+  Object.assign(p.procs.plan,{status:'done',completedAt:at(10,15,0),updatedAt:at(10,15,0)});
+  Object.assign(p.procs.evaluate.data,{decPick:'유지',decision:'최근 3회기 모두 목표(2회 이하) 충족 → 지금 계획 유지. 2주 더 유지되면 목표를 1회 이하로 올리고, 쉬기 카드 촉구는 다음 주부터 줄여 봄',generalize:'다음 단계로 과학·사회 시간 학습지에도 같은 방법 적용\n2주 뒤와 4주 뒤 같은 방법으로 2회기씩 다시 측정(유지 확인)\n보호자에게 쉬기 카드 사용법 안내, 가정 숙제 시간에도 써 보기'});
+  try{p.procs.evaluate.data.change=evSentence(p);}catch(e){}
+  Object.assign(p.procs.evaluate,{status:'done',completedAt:at(26,15,0),updatedAt:at(26,15,0)});
+  p.updatedAt=at(26,15,0);
   Object.assign(p.procs.profile.data,{grade:'3학년',age:'9세',classType:'통합학급(시간제)',classNote:'국어·수학 일부는 특수학급 (예시)',referBy:'담임교사',referReason:'국어·수학 시간에 자리 이탈이 잦아 본인 학습 시간이 줄어듦',
     sensory:'큰 소리가 나면 귀를 막음',comm:['말','그림카드'],commNote:'짧은 문장으로 요구, 한 단계 지시는 이해',attention:'혼자 하는 학습지 5분 정도',
     strengths:'퍼즐·블록 맞추기, 일과 순서를 잘 기억함',likes:'체육, 그림 그리기',teach:'그림 일과표, 짧고 구체적인 지시, 과제를 작게 나누기',
@@ -4508,7 +4527,7 @@ function exampleProject(){
     hard:'긴 쓰기 과제, 기다리기',dislikes:'큰 소리, 갑작스러운 일정 변화',triggers:'학습지를 받을 때',
     history:[{id:uid('ph'),what:'자리 앞쪽 배치',when:'1학기',effect:'일부 효과',note:'교사 가까이에서는 줄었으나 학습지 시간엔 여전함'}],
     homeWish:'수업 시간에 자리에 앉아 과제 해 보기',goalStudent:'친구들과 체육 시간에 같이 놀기'});
-  Object.assign(p.procs.profile,{status:'progress',updatedAt:at(0,9,0)});
+  Object.assign(p.procs.profile,{status:'done',completedAt:at(0,9,0),updatedAt:at(0,9,0)});
   return p;
 }
 
@@ -8875,6 +8894,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-01-2',d:'2026-12-01',k:'web',t:'예시 프로젝트 모든 절차 채움',items:['가설·중재 계획·실행 기록·평가까지 가상 예시 자료로 완료','기초선 6회기·중재 10회기로 평가 그래프·자동 문장이 보임','이미 있던 예시도 새 예시로 바뀜(예시에 적은 내용은 사라짐)']},
   {id:'2026-12-01-1',d:'2026-12-01',k:'web',t:'아래 얇은 이동 바 겹침 고침',items:['\'한 장씩 보기\'를 \'한 장씩\'으로 줄임','접힌 \'처음 쓰는 날 안내\'가 이동 바를 가리지 않게 바 위로 올림']},
   {id:'2026-11-30-9',d:'2026-11-30',k:'web',t:'그래프 글자 바탕 칸을 글자에 맞게',items:['평가 그래프 글자 뒤 흰 칸이 글자 길이만큼만','화면 크기가 바뀌어도 다시 맞춤']},
   {id:'2026-11-30-8',d:'2026-11-30',k:'web',t:'평가 그래프 글자 겹침 줄임',items:['선을 다 켜도 글자끼리 안 겹치게','점과 겹치면 위아래로 비켜 놓음','자리가 없으면 그래프 아래에 적음']},
@@ -9498,6 +9518,7 @@ setInterval(()=>{liveRemote();liveHostTick();},10000);
 
 /* ---------- boot ---------- */
 if(firstRun&&!store.projects.length){store.projects.push(exampleProject());}
+{const i=store.projects.findIndex(p=>p.example&&(p.exVer||0)<EX_VER);if(i>=0){const n=exampleProject();n.id=store.projects[i].id;store.projects[i]=ensureProject(n);scheduleSave();}}
 /* 처음 여는 기기는 지난 공지를 모두 읽은 것으로(개발하며 쌓인 '새 소식 80개'가 뜨지 않게). 이후 새 공지만 새 소식 */
 if(firstRun&&!noticeSeen()){try{localStorage.setItem(NOTICE_KEY,NOTICES[0].id);}catch(e){}noticeDot();}
 AudioDB.open().then(()=>{audioOK=true;}).catch(()=>{audioOK=false;});

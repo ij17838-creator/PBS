@@ -8,7 +8,7 @@
 - 화면 그리기·이동 · render·go·navPush·pbsBack·renderCrumbs·actions[...]·onField · 모든 화면, 뒤로 버튼(MainActivity)
 - 절차·카테고리 정의 · PROCS·PROC·CATS·activeProcs·catProcs · 홈, 측정 방법 고르기, 찾기, 도움말
 - 측정 방법 고르기(p.mprocs) · MPROCS·mprocsMissing·newMOrder·mAddBox·actions 'new-m'·'m-add-*' · 새 프로젝트, 측정 카테고리
-- 예시 프로젝트 · exampleProject · 홈, 로그아웃 화면
+- 예시 프로젝트 · exampleProject·EX_VER(올리면 부트에서 기존 예시를 새 예시로 바꿈) · 홈, 로그아웃 화면, 10절차 모두 완료(가상 자료)
 - 백업·내보내기 · exportProjects·importBackup·exportCSV·duplicateProject·deleteProject · 녹음 파일, 공유(삭제)
 
 ## 화면
