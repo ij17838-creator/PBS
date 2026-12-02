@@ -6015,7 +6015,9 @@ async function syncAutoPull(){
   const ad=Sync.ad||await syncAdapter().catch(()=>null);const me=syncMe();if(!ad||!ad.myList||!me||Sync.pulling)return;
   Sync.pulling=true;
   try{
-    if(ad.myLinks){try{const l=await ad.myLinks(me);if(acctLinksSet(me.uid,l)&&(syncMe()||{}).uid===me.uid)render();}catch(e){}}
+    if(ad.myLinks){try{const l=await ad.myLinks(me);const loc=acctLinks(me.uid);/* 2026-12-02: 서버 목록이 비었다고 이 기기의 합친 계정을 지우지 않는다(합치면 그 계정 프로젝트가 숨겨짐) → 합치고, 서버에 없는 건 다시 올린다 */
+      if(ad.addLink)loc.filter(x=>!l.includes(x)).forEach(x=>ad.addLink(me,x).catch(()=>{}));
+      if(acctLinksSet(me.uid,[...loc,...l])&&(syncMe()||{}).uid===me.uid)render();}catch(e){}}
     let list;try{list=await ad.myList(me);}catch(e){console.warn('공유 목록을 못 읽음(Firestore 규칙 확인)',e&&e.code);syncPullErr(e);return;}
     syncPullErr(null);
     if((syncMe()||{}).uid!==me.uid)return;
@@ -9072,6 +9074,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-02-9',d:'2026-12-02',k:'web',t:'합친 계정 프로젝트가 숨겨지던 문제 고침',items:['로그인할 때 서버 목록 때문에 합친 계정 연결이 풀려 프로젝트가 안 보이던 것 고침','연결은 이제 풀리지 않고 서버에도 다시 기록']},
   {id:'2026-12-02-8',d:'2026-12-02',k:'web',t:'다른 계정 프로젝트 숨김 알림',items:['이 기기에 다른 계정으로 만든 프로젝트가 있으면 계정 칸에 \'숨김 n개\' 표시','지워진 게 아니라 숨겨진 것 · 그 계정으로 로그인하거나 계정 합치기로 보기']},
   {id:'2026-12-02-7',d:'2026-12-02',k:'web',t:'공유 프로젝트 자동 받기가 막히면 알림',items:['로그인했는데 공유 프로젝트를 서버에서 못 받으면 위 막대 상태에 빨간 신호','상태 창의 \'다시 시도\'로 바로 다시 받기','공유 안 한 프로젝트는 지금처럼 이 기기에만 저장']},
   {id:'2026-12-02-6',d:'2026-12-02',k:'web',t:'그래프 영역 누르기 고침',items:['변화율 띠·중첩 빗금 등을 켠 상태에서도 그 안을 누르면 기초선·중재 강조가 바뀜','점 위를 눌러도 강조됨']},
