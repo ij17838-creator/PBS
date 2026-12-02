@@ -9,12 +9,14 @@
 - 원인: 로그인해도 다른 기기에 따라오는 건 '공유 시작'한 프로젝트뿐(설계). 서버 목록(users/{uid}/projects)을 못 읽으면 조용히 넘어가 사용자가 알 수 없었음
 - 사용자 결정: 보안·개인정보 때문에 공유한 것만 따라오게 유지, 공유 안 한 프로젝트는 기기에만(자동 올리기 안 함)
 - 자동 받기가 막히면 홈 위 막대 상태에 빨간 신호 '자동 연결 막힘'+이유(규칙 게시 필요 등)+'다시 시도' 버튼
+- 실제 원인(사용자 폰 github.io): 기기의 프로젝트 주인(p.owner)이 지금 로그인과 다른 uid라 projVisible이 숨김. 공유 ID·코드로 받기 → 숨은 사본이 다시 보임(sync-join have.shared 분기)으로 확인. 계정 칸에 '다른 계정 프로젝트 n개 숨김' 표시 추가(acctHiddenNote)
 ### 확인한 것
 - Playwright 가짜 서버(기기 3개): 같은 계정 새 기기에 공유 프로젝트 내려옴, 공유 안 한 프로젝트는 서버로 안 감, 목록 읽기 거부 시 신호·이유 보임 → 다시 시도로 받고 신호 사라짐
 - 시험 못 함: 실제 Firebase(콘솔에 users 규칙이 게시됐는지 모름), 실기기
 ### 코드 위치 (index.html)
-- syncAutoPull, syncPullErr, Sync.pullErr, sigSync kind 'pull', sigServer, 동작 sig-pull, NOTICES 2026-12-02-7
+- syncAutoPull, syncPullErr, Sync.pullErr, sigSync kind 'pull', sigServer, 동작 sig-pull, acctHiddenNote·.acct-hidden(syncAcctInner), NOTICES 2026-12-02-7·8
 ### 다음에 할 일
+- 사용자: 숨은 프로젝트를 만든 다른 로그인(이메일 등)을 찾아 계정 합치기. 주의: syncAutoPull이 fetchShared 권한 오류 때 syncMyDel로 서버 목록을 지움(일시 오류에도) → 손볼지 검토
 - 사용자: 다른 기기에서 받아야 할 프로젝트가 '공유 시작'된 것인지 확인. 홈 상태 신호가 빨갛게 '서버 규칙 게시가 필요해요'면 Firebase 콘솔 → Firestore → 규칙에 저장소 firestore.rules 붙여 넣고 게시
 
 ## 2026-12-02 · 그래프 영역 누르기 고침(겹 켠 상태)

@@ -64,7 +64,7 @@
 ## 서버 공유(Firebase)
 - 연결·어댑터 · FIREBASE_CONFIG·SYNC_ON·syncAdapter·makeFirestoreAdapter · 모든 공유 기능
 - 로그인(구글·이메일) · syncGoogleLogin·syncLoginDlg·syncOnAuth·acctOnAuth·PAUTH · 계정별 목록, 설정 저장, 앱 색
-- 계정별 목록 · acctGate·projVisible·visibleProjects · 홈, 예시
+- 계정별 목록 · acctGate·projVisible·visibleProjects·acctHiddenNote(숨김 n개) · 홈, 예시
 - 계정 합치기 · acctMergeDlg·acctMerge·acctLinks · 로그인
 - 받기·구독 · syncWatch·syncSubscribe·syncAbsorb·syncAutoPull·syncMyAdd·syncPullErr(막힘 → 상태 신호 kind 'pull'·sig-pull) · 저장, 화면, 상태 신호
 - 보내기 · syncDiff·syncFlush·syncPending·SYNC_SKIP_TOP·NO_HIST·INK_PATH · 저장 버튼, 손글씨, 상태 신호

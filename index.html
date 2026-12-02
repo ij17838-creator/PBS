@@ -6570,8 +6570,14 @@ function syncAcctCard(){
   if(!Sync.loading)syncAdapter().then(syncRefreshCards).catch(()=>{});/* 전에 로그인했으면 알아보려고 */
   return `<section class="card acct-card" id="sync-acct">${syncAcctInner()}</section>`;
 }
+/* 2026-12-02: 이 기기에 다른 계정(로그인 방식이 다른 같은 사람 포함)이 만든 프로젝트가 숨겨져 있으면 알려 준다. 지워진 게 아니라 숨김 */
+function acctHiddenNote(){
+  const n=store.projects.filter(p=>!p.example&&!projVisible(p)).length;
+  if(!n)return '';
+  return `<p class="hint acct-hidden">다른 계정 프로젝트 ${n}개 숨김 · 지워지지 않음</p>`;
+}
 function syncAcctInner(){
-  if(Sync.user)return `<div class="acct-row"><h2 class="h3">계정</h2><span class="meta">로그인: ${acctWho()}</span><button type="button" class="btn small" data-act="acct-merge">계정 합치기</button><button type="button" class="btn small ghost" data-act="sync-logout">로그아웃</button></div>`;
+  if(Sync.user)return `<div class="acct-row"><h2 class="h3">계정</h2><span class="meta">로그인: ${acctWho()}</span><button type="button" class="btn small" data-act="acct-merge">계정 합치기</button><button type="button" class="btn small ghost" data-act="sync-logout">로그아웃</button></div>${acctHiddenNote()}`;
   return `<div class="acct-row"><h2 class="h3">계정</h2><span class="hint">공유하려면 로그인</span></div>
     <div class="row acct-btns"><button type="button" class="btn small primary" data-act="sync-email" data-m="in">로그인</button><button type="button" class="btn small" data-act="sync-email" data-m="up">회원가입</button><button type="button" class="btn small" data-act="sync-login">구글로 로그인</button></div>`;
 }
@@ -9066,6 +9072,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-02-8',d:'2026-12-02',k:'web',t:'다른 계정 프로젝트 숨김 알림',items:['이 기기에 다른 계정으로 만든 프로젝트가 있으면 계정 칸에 \'숨김 n개\' 표시','지워진 게 아니라 숨겨진 것 · 그 계정으로 로그인하거나 계정 합치기로 보기']},
   {id:'2026-12-02-7',d:'2026-12-02',k:'web',t:'공유 프로젝트 자동 받기가 막히면 알림',items:['로그인했는데 공유 프로젝트를 서버에서 못 받으면 위 막대 상태에 빨간 신호','상태 창의 \'다시 시도\'로 바로 다시 받기','공유 안 한 프로젝트는 지금처럼 이 기기에만 저장']},
   {id:'2026-12-02-6',d:'2026-12-02',k:'web',t:'그래프 영역 누르기 고침',items:['변화율 띠·중첩 빗금 등을 켠 상태에서도 그 안을 누르면 기초선·중재 강조가 바뀜','점 위를 눌러도 강조됨']},
   {id:'2026-12-02-5',d:'2026-12-02',k:'web',t:'평가 그래프: 기초선·중재 영역 눌러 강조',items:['기본은 전체 보기','그래프의 기초선(A)이나 중재(B) 영역을 누르면 테두리로 선택되고 나머지는 옅게','같은 영역을 다시 누르거나 \'전체 보기\'를 누르면 원래대로. 판정은 그대로']},
