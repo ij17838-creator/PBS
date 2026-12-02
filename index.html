@@ -377,6 +377,8 @@ details.card.later summary small{font-weight:400;color:var(--muted);margin-left:
 .va-chart.big .bl-line{stroke-width:3.5}
 .va-pin{cursor:pointer}
 .va-tp-btn{margin-left:auto}
+/* 그래프 위 띠·빗금·선·점·글자는 터치를 통과시켜 아래 영역 누르기(va-focus)가 받게 함. 핀만 따로 받음 */
+svg.va-chart *{pointer-events:none}svg.va-chart :is(.va-fhit,.va-fdim-r,.va-pin,.va-pin *){pointer-events:auto}
 .va-fhit{fill:transparent;cursor:pointer}
 .va-fsel{fill:var(--accent);fill-opacity:.06;stroke:var(--accent);stroke-width:2;animation:vaTpIn .25s ease both;pointer-events:none}
 .va-fdim-r{fill:var(--surface-2);fill-opacity:.62;cursor:pointer;animation:vaFDim .3s ease both}
@@ -9054,6 +9056,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-02-6',d:'2026-12-02',k:'web',t:'그래프 영역 누르기 고침',items:['변화율 띠·중첩 빗금 등을 켠 상태에서도 그 안을 누르면 기초선·중재 강조가 바뀜','점 위를 눌러도 강조됨']},
   {id:'2026-12-02-5',d:'2026-12-02',k:'web',t:'평가 그래프: 기초선·중재 영역 눌러 강조',items:['기본은 전체 보기','그래프의 기초선(A)이나 중재(B) 영역을 누르면 테두리로 선택되고 나머지는 옅게','같은 영역을 다시 누르거나 \'전체 보기\'를 누르면 원래대로. 판정은 그대로']},
   {id:'2026-12-02-4',d:'2026-12-02',k:'web',t:'경향 칸을 켜면 경향선이 빠르게 그려짐',items:['\'경향선 그리는 과정\' 설정이 켜져 있을 때 \'왜 그렇게 봤나요?\'의 경향 칸을 켜면 설명 없이 2초 남짓 빠르게 그림','그린 뒤 반마다 대표 점 ＋와 세로·가로 보조선은 옅게 남음']},
   {id:'2026-12-02-3',d:'2026-12-02',k:'web',t:'경향선 그리는 과정 더 보기 쉽게',items:['반마다 \'가운데 회기→가운데 값→＋\'를 한 번에, 중앙값이 된 점에 동그라미','설명은 그래프 위 한 줄, 숫자 풀이는 \'숫자 보기\'로 접음. 설명이 길면 더 오래 머묾','기초선이 끝나면 중재로 이어지고 끝에 기초선 경향선과 나란히','보조선은 회색, 앞 반·뒤 반 띠 색 다르게, 그리는 동안 목표선·메모 핀 숨김']},
