@@ -45,7 +45,7 @@
 - 가설 · viewHypo·hyBlock·hyAnalysis·hypoSentence·QABF_FUNC · QABF, ABC, 평정, 중재 계획
 - 중재 계획 · viewPlan·aiPlanRun·AI_PLAN_KEYS · 가설, AI
 - 중재 실행 · viewIntervene·ivAutoView · 기초선과 같은 측정, 평가
-- 평가 · viewEvaluate·blCompare·evSentence·EV_DECS · 시각적 분석 vaCalc(수준·경향·중첩·PND·NAP·계산 안 함·주의·판정)·vaView·vaChart·vaCells·vaMore·vaBig·VA_*·vaUI·va-dir(목표 방향 먼저)·ABAB: AB_PH·vaHasPh·vaDesign(design 빈칸=자동)·vaDesignRow·VA_CHARTS·vaChartMode(evaluate.data.chart)·vaChartAlt(누적·막대 보기용)·vaFig·vaCalcAbab·vaChartAbab·vaViewAbab·evSentenceAbab(중재 회기 phase, intervene.data.design) · 기초선·중재 값, AI
+- 평가 · viewEvaluate·blCompare·evSentence·EV_DECS · 시각적 분석 vaCalc(수준·경향·중첩·PND·NAP·계산 안 함·주의·판정)·vaView·vaChart·vaCells·vaMore·vaBig·VA_*·vaUI·va-dir(목표 방향 먼저)·ABAB: AB_PH·vaHasPh·vaDesign(design 빈칸=자동)·vaDesignRow·VA_CHARTS·vaChartMode(evaluate.data.chart)·vaChartAlt(누적·막대 보기용)·vaFig·vaCalcAbab·vaChartAbab·vaViewAbab·evSentenceAbab(중재 회기 phase, intervene.data.design)·경향선 그리는 과정 vaTpView·vaTpDraw·vaTpCap·VA_TP_T·vaUI.tp(설정 vadraw·pbs-va-draw, vaChart 5번째 인자 ex=덧그림) · 기초선·중재 값, AI
 - 녹음·받아쓰기 · startRecording·stopRecording·attachAudio·toggleDictation · ABC, 파일(기기에만)
 
 ## 회기 측정 보조
