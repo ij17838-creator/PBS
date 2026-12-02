@@ -384,7 +384,8 @@ details.card.later summary small{font-weight:400;color:var(--muted);margin-left:
 .va-tp-n{flex:none;font:700 .78rem var(--font-mono);color:var(--surface);background:var(--qc3);border-radius:99px;padding:2px 8px;margin-top:1px}
 .va-tp-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .va-tp-dots{display:inline-flex;gap:4px}.va-tp-dots i{width:8px;height:8px;border-radius:50%;background:var(--line-strong)}.va-tp-dots i.on{background:var(--qc3)}
-.va-tp[data-ph=A] .bl-dot.b,.va-tp[data-ph=A] .bl-line.b,.va-tp[data-ph=B] .bl-dot.a,.va-tp[data-ph=B] .bl-line.a{opacity:.25}
+.va-tp-dim{opacity:.25}
+.va-tp-rng{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}.va-tp-rng>span{padding-bottom:8px}
 .va-tp-zone{fill:var(--qc3);fill-opacity:.06}
 .va-tp-cut{stroke:var(--qc3);stroke-width:2;stroke-dasharray:6 4}
 .va-tp-skip{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:3 3}
@@ -3619,20 +3620,26 @@ function vaTpStop(){clearTimeout(vaTpTm);vaTpTm=0;}
 function vaTpTick(){vaTpStop();const s=vaUI.tp;if(!s||!s.play)return;
   vaTpTm=setTimeout(()=>{const t=vaUI.tp;if(!t||!$('#va-box .va-tp')){vaTpStop();return;}
     if(t.st<VA_TP_T.length-1){t.st++;if(t.st===VA_TP_T.length-1)t.play=false;vaRefresh();}else{t.play=false;vaRefresh();}},VA_TP_MS);}
-function vaTpPh(r,ph){/* ph 'A'|'B' → 그 상황의 점·회기·경향 */
-  const A=ph==='A',ys=A?r.A:r.B,o=A?0:r.nA,t=A?r.tA:r.tB;return {ys,xs:ys.map((_,i)=>o+i+1),t,nm:A?'기초선':'중재',cls:A?'a':'b'};}
+/* 범위: 'A'=기초선 · 'B'=중재 · 'all'=기초선+중재 · 'cus'=직접 고른 회기 a~b. 합친·직접 범위 선은 보기용(판정은 상황마다 따로 그린 r.tA·r.tB) */
+const VA_TP_PH={A:'기초선',B:'중재',all:'전체',cus:'범위'};
+function vaTpRng(r,s){const N=r.nA+r.nB;return s.ph==='A'?[1,r.nA]:s.ph==='B'?[r.nA+1,N]:s.ph==='all'?[1,N]:[s.a,s.b];}
+function vaTpPhs(r){const N=r.nA+r.nB;return Object.keys(VA_TP_PH).filter(k=>k==='A'?r.nA>=VA_TREND_MIN:k==='B'?r.nB>=VA_TREND_MIN:N>=VA_TREND_MIN);}
+function vaTpPh(r,s){
+  const all=r.A.concat(r.B),[a,b]=vaTpRng(r,s),xs=[];for(let i=a;i<=b;i++)xs.push(i);const ys=xs.map(i=>all[i-1]);
+  const nm=s.ph==='A'?'기초선':s.ph==='B'?'중재':s.ph==='all'?'기초선+중재':`${a}~${b}회기`;
+  return {ys,xs,t:vaSplit(xs,ys),nm,a,b,mix:a<=r.nA&&b>r.nA};}
 const vaTpX=v=>Number.isInteger(v)?`${v}회기`:`${v}회기(${Math.floor(v)}·${Math.ceil(v)}회기 사이)`;
 function vaTpCap(r,q,st){
   const {ys,xs,t,nm}=q,n=ys.length,h=n>>1,v1=ys.slice(0,h),v2=ys.slice(n-h),srt=a=>a.slice().sort((x,y)=>x-y).map(vaR2).join(', '),R2=vaR2;
   return [
-    `${nm} ${n}회기의 점이에요. 이 점들로 경향선을 그려요. 경향선은 점들이 <b>어느 쪽으로 가는지</b> 보여 주는 선이에요.`,
+    `${nm} ${n}회기의 점이에요. 이 점들로 경향선을 그려요. 경향선은 점들이 <b>어느 쪽으로 가는지</b> 보여 주는 선이에요.${q.mix?' 기초선과 중재를 합친 선은 <b>보기용</b>이에요.':''}`,
     `점을 앞 ${h}개, 뒤 ${h}개로 반씩 나눠요.${n%2?` 점이 홀수라 <b>가운데 ${xs[h]}회기 점은 빼요</b>.`:''}`,
     `반마다 가운데 회기를 찾아요. 앞 반은 <b>${vaTpX(t.x1)}</b>, 뒤 반은 <b>${vaTpX(t.x2)}</b>예요.`,
     `반마다 값을 작은 순으로 놓고 가운데 값(중앙값)을 골라요. 앞 반 ${srt(v1)} → <b>${R2(t.y1)}</b>, 뒤 반 ${srt(v2)} → <b>${R2(t.y2)}</b>. 가운데 회기와 만나는 곳에 ✕를 찍어요.`,
     `두 ✕를 이어요. 기울기 = (${R2(t.y2)} − ${R2(t.y1)}) ÷ (${R2(t.x2)} − ${R2(t.x1)}) = 회기당 <b>${R2(t.slope)}</b>.`,
     t.shift?`선 위와 아래에 점이 비슷하게 오도록 선을 <b>${t.shift>0?'위로':'아래로'} ${R2(Math.abs(t.shift))}</b>만큼 그대로 옮겨요. 이제 위 ${t.above}점 · 아래 ${t.below}점이에요.`
       :`선 위 ${t.above}점 · 아래 ${t.below}점으로 이미 고르게 나뉘어 옮기지 않아도 돼요.`,
-    `${t.dir==='무변화'?`회기당 ${Math.abs(R2(t.slope))}로 거의 그대로라`:`회기당 ${Math.abs(R2(t.slope))}씩 ${t.slope<0?'줄어':'늘어'}`} <b>${t.dir==='감소'?'↘ 감소':t.dir==='증가'?'↗ 증가':'→ 무변화'}</b>예요. ${t.dir==='무변화'?'전체 변화가 중앙값의 10%보다 작으면 무변화로 봐요.':'전체 변화가 중앙값의 10% 이상이라 방향이 있다고 봐요.'}`
+    `${t.dir==='무변화'?`회기당 ${Math.abs(R2(t.slope))}로 거의 그대로라`:`회기당 ${Math.abs(R2(t.slope))}씩 ${t.slope<0?'줄어':'늘어'}`} <b>${t.dir==='감소'?'↘ 감소':t.dir==='증가'?'↗ 증가':'→ 무변화'}</b>예요. ${t.dir==='무변화'?'전체 변화가 중앙값의 10%보다 작으면 무변화로 봐요.':'전체 변화가 중앙값의 10% 이상이라 방향이 있다고 봐요.'}${q.mix?' ※ 보기용 선이에요. 판정은 기초선·중재를 따로 그린 경향선으로 해요.':''}`
   ][st];
 }
 function vaTpDraw(r,q,st,c){
@@ -3661,23 +3668,29 @@ function vaTpDraw(r,q,st,c){
   return g;
 }
 function vaTpView(p,r){
-  const s=vaUI.tp,phs=['A','B'].filter(k=>k==='A'?r.tA:r.tB);if(!phs.includes(s.ph))s.ph=phs[0];
-  const q=vaTpPh(r,s.ph),st=s.st,L=VA_TP_T.length,ch=sm=>vaChart(p,r,false,sm,c=>vaTpDraw(r,q,st,c));
-  const other=phs.find(k=>k!==s.ph);
+  const s=vaUI.tp,phs=vaTpPhs(r),N=r.nA+r.nB;if(!phs.includes(s.ph))s.ph=phs[0];
+  if(s.ph==='cus'){s.a=Math.max(1,Math.min(s.a||1,N-VA_TREND_MIN+1));s.b=Math.max(s.a+VA_TREND_MIN-1,Math.min(s.b||N,N));}
+  const q=vaTpPh(r,s),st=s.st,L=VA_TP_T.length,ch=sm=>vaChart(p,r,false,sm,c=>vaTpDraw(r,q,st,c));
+  const other=s.ph==='A'&&phs.includes('B')?'B':s.ph==='B'&&phs.includes('all')?'all':null;
+  const opt=(lo,hi,v)=>{let o='';for(let i=lo;i<=hi;i++)o+=`<option value="${i}"${i===v?' selected':''}>${i}회기</option>`;return o;};
+  const rng=s.ph==='cus'?`<div class="va-tp-rng"><label class="field"><span>시작</span><select data-tp-r="a">${opt(1,N-VA_TREND_MIN+1,s.a)}</select></label><span>~</span><label class="field"><span>끝</span><select data-tp-r="b">${opt(s.a+VA_TREND_MIN-1,N,s.b)}</select></label><small class="muted">점 ${VA_TREND_MIN}개 이상${q.mix?' · 기초선·중재가 섞이면 보기용':''}</small></div>`:'';
   setTimeout(()=>{vaTpAnim();vaTpTick();},0);
-  return `<div class="va-tp" data-ph="${s.ph}" data-st="${st}" aria-live="polite">
-    <div class="va-tp-top"><b>경향선 그리는 과정</b>${phs.length>1?`<span class="trig-seg" role="group" aria-label="어느 상황">${phs.map(k=>`<button type="button" class="seg-btn" data-act="va-tp-go" data-v="${k}" aria-pressed="${k===s.ph}">${k==='A'?'기초선':'중재'}</button>`).join('')}</span>`:''}<button type="button" class="btn small" data-act="va-tp">닫기 ✕</button></div>
+  return `<div class="va-tp" data-ph="${s.ph}" data-st="${st}" data-a="${q.a}" data-b="${q.b}" data-na="${r.nA}" aria-live="polite">
+    <div class="va-tp-top"><b>경향선 그리는 과정</b>${phs.length>1?`<span class="trig-seg" role="group" aria-label="어느 범위">${phs.map(k=>`<button type="button" class="seg-btn" data-act="va-tp-go" data-v="${k}" aria-pressed="${k===s.ph}">${VA_TP_PH[k]}</button>`).join('')}</span>`:''}<button type="button" class="btn small" data-act="va-tp">닫기 ✕</button></div>${rng}
     <div class="va-ch-l">${ch(false)}</div><div class="va-ch-s">${ch(true)}</div>
     <div class="va-tp-cap"><span class="va-tp-n">${st+1}/${L}</span><div><b>${VA_TP_T[st]}</b><p>${vaTpCap(r,q,st)}</p></div></div>
     <div class="va-tp-ctl"><button type="button" class="btn small" data-act="va-tp-go" data-v="prev"${st?'':' disabled'} aria-label="이전 단계">◀</button>
       <button type="button" class="btn small primary" data-act="va-tp-go" data-v="play">${s.play?'❚❚ 멈춤':st===L-1?'↺ 처음부터':'▶ 재생'}</button>
       <button type="button" class="btn small" data-act="va-tp-go" data-v="next"${st<L-1?'':' disabled'} aria-label="다음 단계">▶</button>
       <span class="va-tp-dots" aria-hidden="true">${VA_TP_T.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</span>
-      ${st===L-1&&other?`<button type="button" class="btn small" data-act="va-tp-go" data-v="${other}">${other==='A'?'기초선':'중재'} 경향도 보기</button>`:''}</div></div>`;
+      ${st===L-1&&other?`<button type="button" class="btn small" data-act="va-tp-go" data-v="${other}">${other==='B'?'중재 경향도 보기':'기초선+중재 합쳐 보기'}</button>`:''}</div></div>`;
 }
 /* 점이 하나씩 찍히게: 0단계에서 그 상황 점에 차례 지연을 줌 */
-function vaTpAnim(){const b=document.querySelector('#va-box .va-tp[data-st="0"]');if(!b)return;const c=b.dataset.ph==='A'?'a':'b';
-  b.querySelectorAll('svg.va-chart').forEach(sv=>sv.querySelectorAll(`.bl-dot.${c}`).forEach((d,i)=>{d.classList.add('va-tp-pop');d.style.animationDelay=(0.15+i*0.14)+'s';}));}
+/* 범위 밖 점은 흐리게, 0단계에선 범위 안 점이 하나씩 찍히게 */
+function vaTpAnim(){const b=document.querySelector('#va-box .va-tp');if(!b)return;const lo=+b.dataset.a,hi=+b.dataset.b,s0=b.dataset.st==='0';
+  b.querySelectorAll('svg.va-chart').forEach(sv=>{let k=0;sv.querySelectorAll('.bl-dot').forEach((d,i)=>{const inR=i+1>=lo&&i+1<=hi;
+    if(!inR)d.classList.add('va-tp-dim');else if(s0){d.classList.add('va-tp-pop');d.style.animationDelay=(0.15+(k++)*0.14)+'s';}});
+    const nA=+b.dataset.na;sv.querySelectorAll('.bl-line').forEach(l=>{if(l.classList.contains('a')?lo>nA:hi<=nA)l.classList.add('va-tp-dim');});});}
 const VA_ICON={
   level:'<path d="M2 8h8M12 15h8" stroke="var(--muted)" stroke-width="2.4" stroke-dasharray="4 2"/>',
   trend:'<path d="M3 5L19 17" stroke="var(--qc3)" stroke-width="2.6"/>',
@@ -3762,7 +3775,7 @@ function vaView(p){
   if(!r.ok)return `<p class="muted">${!r.nA?'기초선 회기 기록이 아직 없습니다.':'중재 회기 기록이 아직 없습니다. 중재 실행 기록에서 회기를 추가하세요.'}</p>`;
   if(!p.procs.baseline.data.dir)return `<div class="va-verdict va-muted"><span class="va-tag" style="align-self:flex-start"><i></i>목표 방향이 필요해요</span><p class="va-say">이 행동을 줄이려는지 늘리려는지 골라 주세요. 방향을 알아야 좋아졌는지 판정할 수 있어요.</p><div class="va-next">${BL_DIRS.map(v=>`<button type="button" class="btn small" data-act="va-dir" data-v="${esc(v)}">${esc(v)}</button>`).join('')}<small class="muted">기초선의 '목표 방향'과 같은 칸이에요</small></div></div>`;
   if(vaDesign(p)==='ABAB')return vaViewAbab(p);
-  const tpOk=vaTpOn()&&!vaChartMode(p)&&!!(r.tA||r.tB);if(!tpOk&&vaUI.tp){vaUI.tp=null;vaTpStop();}
+  const tpOk=vaTpOn()&&!vaChartMode(p)&&r.nA+r.nB>=VA_TREND_MIN;if(!tpOk&&vaUI.tp){vaUI.tp=null;vaTpStop();}
   return `${vaDesignRow(p)}${vaVerdict(r)}
     <div class="va-split"><div class="va-fig"><div class="va-legend"><span><i class="va-key a"></i>기초선</span><span><i class="va-key b"></i>중재</span>${r.goal!=null?'<span><i class="va-key g"></i>목표</span>':''}<span><i class="va-key p"></i>회기 메모</span>${tpOk&&!vaUI.tp?'<button type="button" class="btn small va-tp-btn" data-act="va-tp">▶ 경향선 그리는 과정</button>':''}</div>
       ${tpOk&&vaUI.tp?vaTpView(p,r):vaFig(p,sm=>vaChart(p,r,false,sm),[{k:'A',nm:'기초선',kind:'a',v:r.A,S:r.sr.SA},{k:'B',nm:'중재',kind:'b',v:r.B,S:r.sr.SB}],r.goal,r.dec)}<p class="va-cap"><b>그림 1.</b> ${esc(p.procs.define.data.name||'표적행동')}의 기초선(A)과 중재(B) 회기별 ${esc(p.procs.define.data.measure||'기록')}${r.sr.conv?`(${r.sr.per}분 기준 환산)`:''}. AB 설계.</p></div>
@@ -4777,7 +4790,7 @@ const actions={
   'va-big':()=>{vaUI.big=!vaUI.big;vaRefresh();},
   'va-tp':()=>{vaTpStop();vaUI.tp=vaUI.tp?null:{ph:'A',st:0,play:true};vaRefresh();},
   'va-tp-go':el=>{const s=vaUI.tp;if(!s)return;const v=el.dataset.v,L=VA_TP_T.length;vaTpStop();
-    if(v==='A'||v==='B'){s.ph=v;s.st=0;s.play=true;}else if(v==='prev'){s.st=Math.max(0,s.st-1);s.play=false;}else if(v==='next'){s.st=Math.min(L-1,s.st+1);s.play=false;}
+    if(VA_TP_PH[v]){if(v==='cus'&&s.ph!=='cus'){const p=curProject(),r=p&&vaCalc(p);if(r){[s.a,s.b]=vaTpRng(r,s);}}s.ph=v;s.st=0;s.play=v!=='cus';}else if(v==='prev'){s.st=Math.max(0,s.st-1);s.play=false;}else if(v==='next'){s.st=Math.min(L-1,s.st+1);s.play=false;}
     else if(v==='play'){if(s.play)s.play=false;else{if(s.st===L-1)s.st=0;s.play=true;}}
     vaRefresh();},
   'va-next':el=>{const p=curProject();const v=el.dataset.v;vaUI.big=false;
@@ -8479,6 +8492,8 @@ async function setNatChkOn(on){
   catch(e){toast('새 앱을 설치해야 바꿀 수 있습니다');}
   natUI();
 }
+document.addEventListener('change',e=>{const el=e.target;const k=el.dataset&&el.dataset.tpR;const s=vaUI.tp;if(!k||!s)return;
+  s[k]=+el.value;if(s.b-s.a+1<VA_TREND_MIN){if(k==='a')s.b=s.a+VA_TREND_MIN-1;else s.a=s.b-VA_TREND_MIN+1;}s.st=0;s.play=true;vaTpStop();vaRefresh();});
 document.addEventListener('change',e=>{
   const el=e.target;const d=$('#set-dlg');if(!d||d.hidden||!d.contains(el))return;
   const k=el.dataset.set;const v=el.checked;
@@ -9002,6 +9017,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-02-2',d:'2026-12-02',k:'web',t:'경향선 그리는 과정: 합쳐 보기·범위 고르기',items:['기초선·중재 말고 \'전체\'(둘을 합친 경향선)도 그려 봄','\'범위\'로 시작·끝 회기를 골라 그 구간 경향선만 그림(점 4개 이상)','둘이 섞인 선은 보기용, 판정은 그대로 상황마다 따로 그린 경향선']},
   {id:'2026-12-02-1',d:'2026-12-02',k:'web',t:'경향선 그리는 과정 보기(설정에서 켜기)',items:['설정 > 화면 > \'경향선 그리는 과정\'을 켜면 평가 그래프 위에 ▶ 버튼','누르면 점 찍기→반 나누기→가운데 회기→중앙값 ✕→잇기→위아래 맞추기→경향까지 단계별로 그려 줌','◀ ▶로 한 단계씩, 기초선·중재 경향 따로 보기. 기본은 꺼짐']},
   {id:'2026-12-01-2',d:'2026-12-01',k:'web',t:'예시 프로젝트 모든 절차 채움',items:['가설·중재 계획·실행 기록·평가까지 가상 예시 자료로 완료','기초선 6회기·중재 10회기로 평가 그래프·자동 문장이 보임','이미 있던 예시도 새 예시로 바뀜(예시에 적은 내용은 사라짐)']},
   {id:'2026-12-01-1',d:'2026-12-01',k:'web',t:'아래 얇은 이동 바 겹침 고침',items:['\'한 장씩 보기\'를 \'한 장씩\'으로 줄임','접힌 \'처음 쓰는 날 안내\'가 이동 바를 가리지 않게 바 위로 올림']},
