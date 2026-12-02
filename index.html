@@ -6016,7 +6016,8 @@ async function syncAutoPull(){
   Sync.pulling=true;
   try{
     if(ad.myLinks){try{const l=await ad.myLinks(me);if(acctLinksSet(me.uid,l)&&(syncMe()||{}).uid===me.uid)render();}catch(e){}}
-    let list;try{list=await ad.myList(me);}catch(e){console.warn('공유 목록을 못 읽음(Firestore 규칙 확인)',e&&e.code);return;}
+    let list;try{list=await ad.myList(me);}catch(e){console.warn('공유 목록을 못 읽음(Firestore 규칙 확인)',e&&e.code);syncPullErr(e);return;}
+    syncPullErr(null);
     if((syncMe()||{}).uid!==me.uid)return;
     const on=new Set(list.map(x=>x.pid));
     /* 예전에 받은 것(이 기능 전)은 목록에 올려 둔다 */
@@ -6041,6 +6042,12 @@ async function syncAutoPull(){
     }
     if(got||seen){saveNow();if(ui.view==='home')render();toast(`공유 프로젝트 ${got+seen}개를 받았습니다`);}
   }finally{Sync.pulling=false;}
+}
+/* 공유 프로젝트 자동 받기가 막혔을 때 위 막대 상태 신호에 보인다 */
+function syncPullErr(e){
+  const c=e&&(e.code||e.message)||'';
+  Sync.pullErr=e?(/permission/i.test(c)?'서버 규칙 게시가 필요해요':/unavailable|network|offline/i.test(c)?'연결되면 다시 시도해요':'잠시 뒤 다시 시도해 주세요'):'';
+  if(typeof sigUI==='function')sigUI();
 }
 /* ---- 계정 합치기 화면 ---- */
 function acctMergeDlg(msg){
@@ -8595,6 +8602,7 @@ function sigSync(){
   const p=ui.view!=='home'&&curProject();
   if(p&&!p.shared)return {c:'loc',t:'이 기기에만 저장',kind:'local'};
   if(ui.view==='home'){const o=sigOthers();if(o.length)return {c:'warn',t:`못 보낸 공유 프로젝트 ${o.length}개`,kind:'others',o};}
+  if(ui.view==='home'&&Sync.user&&Sync.pullErr)return {c:'bad',t:'자동 연결 막힘',kind:'pull'};
   return null;
 }
 function sigUI(){
@@ -8615,6 +8623,7 @@ function sigServer(sy){
   if(!sy)return '';
   const S=Sync.cur;const dot=`<span class="sig-ic"><span class="sig-dot sync ${sy.c}"></span></span>`;
   if(sy.kind==='local')return `<div class="sig-line">${dot}<div><b>서버 · 공유 안 함</b><small>이 기기에서만 보여요</small></div></div>`;
+  if(sy.kind==='pull')return `<div class="sig-line">${dot}<div><b>서버 · 자동 연결 막힘</b><small>${esc(Sync.pullErr||'')}</small></div><button type="button" class="btn small primary" data-act="sig-pull">다시 시도</button></div>`;
   if(sy.kind==='others')return `<div class="sig-line">${dot}<div><b>서버 · 못 보낸 변경</b><small>열면 바로 보내요</small><ul class="sig-list">${sy.o.slice(0,5).map(x=>`<li><span>${esc(x.p.code||'(코드 없음)')}</span><button type="button" class="btn small" data-act="sig-goto" data-id="${esc(x.p.id)}">열기</button></li>`).join('')}</ul></div></div>`;
   const n=S&&S.pendingN||0;const w=n&&S?sigPendWhere(S):null;
   let small=sy.c==='ok'?(S&&S.lastOk?`${fmtHM(S.lastOk)}에 보냄 · 다른 기기도 보여요`:'다른 기기에서도 보여요'):'';
@@ -8650,6 +8659,7 @@ Object.assign(actions,{
   'sig-ink':()=>actions['input-mode'](),
   'sig-set':()=>{sigClose();setOpen();},
   'sig-send':()=>{const S=Sync.cur;if(S&&S.flushing&&S.stuck)S.flushing=false;/* 답 없이 걸린 보내기는 놓고 다시 */const ae=document.activeElement;if(ae&&ae.blur&&!$('#sig-pop').contains(ae))ae.blur();syncFlushSoon(0,true);toast('서버로 보내는 중…');},
+  'sig-pull':()=>{toast('다시 연결하는 중…');syncAutoPull();},
   'sig-goto':el=>{sigClose();go('project',{projectId:el.dataset.id,proc:null,cat:null});},
 });
 setInterval(()=>{if(ui.view==='home'&&SYNC_AVAIL()){sigOthC.t=0;sigUI();}},15000);/* 목록 화면: 못 보낸 공유 프로젝트 다시 셈 */
@@ -9056,6 +9066,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-02-7',d:'2026-12-02',k:'web',t:'공유 프로젝트 자동 받기가 막히면 알림',items:['로그인했는데 공유 프로젝트를 서버에서 못 받으면 위 막대 상태에 빨간 신호','상태 창의 \'다시 시도\'로 바로 다시 받기','공유 안 한 프로젝트는 지금처럼 이 기기에만 저장']},
   {id:'2026-12-02-6',d:'2026-12-02',k:'web',t:'그래프 영역 누르기 고침',items:['변화율 띠·중첩 빗금 등을 켠 상태에서도 그 안을 누르면 기초선·중재 강조가 바뀜','점 위를 눌러도 강조됨']},
   {id:'2026-12-02-5',d:'2026-12-02',k:'web',t:'평가 그래프: 기초선·중재 영역 눌러 강조',items:['기본은 전체 보기','그래프의 기초선(A)이나 중재(B) 영역을 누르면 테두리로 선택되고 나머지는 옅게','같은 영역을 다시 누르거나 \'전체 보기\'를 누르면 원래대로. 판정은 그대로']},
   {id:'2026-12-02-4',d:'2026-12-02',k:'web',t:'경향 칸을 켜면 경향선이 빠르게 그려짐',items:['\'경향선 그리는 과정\' 설정이 켜져 있을 때 \'왜 그렇게 봤나요?\'의 경향 칸을 켜면 설명 없이 2초 남짓 빠르게 그림','그린 뒤 반마다 대표 점 ＋와 세로·가로 보조선은 옅게 남음']},
