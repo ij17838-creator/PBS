@@ -377,6 +377,12 @@ details.card.later summary small{font-weight:400;color:var(--muted);margin-left:
 .va-chart.big .bl-line{stroke-width:3.5}
 .va-pin{cursor:pointer}
 .va-tp-btn{margin-left:auto}
+.va-fhit{fill:transparent;cursor:pointer}
+.va-fsel{fill:var(--accent);fill-opacity:.06;stroke:var(--accent);stroke-width:2;animation:vaTpIn .25s ease both;pointer-events:none}
+.va-fdim-r{fill:var(--surface-2);fill-opacity:.62;cursor:pointer;animation:vaFDim .3s ease both}
+@keyframes vaFDim{from{fill-opacity:0}to{fill-opacity:.62}}
+.va-fdim{filter:brightness(.93)}
+.va-fbtn{border-color:var(--accent)}
 .va-tp{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--qc3);border-radius:12px;background:var(--surface)}
 .va-tp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.va-tp-top>.btn{margin-left:auto}
 .va-tp-cap{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);min-height:64px}
@@ -3476,7 +3482,7 @@ function blCompare(p){
    자료 조건이 안 맞으면 값을 빼고(⊘ 계산 안 함 + 이유), 뺄 수 없는 건 계산하되 ⚠ 주의. 계산은 vaCalc 한 곳 ===== */
 const VA_STAB=0.15,VA_STAB_OK=80,VA_LOW=3,VA_TREND_MIN=4;
 const VA_OV={level:['수준','평균선','--muted'],trend:['경향','경향선','--qc3'],range:['변화율','범위 띠','--qc1'],overlap:['중첩','겹침 영역','--qc2'],jump:['즉각 변화','끝·첫 점','--qc4']};
-const vaUI={on:new Set(['level','arrow']),more:false,big:false};
+const vaUI={on:new Set(['level','arrow']),more:false,big:false,focus:''};/* focus: ''=전체 · 'A'·'B'=그 영역만 강조(그래프 영역을 눌러 고름, 보기만) */
 const vaR2=v=>Math.round(v*100)/100;
 function vaMean(a){return a.reduce((x,y)=>x+y,0)/a.length;}
 function vaMed(a){const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;}
@@ -3579,6 +3585,8 @@ function vaChart(p,r,big,sm,ex){
   let g=`<defs><pattern id="va-hatch${hid}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--qc2)" fill-opacity=".08"/><line x1="0" y1="0" x2="0" y2="7" stroke="var(--qc2)" stroke-opacity=".45" stroke-width="2"/></pattern></defs>`;
   for(let v=0;v<=top+1e-9;v+=stp)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="bl-grid"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" class="va-tick">${vaR2(v)}</text>`;
   g+=`<line x1="${L}" x2="${L}" y1="${T-6}" y2="${T+ph}" class="va-axis"/><line x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" class="va-axis"/>`;
+  const fo=ex?'':vaUI.focus,fr=k=>k==='A'?[L,pX]:[pX,W-R],fz=(k,cl,v)=>{const [a,b]=fr(k);return `<rect x="${a}" y="${T-34}" width="${b-a}" height="${ph+34}" class="${cl}" data-act="va-focus" data-v="${v}"><title>${v?(k==='A'?'기초선':'중재')+'만 강조':'다시 전체 보기'}</title></rect>`;};
+  if(!ex)g+=['A','B'].map(k=>fo===k?`<rect x="${fr(k)[0]+2}" y="${T-34}" width="${fr(k)[1]-fr(k)[0]-4}" height="${ph+32}" rx="8" class="va-fsel"/>`+fz(k,'va-fhit',''):fz(k,'va-fhit',k)).join('');
   const ev=Math.max(1,Math.ceil(N/(big?24:sm?8:16)));for(let i=1;i<=N;i++)if(i%ev===0||i===1||i===N)g+=`<text x="${x(i)}" y="${T+ph+18}" text-anchor="middle" class="va-tick">${i}</text>`;
   g+=`<text x="${L+pw/2}" y="${H-6}" text-anchor="middle" class="va-ttl">회기</text>`;
   if(!sm)g+=`<text transform="translate(18 ${T+ph/2}) rotate(-90)" text-anchor="middle" class="va-ttl">${esc(df.name||'표적행동')}${r.sr.unit?` (${esc(r.sr.unit)}${r.sr.conv?' 환산':''})`:''}</text>`;
@@ -3626,6 +3634,7 @@ function vaChart(p,r,big,sm,ex){
     g+=`<g class="va-pin" data-act="va-pin" data-t="${esc(`${i+1}회기: ${t}`)}"><path d="M${px} ${py} l-6 -10 a7 7 0 1 1 12 0 z"/><circle cx="${px}" cy="${py-14}" r="2.6" fill="var(--surface-2)"/>${N<=20&&!sm?lab(px+10,py-18,tt,'va-pin-t','start'):''}<title>${esc(t)}</title></g>`;});
   if(ex)g+=ex({x,y,fs,T,ph,L,W,R,N,nA,pX,big,sm});
   const pl0=vaPlace(LB,all.map((v,k)=>[x(k+1),y(v),rd+1]),fs,T,T+ph,W);g+=pl0.g;
+  if(fo){const k=fo==='A'?'B':'A',[a,b]=fr(k);g+=`<g class="va-fdim">${fz(k,'va-fdim-r',k)}</g>`;}
   return `<svg class="va-chart${big?' big':''}${sm?' sm':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc((df.name||'표적행동')+` 회기별 그래프: 기초선 ${nA}회기 평균 ${rnd(a.m)}, 중재 ${nB}회기 평균 ${rnd(b.m)}`)}">${g}</svg>${vaOff(pl0.off)}`;
 }
 /* 경향선 그리는 과정(설정 pbs-va-draw='1'일 때만 ▶ 버튼): 중앙 이분 경향선을 단계별로 그려 보여 줌. 계산은 vaSplit 값(r.tA·r.tB)을 그대로 씀 */
@@ -3802,7 +3811,7 @@ function vaView(p){
   if(vaDesign(p)==='ABAB')return vaViewAbab(p);
   const tpOk=vaTpOn()&&!vaChartMode(p)&&r.nA+r.nB>=VA_TREND_MIN;if(!tpOk&&vaUI.tp){vaUI.tp=null;vaTpStop();}
   return `${vaDesignRow(p)}${vaVerdict(r)}
-    <div class="va-split"><div class="va-fig"><div class="va-legend"><span><i class="va-key a"></i>기초선</span><span><i class="va-key b"></i>중재</span>${r.goal!=null?'<span><i class="va-key g"></i>목표</span>':''}<span><i class="va-key p"></i>회기 메모</span>${tpOk&&!vaUI.tp?'<button type="button" class="btn small va-tp-btn" data-act="va-tp">▶ 경향선 그리는 과정</button>':''}</div>
+    <div class="va-split"><div class="va-fig"><div class="va-legend"><span><i class="va-key a"></i>기초선</span><span><i class="va-key b"></i>중재</span>${r.goal!=null?'<span><i class="va-key g"></i>목표</span>':''}<span><i class="va-key p"></i>회기 메모</span>${vaUI.focus&&!vaUI.tp?`<button type="button" class="btn small va-fbtn" data-act="va-focus" data-v="">${vaUI.focus==='A'?'기초선':'중재'}만 강조 중 · 전체 보기</button>`:''}${tpOk&&!vaUI.tp?'<button type="button" class="btn small va-tp-btn" data-act="va-tp">▶ 경향선 그리는 과정</button>':''}</div>
       ${tpOk&&vaUI.tp?vaTpView(p,r):vaFig(p,sm=>vaChart(p,r,false,sm),[{k:'A',nm:'기초선',kind:'a',v:r.A,S:r.sr.SA},{k:'B',nm:'중재',kind:'b',v:r.B,S:r.sr.SB}],r.goal,r.dec)}<p class="va-cap"><b>그림 1.</b> ${esc(p.procs.define.data.name||'표적행동')}의 기초선(A)과 중재(B) 회기별 ${esc(p.procs.define.data.measure||'기록')}${r.sr.conv?`(${r.sr.per}분 기준 환산)`:''}. AB 설계.</p></div>
       <aside class="va-why"><div><h3 class="h3">왜 그렇게 봤나요?</h3><p class="hint">칸을 누르면 그래프에 그 선이 켜져요</p></div><div class="va-cells">${vaCells(r)}</div>
       <p class="hint">한 가지만 보고 판단하지 않아요. 다섯 가지를 함께 본 결과가 위 판정이에요.</p></aside></div>
@@ -4814,6 +4823,7 @@ const actions={
   'va-dir':el=>{const p=curProject();p.procs.baseline.data.dir=el.dataset.v;touch(p,'baseline');saveNow();const y=window.scrollY;render();window.scrollTo(0,y);toast(`목표 방향을 '${el.dataset.v}'로 정했습니다`);},
   'va-pin':el=>toast(el.dataset.t),
   'va-design':el=>{const p=curProject();const v=el.dataset.v;p.procs.intervene.data.design=v;touch(p,'intervene');saveNow();const y=window.scrollY;render();window.scrollTo(0,y);toast(v==='ABAB'?"ABAB로 봅니다. 중재 실행 회기마다 '단계'를 고르세요":v==='AB'?'AB로 봅니다':`자동으로 봅니다(지금 ${vaDesign(p)==='ABAB'?'ABAB':'AB'})`);},
+  'va-focus':el=>{const v=el.dataset.v||'';vaUI.focus=vaUI.focus===v?'':v;vaRefresh();},
   'va-big':()=>{vaUI.big=!vaUI.big;vaRefresh();},
   'va-tp':()=>{vaTpStop();vaUI.tp=vaUI.tp?null:{ph:'A',st:0,play:true};vaRefresh();},
   'va-tp-go':el=>{const s=vaUI.tp;if(!s)return;const v=el.dataset.v,L=VA_TP_T.length;vaTpStop();
@@ -9044,6 +9054,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-02-5',d:'2026-12-02',k:'web',t:'평가 그래프: 기초선·중재 영역 눌러 강조',items:['기본은 전체 보기','그래프의 기초선(A)이나 중재(B) 영역을 누르면 테두리로 선택되고 나머지는 옅게','같은 영역을 다시 누르거나 \'전체 보기\'를 누르면 원래대로. 판정은 그대로']},
   {id:'2026-12-02-4',d:'2026-12-02',k:'web',t:'경향 칸을 켜면 경향선이 빠르게 그려짐',items:['\'경향선 그리는 과정\' 설정이 켜져 있을 때 \'왜 그렇게 봤나요?\'의 경향 칸을 켜면 설명 없이 2초 남짓 빠르게 그림','그린 뒤 반마다 대표 점 ＋와 세로·가로 보조선은 옅게 남음']},
   {id:'2026-12-02-3',d:'2026-12-02',k:'web',t:'경향선 그리는 과정 더 보기 쉽게',items:['반마다 \'가운데 회기→가운데 값→＋\'를 한 번에, 중앙값이 된 점에 동그라미','설명은 그래프 위 한 줄, 숫자 풀이는 \'숫자 보기\'로 접음. 설명이 길면 더 오래 머묾','기초선이 끝나면 중재로 이어지고 끝에 기초선 경향선과 나란히','보조선은 회색, 앞 반·뒤 반 띠 색 다르게, 그리는 동안 목표선·메모 핀 숨김']},
   {id:'2026-12-02-2',d:'2026-12-02',k:'web',t:'경향선 그리는 과정: 합쳐 보기·범위 고르기',items:['기초선·중재 말고 \'전체\'(둘을 합친 경향선)도 그려 봄','\'범위\'로 시작·끝 회기를 골라 그 구간 경향선만 그림(점 4개 이상)','둘이 섞인 선은 보기용, 판정은 그대로 상황마다 따로 그린 경향선']},
