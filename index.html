@@ -408,7 +408,15 @@ details.card.later summary small{font-weight:400;color:var(--muted);margin-left:
 @keyframes vaTpPop{0%{opacity:0;transform:scale(.2)}70%{opacity:1;transform:scale(1.35)}100%{transform:none}}
 .va-tp-pop{transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:reduce){.va-tp *{animation:none!important;stroke-dashoffset:0!important}}
-:root.hc .va-tp-ln{stroke-width:3.4}:root.hc .va-tp-guide{stroke:var(--ink)}
+:root.hc .va-tp-ln{stroke-width:3.4}
+.va-tf-g{stroke:var(--qc3);stroke-width:1.2;stroke-dasharray:3 4;opacity:.3}
+.va-tf-x{stroke:var(--qc3);stroke-width:2.4;stroke-linecap:round;fill:none;opacity:.5}
+.va-tf-g.va-tf-an{animation:vaTfG 2.4s ease var(--d) both}.va-tf-x.va-tf-an{animation:vaTfX 2.4s ease var(--d) both}
+.va-tf-ln{stroke-dasharray:1;stroke-dashoffset:1;animation:vaTpDraw .55s ease calc(var(--d) + .55s) forwards,vaTpMv .45s ease calc(var(--d) + 1.15s) both}
+@keyframes vaTfG{0%{opacity:0}20%{opacity:1}60%{opacity:1}100%{opacity:.3}}
+@keyframes vaTfX{0%{opacity:0}25%{opacity:1}60%{opacity:1}100%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.va-tf-an,.va-tf-ln{animation:none!important;stroke-dashoffset:0!important}}
+:root.hc .va-tf-g{opacity:.55}:root.hc .va-tp-guide{stroke:var(--ink)}
 :root.hc .va-chart .bl-line{stroke-width:3}:root.hc .va-level,:root.hc .va-trend,:root.hc .va-goal{stroke-width:3}:root.hc .va-range{stroke:var(--qc1);stroke-opacity:1;stroke-width:1.5}:root.hc .va-chart text{font-weight:700}
 .va-why{display:flex;flex-direction:column;gap:10px;min-width:0}
 .va-cells{display:flex;flex-direction:column;gap:8px}
@@ -3593,11 +3601,17 @@ function vaChart(p,r,big,sm,ex){
     g+=`<line x1="${pX+4}" x2="${W-R-4}" y1="${y(b.m)}" y2="${y(b.m)}" class="va-level"/>`+lab(W-R-8,y(b.m)-8,`평균 ${rnd(b.m)}`,'va-level-t','end');
   }
   if(on.has('trend')){
-    const ar=d=>d==='감소'?'↘':d==='증가'?'↗':'→',tl=(t,x0,x1)=>`<line x1="${x(x0)}" x2="${x(x1)}" y1="${y(t.f(x0))}" y2="${y(t.f(x1))}" class="va-trend"/>`;
-    if(r.tA){g+=tl(r.tA,1,nA)+lab(x(1),y(top*0.96),`${ar(r.tA.dir)} 경향 ${r.tA.dir}`,'va-trend-t','start');
+    /* 경향선 그리는 과정 설정이 켜져 있으면: 반마다 대표 점(＋)과 세로·가로 보조선을 옅게 남기고, 방금 켰을 때(vaUI.tAnim)는 설명 없이 빠르게 그려 보임 */
+    const tf=!ex&&typeof vaTpOn==='function'&&vaTpOn(),an=tf&&vaUI.tAnim;
+    const tg=(t,x0,x1,d)=>{if(!tf)return '';const n=x1-x0+1,h=n>>1,hw=(x(2)-x(1))/2,s=big?12:sm?8:9,c=an?' va-tf-an':'',st=` style="--d:${d}s"`;
+      const one=(a,b,X,Y)=>`<line x1="${x(X)}" x2="${x(X)}" y1="${T-6}" y2="${T+ph}" class="va-tf-g${c}"${st}/><line x1="${x(a)-hw*.8}" x2="${x(b)+hw*.8}" y1="${y(Y)}" y2="${y(Y)}" class="va-tf-g${c}"${st}/><path d="M${x(X)-s} ${y(Y)}H${x(X)+s}M${x(X)} ${y(Y)-s}V${y(Y)+s}" class="va-tf-x${c}"${st}/>`;
+      return one(x0,x0+h-1,t.x1,t.y1)+one(x1-h+1,x1,t.x2,t.y2);};
+    const ar=d=>d==='감소'?'↘':d==='증가'?'↗':'→',tl=(t,x0,x1,d)=>{const b0=t.b-t.shift,dy=vaR2(y(t.slope*x0+b0)-y(t.f(x0)));
+      return tg(t,x0,x1,d)+`<line x1="${x(x0)}" x2="${x(x1)}" y1="${y(t.f(x0))}" y2="${y(t.f(x1))}" class="va-trend${an?' va-tf-ln':''}"${an?` pathLength="1" style="--d:${d}s;--dy:${dy}px"`:''}/>`;};
+    if(r.tA){g+=tl(r.tA,1,nA,0)+lab(x(1),y(top*0.96),`${ar(r.tA.dir)} 경향 ${r.tA.dir}`,'va-trend-t','start');
       if(r.WN.base){const z=r.tA.slope?-r.tA.b/r.tA.slope:N;const xe=Math.max(nA+0.5,Math.min(N,z>nA?z:N));
         g+=`<line x1="${x(nA)}" x2="${x(xe)}" y1="${y(r.tA.f(nA))}" y2="${y(Math.max(0,r.tA.f(xe)))}" class="va-trend va-proj"/>`+lab(x(xe)-8,y(Math.max(0,r.tA.f(xe)))-8,'기초선 경향을 이어 그린 선','va-trend-t','end');}}
-    if(r.tB)g+=tl(r.tB,nA+1,N)+lab(W-R-10,y(top*0.99),`${ar(r.tB.dir)} 중재 경향 ${r.tB.dir} (회기당 ${vaR2(r.tB.slope)})`,'va-trend-t','end');
+    if(r.tB)g+=tl(r.tB,nA+1,N,r.tA?0.5:0)+lab(W-R-10,y(top*0.99),`${ar(r.tB.dir)} 중재 경향 ${r.tB.dir} (회기당 ${vaR2(r.tB.slope)})`,'va-trend-t','end');
   }
   if(on.has('jump')){
     const xa=x(nA),xb=x(nA+1),ya=y(r.lastA),yb=y(r.firstB);
@@ -4791,7 +4805,8 @@ const actions={
     Object.assign(bd,{fixed:true,fixedAt:nowISO(),fixedN:String(st.n),fixedMean:String(rnd(st.mean))});touch(p,'baseline');saveNow();refreshBl(p);toast('기초선을 확정했습니다');
   },
   'bl-unfix':()=>{const p=curProject();p.procs.baseline.data.fixed=false;touch(p,'baseline');saveNow();refreshBl(p);toast('기초선 확정을 풀었습니다');},
-  'va-tog':el=>{const k=el.dataset.k;const p=curProject();if(p&&vaChartMode(p)){p.procs.evaluate.data.chart='';touch(p,'evaluate');saveNow();vaUI.on.add(k);toast('근거 선은 꺾은선 그래프에서 보여요');}else vaUI.on.has(k)?vaUI.on.delete(k):vaUI.on.add(k);vaRefresh();},
+  'va-tog':el=>{const k=el.dataset.k;const p=curProject();if(p&&vaChartMode(p)){p.procs.evaluate.data.chart='';touch(p,'evaluate');saveNow();vaUI.on.add(k);toast('근거 선은 꺾은선 그래프에서 보여요');}else vaUI.on.has(k)?vaUI.on.delete(k):vaUI.on.add(k);
+    vaUI.tAnim=k==='trend'&&vaUI.on.has(k);vaRefresh();vaUI.tAnim=false;},
   'va-chart':el=>{const p=curProject();p.procs.evaluate.data.chart=el.dataset.v;touch(p,'evaluate');saveNow();vaRefresh();toast(el.dataset.v?`${VA_CHARTS.find(x=>x[0]===el.dataset.v)[1]} 그래프로 봅니다(보기용, 판정은 꺾은선 기준)`:'꺾은선 그래프로 봅니다');},
   'va-dmore':el=>{vaUI.dOpen=!vaUI.dOpen;const d=el.closest('details');if(d)d.open=vaUI.dOpen;},
   'va-tp-more':el=>{vaUI.tpMore=!vaUI.tpMore;const d=el.closest('details');if(d)d.open=vaUI.tpMore;},
@@ -9029,6 +9044,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-02-4',d:'2026-12-02',k:'web',t:'경향 칸을 켜면 경향선이 빠르게 그려짐',items:['\'경향선 그리는 과정\' 설정이 켜져 있을 때 \'왜 그렇게 봤나요?\'의 경향 칸을 켜면 설명 없이 2초 남짓 빠르게 그림','그린 뒤 반마다 대표 점 ＋와 세로·가로 보조선은 옅게 남음']},
   {id:'2026-12-02-3',d:'2026-12-02',k:'web',t:'경향선 그리는 과정 더 보기 쉽게',items:['반마다 \'가운데 회기→가운데 값→＋\'를 한 번에, 중앙값이 된 점에 동그라미','설명은 그래프 위 한 줄, 숫자 풀이는 \'숫자 보기\'로 접음. 설명이 길면 더 오래 머묾','기초선이 끝나면 중재로 이어지고 끝에 기초선 경향선과 나란히','보조선은 회색, 앞 반·뒤 반 띠 색 다르게, 그리는 동안 목표선·메모 핀 숨김']},
   {id:'2026-12-02-2',d:'2026-12-02',k:'web',t:'경향선 그리는 과정: 합쳐 보기·범위 고르기',items:['기초선·중재 말고 \'전체\'(둘을 합친 경향선)도 그려 봄','\'범위\'로 시작·끝 회기를 골라 그 구간 경향선만 그림(점 4개 이상)','둘이 섞인 선은 보기용, 판정은 그대로 상황마다 따로 그린 경향선']},
   {id:'2026-12-02-1',d:'2026-12-02',k:'web',t:'경향선 그리는 과정 보기(설정에서 켜기)',items:['설정 > 화면 > \'경향선 그리는 과정\'을 켜면 평가 그래프 위에 ▶ 버튼','누르면 점 찍기→반 나누기→가운데 회기→중앙값 ✕→잇기→위아래 맞추기→경향까지 단계별로 그려 줌','◀ ▶로 한 단계씩, 기초선·중재 경향 따로 보기. 기본은 꺼짐']},
