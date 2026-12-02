@@ -379,21 +379,24 @@ details.card.later summary small{font-weight:400;color:var(--muted);margin-left:
 .va-tp-btn{margin-left:auto}
 .va-tp{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--qc3);border-radius:12px;background:var(--surface)}
 .va-tp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.va-tp-top>.btn{margin-left:auto}
-.va-tp-cap{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);min-height:76px}
+.va-tp-cap{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);min-height:64px}
 .va-tp-cap p{margin:2px 0 0;font-size:.88rem;line-height:1.5}.va-tp-cap b{color:var(--qc3)}
 .va-tp-n{flex:none;font:700 .78rem var(--font-mono);color:var(--surface);background:var(--qc3);border-radius:99px;padding:2px 8px;margin-top:1px}
 .va-tp-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .va-tp-dots{display:inline-flex;gap:4px}.va-tp-dots i{width:8px;height:8px;border-radius:50%;background:var(--line-strong)}.va-tp-dots i.on{background:var(--qc3)}
-.va-tp-dim{opacity:.25}
+.va-tp-dim{opacity:.13}
 .va-tp-rng{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}.va-tp-rng>span{padding-bottom:8px}
-.va-tp-zone{fill:var(--qc3);fill-opacity:.06}
-.va-tp-cut{stroke:var(--qc3);stroke-width:2;stroke-dasharray:6 4}
+.va-tp-zone{fill:var(--qc3);fill-opacity:.06}.va-tp-z1{fill:var(--qc3);fill-opacity:.08}.va-tp-z2{fill:var(--qc1);fill-opacity:.1}
 .va-tp-skip{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:3 3}
-.va-tp-guide{stroke:var(--qc3);stroke-width:1.3;stroke-dasharray:2 4;stroke-opacity:.8}
+.va-tp-guide{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:3 4}
+.va-tp-med{fill:none;stroke:var(--qc3);stroke-width:2.4}
+.va-tp-ln.va-tp-prev{stroke:var(--muted);stroke-dasharray:6 5;stroke-width:2.2}
+.va-tp-tm{fill:var(--muted);font-size:11.5px;font-weight:700}.va-chart.sm .va-tp-tm{font-size:13px}
+.va-tp-more>summary{cursor:pointer;font-size:.8rem;color:var(--accent);font-weight:600;margin-top:4px}.va-tp-more p{color:var(--muted);font-size:.82rem}
 .va-tp-x{stroke:var(--qc3);stroke-width:3.2;stroke-linecap:round;fill:none}
 .va-tp-ln{stroke:var(--qc3);stroke-width:2.6;stroke-linecap:round}.va-tp-fin{stroke-width:3.4}.va-tp-ghost{stroke-dasharray:.02 .015;stroke-opacity:.45}
 .va-tp-t{fill:var(--qc3);font-size:11.5px;font-weight:700}.va-chart.sm .va-tp-t{font-size:13px}
-.va-tp-ud{fill:var(--qc3);font-size:10px}
+.va-tp-ud{font-size:12px;animation:vaTpIn .4s ease both}.va-tp-ud.up{fill:var(--qc3)}.va-tp-ud.dn{fill:var(--qc1)}.va-chart.sm .va-tp-ud{font-size:14px}
 .va-tp-new{animation:vaTpIn .7s ease both}
 .va-tp-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:vaTpDraw 1.4s ease .2s forwards}
 .va-tp-mv{animation:vaTpMv 1.4s ease .5s both}
@@ -405,7 +408,7 @@ details.card.later summary small{font-weight:400;color:var(--muted);margin-left:
 @keyframes vaTpPop{0%{opacity:0;transform:scale(.2)}70%{opacity:1;transform:scale(1.35)}100%{transform:none}}
 .va-tp-pop{transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:reduce){.va-tp *{animation:none!important;stroke-dashoffset:0!important}}
-:root.hc .va-tp-ln,:root.hc .va-tp-cut{stroke-width:3.4}
+:root.hc .va-tp-ln{stroke-width:3.4}:root.hc .va-tp-guide{stroke:var(--ink)}
 :root.hc .va-chart .bl-line{stroke-width:3}:root.hc .va-level,:root.hc .va-trend,:root.hc .va-goal{stroke-width:3}:root.hc .va-range{stroke:var(--qc1);stroke-opacity:1;stroke-width:1.5}:root.hc .va-chart text{font-weight:700}
 .va-why{display:flex;flex-direction:column;gap:10px;min-width:0}
 .va-cells{display:flex;flex-direction:column;gap:8px}
@@ -3584,7 +3587,7 @@ function vaChart(p,r,big,sm,ex){
     B.forEach((v,i)=>{if(v>=a.min&&v<=a.max)g+=`<circle cx="${x(nA+i+1)}" cy="${y(v)}" r="${big?13:10}" class="va-ring"/>`;});
     g+=lab(W-R-10,y(a.max)-8-(on.has('range')&&Math.abs(y(a.max)-y(b.max))<20?20:0),`기초선 범위 안 ${r.ovK}점 / ${nB}점 = ${r.ov}%`,'va-ov-t','end');
   }
-  if(goal!=null)g+=`<line x1="${pX}" x2="${W-R}" y1="${y(goal)}" y2="${y(goal)}" class="va-goal"/>`+lab(pX+10,goal?y(goal)+fs+6:y(goal)-8,`목표 ${vaR2(goal)} ${r.dec?'이하':'이상'}`,'va-goal-t','start');
+  if(goal!=null&&!ex)g+=`<line x1="${pX}" x2="${W-R}" y1="${y(goal)}" y2="${y(goal)}" class="va-goal"/>`+lab(pX+10,goal?y(goal)+fs+6:y(goal)-8,`목표 ${vaR2(goal)} ${r.dec?'이하':'이상'}`,'va-goal-t','start');
   if(on.has('level')){
     g+=`<line x1="${L+4}" x2="${pX-4}" y1="${y(a.m)}" y2="${y(a.m)}" class="va-level"/>`+lab(x(Math.max(1,nA-0.5)),y(a.m)+(big?40:21),`평균 ${rnd(a.m)}`,'va-level-t','middle');
     g+=`<line x1="${pX+4}" x2="${W-R-4}" y1="${y(b.m)}" y2="${y(b.m)}" class="va-level"/>`+lab(W-R-8,y(b.m)-8,`평균 ${rnd(b.m)}`,'va-level-t','end');
@@ -3605,21 +3608,23 @@ function vaChart(p,r,big,sm,ex){
   const pl=(off,list,c)=>list.length?`<polyline points="${list.map((v,i)=>`${x(off+i+1)},${y(v)}`).join(' ')}" class="bl-line ${c}"/>`+list.map((v,i)=>{const s=ses[off+i];
     return `<g class="bl-pt"><circle cx="${x(off+i+1)}" cy="${y(v)}" r="${rd}" class="bl-dot ${c}"/><title>${c==='b'?'중재':'기초선'} ${off+i+1}회기 · ${esc((s.date||'').slice(5).replace('-','/'))}: ${vaR2(v)}${s.mins?` (${esc(s.mins)}분)`:''}${s.note?' · '+esc(s.note):''}</title></g>`;}).join(''):'';
   g+=pl(0,A,'a')+pl(nA,B,'b');
-  ses.forEach((s,i)=>{const t=String(s.note||'').trim();if(!t)return;const px=x(i+1),py=y(all[i])-(big?16:13);const tt=t.length>12?t.slice(0,11)+'…':t;
+  ses.forEach((s,i)=>{const t=String(s.note||'').trim();if(!t||ex)return;const px=x(i+1),py=y(all[i])-(big?16:13);const tt=t.length>12?t.slice(0,11)+'…':t;
     g+=`<g class="va-pin" data-act="va-pin" data-t="${esc(`${i+1}회기: ${t}`)}"><path d="M${px} ${py} l-6 -10 a7 7 0 1 1 12 0 z"/><circle cx="${px}" cy="${py-14}" r="2.6" fill="var(--surface-2)"/>${N<=20&&!sm?lab(px+10,py-18,tt,'va-pin-t','start'):''}<title>${esc(t)}</title></g>`;});
   if(ex)g+=ex({x,y,fs,T,ph,L,W,R,N,nA,pX,big,sm});
   const pl0=vaPlace(LB,all.map((v,k)=>[x(k+1),y(v),rd+1]),fs,T,T+ph,W);g+=pl0.g;
   return `<svg class="va-chart${big?' big':''}${sm?' sm':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc((df.name||'표적행동')+` 회기별 그래프: 기초선 ${nA}회기 평균 ${rnd(a.m)}, 중재 ${nB}회기 평균 ${rnd(b.m)}`)}">${g}</svg>${vaOff(pl0.off)}`;
 }
 /* 경향선 그리는 과정(설정 pbs-va-draw='1'일 때만 ▶ 버튼): 중앙 이분 경향선을 단계별로 그려 보여 줌. 계산은 vaSplit 값(r.tA·r.tB)을 그대로 씀 */
-const VA_TP_KEY='pbs-va-draw',VA_TP_MS=3400;
+/* 경향선 그리는 과정(설정 pbs-va-draw='1'일 때만 ▶ 버튼): 중앙 이분 경향선을 단계별로 그려 보여 줌. 계산은 vaSplit 그대로 */
+const VA_TP_KEY='pbs-va-draw';
 function vaTpOn(){try{return localStorage.getItem(VA_TP_KEY)==='1';}catch(e){return false;}}
-const VA_TP_T=['점 찍기','반으로 나누기','반마다 가운데 회기','반마다 값의 중앙값','두 ✕ 잇기','위아래 맞추기','경향 읽기'];
+const VA_TP_T=['점 찍기','반으로 나누기','앞 반 대표 점 ＋','뒤 반 대표 점 ＋','두 ＋ 잇기','위아래 맞추기','경향 읽기'];
 let vaTpTm=0;
 function vaTpStop(){clearTimeout(vaTpTm);vaTpTm=0;}
+/* 자동 재생: 단계마다 설명 길이만큼 머묾(s.ms). 기초선이 끝나면 중재로 이어 감 */
 function vaTpTick(){vaTpStop();const s=vaUI.tp;if(!s||!s.play)return;
-  vaTpTm=setTimeout(()=>{const t=vaUI.tp;if(!t||!$('#va-box .va-tp')){vaTpStop();return;}
-    if(t.st<VA_TP_T.length-1){t.st++;if(t.st===VA_TP_T.length-1)t.play=false;vaRefresh();}else{t.play=false;vaRefresh();}},VA_TP_MS);}
+  vaTpTm=setTimeout(()=>{const t=vaUI.tp;if(!t||!$('#va-box .va-tp')){vaTpStop();return;}const L=VA_TP_T.length,chain=t.ph==='A'&&t.hasB;
+    if(t.st<L-1){t.st++;if(t.st===L-1&&!chain)t.play=false;}else if(chain){t.ph='B';t.st=0;}else t.play=false;vaRefresh();},s.ms||3400);}
 /* 범위: 'A'=기초선 · 'B'=중재 · 'all'=기초선+중재 · 'cus'=직접 고른 회기 a~b. 합친·직접 범위 선은 보기용(판정은 상황마다 따로 그린 r.tA·r.tB) */
 const VA_TP_PH={A:'기초선',B:'중재',all:'전체',cus:'범위'};
 function vaTpRng(r,s){const N=r.nA+r.nB;return s.ph==='A'?[1,r.nA]:s.ph==='B'?[r.nA+1,N]:s.ph==='all'?[1,N]:[s.a,s.b];}
@@ -3627,66 +3632,72 @@ function vaTpPhs(r){const N=r.nA+r.nB;return Object.keys(VA_TP_PH).filter(k=>k==
 function vaTpPh(r,s){
   const all=r.A.concat(r.B),[a,b]=vaTpRng(r,s),xs=[];for(let i=a;i<=b;i++)xs.push(i);const ys=xs.map(i=>all[i-1]);
   const nm=s.ph==='A'?'기초선':s.ph==='B'?'중재':s.ph==='all'?'기초선+중재':`${a}~${b}회기`;
-  return {ys,xs,t:vaSplit(xs,ys),nm,a,b,mix:a<=r.nA&&b>r.nA};}
-const vaTpX=v=>Number.isInteger(v)?`${v}회기`:`${v}회기(${Math.floor(v)}·${Math.ceil(v)}회기 사이)`;
+  return {ys,xs,t:vaSplit(xs,ys),nm,a,b,ph:s.ph,mix:a<=r.nA&&b>r.nA};}
+const vaTpX=v=>Number.isInteger(v)?`${v}회기`:`${Math.floor(v)}·${Math.ceil(v)}회기 사이`;
+/* 반 안에서 중앙값이 된 점(홀수면 1개, 짝수면 가운데 2개)의 순번 */
+function vaTpMid(ys,ids){const o=ids.slice().sort((i,j)=>ys[i]-ys[j]||i-j),m=o.length>>1;return o.length%2?[o[m]]:[o[m-1],o[m]];}
+/* 단계 설명: [짧은 한 줄, 숫자 풀이] */
 function vaTpCap(r,q,st){
   const {ys,xs,t,nm}=q,n=ys.length,h=n>>1,v1=ys.slice(0,h),v2=ys.slice(n-h),srt=a=>a.slice().sort((x,y)=>x-y).map(vaR2).join(', '),R2=vaR2;
+  const ar=t.dir==='감소'?'↘ 감소':t.dir==='증가'?'↗ 증가':'→ 무변화',sl=Math.abs(R2(t.slope));
+  const half=(k,X,Y,v)=>[`${k} 반 대표 점은 <b>${vaTpX(X)}, 값 ${R2(Y)}</b>예요.`,`가운데 회기: ${k} 반 회기들의 한가운데 → ${vaTpX(X)} · 가운데 값: ${srt(v)} 중 한가운데 → ${R2(Y)} (동그라미 친 점)`];
   return [
-    `${nm} ${n}회기의 점이에요. 이 점들로 경향선을 그려요. 경향선은 점들이 <b>어느 쪽으로 가는지</b> 보여 주는 선이에요.${q.mix?' 기초선과 중재를 합친 선은 <b>보기용</b>이에요.':''}`,
-    `점을 앞 ${h}개, 뒤 ${h}개로 반씩 나눠요.${n%2?` 점이 홀수라 <b>가운데 ${xs[h]}회기 점은 빼요</b>.`:''}`,
-    `반마다 가운데 회기를 찾아요. 앞 반은 <b>${vaTpX(t.x1)}</b>, 뒤 반은 <b>${vaTpX(t.x2)}</b>예요.`,
-    `반마다 값을 작은 순으로 놓고 가운데 값(중앙값)을 골라요. 앞 반 ${srt(v1)} → <b>${R2(t.y1)}</b>, 뒤 반 ${srt(v2)} → <b>${R2(t.y2)}</b>. 가운데 회기와 만나는 곳에 ✕를 찍어요.`,
-    `두 ✕를 이어요. 기울기 = (${R2(t.y2)} − ${R2(t.y1)}) ÷ (${R2(t.x2)} − ${R2(t.x1)}) = 회기당 <b>${R2(t.slope)}</b>.`,
-    t.shift?`선 위와 아래에 점이 비슷하게 오도록 선을 <b>${t.shift>0?'위로':'아래로'} ${R2(Math.abs(t.shift))}</b>만큼 그대로 옮겨요. 이제 위 ${t.above}점 · 아래 ${t.below}점이에요.`
-      :`선 위 ${t.above}점 · 아래 ${t.below}점으로 이미 고르게 나뉘어 옮기지 않아도 돼요.`,
-    `${t.dir==='무변화'?`회기당 ${Math.abs(R2(t.slope))}로 거의 그대로라`:`회기당 ${Math.abs(R2(t.slope))}씩 ${t.slope<0?'줄어':'늘어'}`} <b>${t.dir==='감소'?'↘ 감소':t.dir==='증가'?'↗ 증가':'→ 무변화'}</b>예요. ${t.dir==='무변화'?'전체 변화가 중앙값의 10%보다 작으면 무변화로 봐요.':'전체 변화가 중앙값의 10% 이상이라 방향이 있다고 봐요.'}${q.mix?' ※ 보기용 선이에요. 판정은 기초선·중재를 따로 그린 경향선으로 해요.':''}`
+    [`${nm} 점 ${n}개로 경향선을 그려요.`,`경향선은 점들이 어느 쪽으로 가는지 보여 주는 선이에요.${q.mix?' 기초선과 중재를 합친 선은 보기용이에요.':''}`],
+    [`앞 ${h}개 · 뒤 ${h}개로 반씩 나눠요.${n%2?` 가운데 ${xs[h]}회기는 빼요.`:''}`,`반마다 대표 점을 하나씩 찾아 이을 거예요.${n%2?' 점이 홀수라 가운데 점은 어느 반에도 넣지 않아요.':''}`],
+    half('앞',t.x1,t.y1,v1),half('뒤',t.x2,t.y2,v2),
+    [`두 ＋를 이으면 회기당 <b>${R2(t.slope)}</b>씩 바뀌는 선이에요.`,`기울기 = (${R2(t.y2)} − ${R2(t.y1)}) ÷ (${R2(t.x2)} − ${R2(t.x1)}) = ${R2(t.slope)}`],
+    [t.shift?`점이 선 위아래로 고르게 오도록 <b>${t.shift>0?'위로':'아래로'} ${R2(Math.abs(t.shift))}</b> 옮겨요.`:'점이 이미 선 위아래로 고르게 나뉘어 그대로 둬요.',`선 위 ${t.above}점(▲) · 아래 ${t.below}점(▼). 기울기는 그대로 두고 높이만 맞춰요.`],
+    [`${t.dir==='무변화'?'거의 그대로라':`회기당 ${sl}씩 ${t.slope<0?'줄어':'늘어'}`} <b>${ar}</b>예요.`,`${t.dir==='무변화'?'전체 변화가 중앙값의 10%보다 작아 무변화로 봐요.':'전체 변화가 중앙값의 10% 이상이라 방향이 있다고 봐요.'}${q.mix?' ※ 보기용 선이에요. 판정은 기초선·중재를 따로 그린 경향선으로 해요.':(q.ph==='A'||q.ph==='B')?" 판정 카드의 '경향' 칸과 같은 값이에요.":''}`]
   ][st];
 }
 function vaTpDraw(r,q,st,c){
-  const {ys,xs,t}=q,n=ys.length,h=n>>1,{x,y,fs,T,ph,big}=c,N0=xs[0],N1=xs[n-1],w=(x(2)-x(1))/2,yb=T+ph,yt=T-8;
-  const nw=k=>k===st?' va-tp-new':'',lb=(a,b,tx,an,k)=>`<g class="va-tp-l${nw(k)}">${vaLab(a,b,tx,'va-tp-t',an,fs)}</g>`;
+  const {ys,xs,t}=q,n=ys.length,h=n>>1,{x,y,fs,T,ph,big}=c,N0=xs[0],N1=xs[n-1],w=(x(2)-x(1))/2,yb=T+ph,yt=T-8,rr=big?15:11;
+  const nw=k=>k===st?' va-tp-new':'',lb=(a,b,tx,an,k,cl)=>`<g class="va-tp-l${nw(k)}">${vaLab(a,b,tx,cl||'va-tp-t',an,fs)}</g>`;
+  const i1=[...Array(h).keys()],i2=i1.map(i=>n-h+i);
   let g='';
-  /* 0: 이 상황 띠 */
-  g+=`<rect x="${x(N0)-w}" y="${yt}" width="${x(N1)-x(N0)+2*w}" height="${yb-yt}" class="va-tp-zone${nw(0)}" rx="6"/>`;
-  if(st>=1){const xm=n%2?x(xs[h]):(x(xs[h-1])+x(xs[h]))/2;
-    g+=`<line x1="${xm}" x2="${xm}" y1="${yt}" y2="${yb}" class="va-tp-cut${nw(1)}"/>`;
-    if(n%2)g+=`<g class="${nw(1)}"><circle cx="${xm}" cy="${y(ys[h])}" r="${big?15:11}" class="va-tp-skip"/></g>`+lb(xm,y(ys[h])+(big?36:26),'빼요','middle',1);
-    g+=lb((x(xs[0])+x(xs[h-1]))/2,yb-6,'앞 반','middle',1)+lb((x(xs[n-h])+x(xs[n-1]))/2,yb-6,'뒤 반','middle',1);}
-  const X1=x(t.x1),X2=x(t.x2),Y1=y(t.y1),Y2=y(t.y2);
-  if(st>=2)g+=`<g class="${nw(2)}"><line x1="${X1}" x2="${X1}" y1="${yt}" y2="${yb-fs-8}" class="va-tp-guide"/><line x1="${X2}" x2="${X2}" y1="${yt}" y2="${yb-fs-8}" class="va-tp-guide"/></g>`;
-  if(st>=3){const hx=(i0,i1,Y)=>`<line x1="${x(xs[i0])-w*.8}" x2="${x(xs[i1])+w*.8}" y1="${Y}" y2="${Y}" class="va-tp-guide"/>`,s=big?9:6.5,
-      cr=(X,Y)=>`<path d="M${X-s} ${Y-s}L${X+s} ${Y+s}M${X-s} ${Y+s}L${X+s} ${Y-s}" class="va-tp-x"/>`;
-    g+=`<g class="${nw(3)}">${hx(0,h-1,Y1)}${hx(n-h,n-1,Y2)}${cr(X1,Y1)}${cr(X2,Y2)}</g>`;}
+  /* 0: 이 범위 띠. 1단계부터는 앞 반·뒤 반 띠 색을 나눔 */
+  if(st<1)g+=`<rect x="${x(N0)-w}" y="${yt}" width="${x(N1)-x(N0)+2*w}" height="${yb-yt}" class="va-tp-zone${nw(0)}" rx="6"/>`;
+  else{const z=(ii,cl)=>`<rect x="${x(xs[ii[0]])-w}" y="${yt}" width="${x(xs[ii[ii.length-1]])-x(xs[ii[0]])+2*w}" height="${yb-yt}" class="${cl}${nw(1)}" rx="6"/>`;
+    g+=z(i1,'va-tp-z1')+z(i2,'va-tp-z2');
+    if(n%2){const xm=x(xs[h]),ym=y(ys[h]);g+=`<g class="${nw(1)}"><circle cx="${xm}" cy="${ym}" r="${rr}" class="va-tp-skip"/></g>`+lb(xm,ym-rr-6,'빼요','middle',1,'va-tp-tm');}
+    g+=lb((x(xs[0])+x(xs[h-1]))/2,yb-6,'앞 반','middle',1,'va-tp-tm')+lb((x(xs[n-h])+x(xs[n-1]))/2,yb-6,'뒤 반','middle',1,'va-tp-tm');}
+  /* 2·3: 반마다 가운데 회기(세로)·가운데 값(가로)·중앙값 점 동그라미 → 두 선이 만나는 곳에 ＋ */
+  const s=big?13:10,cr=(X,Y)=>`<path d="M${X-s} ${Y}H${X+s}M${X} ${Y-s}V${Y+s}" class="va-tp-x"/>`;
+  const half=(ii,X,Y,k)=>{const XX=x(X),YY=y(Y);return `<g class="${nw(k)}"><line x1="${XX}" x2="${XX}" y1="${yt}" y2="${yb-fs-8}" class="va-tp-guide"/>${st===k?vaTpMid(ys,ii).map(i=>`<circle cx="${x(xs[i])}" cy="${y(ys[i])}" r="${rr}" class="va-tp-med"/>`).join(''):''}<line x1="${x(xs[ii[0]])-w*.8}" x2="${x(xs[ii[ii.length-1]])+w*.8}" y1="${YY}" y2="${YY}" class="va-tp-guide"/>${cr(XX,YY)}</g>`;};
+  if(st>=2)g+=half(i1,t.x1,t.y1,2);
+  if(st>=3)g+=half(i2,t.x2,t.y2,3);
   const b0=t.b-t.shift,f0=v=>t.slope*v+b0,seg=(f,cl,k,extra)=>`<line x1="${x(N0)}" x2="${x(N1)}" y1="${y(f(N0))}" y2="${y(f(N1))}" class="${cl}${nw(k)}" pathLength="1"${extra||''}/>`;
   if(st===4)g+=seg(f0,'va-tp-ln va-tp-draw',4);
   if(st>=5){const dy=y(f0(N0))-y(t.f(N0));
     if(st===5&&t.shift)g+=seg(f0,'va-tp-ln va-tp-ghost',9);
     g+=seg(t.f,'va-tp-ln'+(st>=6?' va-tp-fin':'')+(st===5&&t.shift?' va-tp-mv':''),st===6?6:9,st===5?` style="--dy:${vaR2(dy)}px"`:'');
-    if(st===5)ys.forEach((v,i)=>{const e=t.f(xs[i]),d=v-e;if(Math.abs(d)<1e-9)return;
-      g+=`<text x="${x(xs[i])}" y="${y(v)+(d>0?-(big?14:10):(big?26:19))}" text-anchor="middle" class="va-tp-ud va-tp-new">${d>0?'▲':'▼'}</text>`;});}
-  if(st>=6){const ar=t.dir==='감소'?'↘':t.dir==='증가'?'↗':'→';const ye=y(t.f(N1));g+=lb(x(N1)+w*.6,t.slope<0?ye+fs+12:ye-12,`${ar} ${t.dir}`,'end',6);}
+    if(st===5){let k=0;ys.forEach((v,i)=>{const d=v-t.f(xs[i]);if(Math.abs(d)<1e-9)return;
+      g+=`<text x="${x(xs[i])}" y="${y(v)+(d>0?-(rr+3):rr+fs)}" text-anchor="middle" class="va-tp-ud ${d>0?'up':'dn'}" style="animation-delay:${(t.shift?1.9:0.3)+(k++)*0.12}s">${d>0?'▲':'▼'}</text>`;});}}
+  if(st>=6){const ar=t.dir==='감소'?'↘':t.dir==='증가'?'↗':'→',ye=y(t.f(N1));g+=lb(x(N1)+w*.6,t.slope<0?yt+fs+8:Math.max(yt+fs+8,ye-12),`${ar} ${t.dir}`,'end',6);
+    /* 중재 끝에선 기초선 경향선도 흐리게 함께: 두 선 비교 */
+    if(q.ph==='B'&&r.tA)g+=`<g class="va-tp-new"><line x1="${x(1)}" x2="${x(r.nA)}" y1="${y(r.tA.f(1))}" y2="${y(r.tA.f(r.nA))}" class="va-tp-ln va-tp-prev"/></g>`+lb(x(1),Math.min(y(r.tA.f(1)),y(r.tA.f(r.nA)))-12,`기초선 경향 ${r.tA.dir}`,'start',6,'va-tp-tm');}
   return g;
 }
 function vaTpView(p,r){
-  const s=vaUI.tp,phs=vaTpPhs(r),N=r.nA+r.nB;if(!phs.includes(s.ph))s.ph=phs[0];
+  const s=vaUI.tp,phs=vaTpPhs(r),N=r.nA+r.nB;if(!phs.includes(s.ph))s.ph=phs[0];s.hasB=phs.includes('B');
   if(s.ph==='cus'){s.a=Math.max(1,Math.min(s.a||1,N-VA_TREND_MIN+1));s.b=Math.max(s.a+VA_TREND_MIN-1,Math.min(s.b||N,N));}
   const q=vaTpPh(r,s),st=s.st,L=VA_TP_T.length,ch=sm=>vaChart(p,r,false,sm,c=>vaTpDraw(r,q,st,c));
+  const cap=vaTpCap(r,q,st);s.ms=Math.min(7000,2800+cap[0].replace(/<[^>]+>/g,'').length*70);
   const other=s.ph==='A'&&phs.includes('B')?'B':s.ph==='B'&&phs.includes('all')?'all':null;
   const opt=(lo,hi,v)=>{let o='';for(let i=lo;i<=hi;i++)o+=`<option value="${i}"${i===v?' selected':''}>${i}회기</option>`;return o;};
   const rng=s.ph==='cus'?`<div class="va-tp-rng"><label class="field"><span>시작</span><select data-tp-r="a">${opt(1,N-VA_TREND_MIN+1,s.a)}</select></label><span>~</span><label class="field"><span>끝</span><select data-tp-r="b">${opt(s.a+VA_TREND_MIN-1,N,s.b)}</select></label><small class="muted">점 ${VA_TREND_MIN}개 이상${q.mix?' · 기초선·중재가 섞이면 보기용':''}</small></div>`:'';
   setTimeout(()=>{vaTpAnim();vaTpTick();},0);
   return `<div class="va-tp" data-ph="${s.ph}" data-st="${st}" data-a="${q.a}" data-b="${q.b}" data-na="${r.nA}" aria-live="polite">
     <div class="va-tp-top"><b>경향선 그리는 과정</b>${phs.length>1?`<span class="trig-seg" role="group" aria-label="어느 범위">${phs.map(k=>`<button type="button" class="seg-btn" data-act="va-tp-go" data-v="${k}" aria-pressed="${k===s.ph}">${VA_TP_PH[k]}</button>`).join('')}</span>`:''}<button type="button" class="btn small" data-act="va-tp">닫기 ✕</button></div>${rng}
+    <div class="va-tp-cap"><span class="va-tp-n">${st+1}/${L}</span><div><b>${VA_TP_T[st]}</b><p>${cap[0]}</p><details class="va-tp-more"${vaUI.tpMore?' open':''}><summary data-act="va-tp-more">숫자 보기</summary><p>${cap[1]}</p></details></div></div>
     <div class="va-ch-l">${ch(false)}</div><div class="va-ch-s">${ch(true)}</div>
-    <div class="va-tp-cap"><span class="va-tp-n">${st+1}/${L}</span><div><b>${VA_TP_T[st]}</b><p>${vaTpCap(r,q,st)}</p></div></div>
     <div class="va-tp-ctl"><button type="button" class="btn small" data-act="va-tp-go" data-v="prev"${st?'':' disabled'} aria-label="이전 단계">◀</button>
       <button type="button" class="btn small primary" data-act="va-tp-go" data-v="play">${s.play?'❚❚ 멈춤':st===L-1?'↺ 처음부터':'▶ 재생'}</button>
       <button type="button" class="btn small" data-act="va-tp-go" data-v="next"${st<L-1?'':' disabled'} aria-label="다음 단계">▶</button>
       <span class="va-tp-dots" aria-hidden="true">${VA_TP_T.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</span>
-      ${st===L-1&&other?`<button type="button" class="btn small" data-act="va-tp-go" data-v="${other}">${other==='B'?'중재 경향도 보기':'기초선+중재 합쳐 보기'}</button>`:''}</div></div>`;
+      ${st===L-1&&other&&!s.play?`<button type="button" class="btn small" data-act="va-tp-go" data-v="${other}">${other==='B'?'중재 경향도 보기':'기초선+중재 합쳐 보기'}</button>`:''}</div></div>`;
 }
-/* 점이 하나씩 찍히게: 0단계에서 그 상황 점에 차례 지연을 줌 */
-/* 범위 밖 점은 흐리게, 0단계에선 범위 안 점이 하나씩 찍히게 */
+/* 범위 밖 점·선은 흐리게, 0단계에선 범위 안 점이 하나씩 찍히게 */
 function vaTpAnim(){const b=document.querySelector('#va-box .va-tp');if(!b)return;const lo=+b.dataset.a,hi=+b.dataset.b,s0=b.dataset.st==='0';
   b.querySelectorAll('svg.va-chart').forEach(sv=>{let k=0;sv.querySelectorAll('.bl-dot').forEach((d,i)=>{const inR=i+1>=lo&&i+1<=hi;
     if(!inR)d.classList.add('va-tp-dim');else if(s0){d.classList.add('va-tp-pop');d.style.animationDelay=(0.15+(k++)*0.14)+'s';}});
@@ -4783,6 +4794,7 @@ const actions={
   'va-tog':el=>{const k=el.dataset.k;const p=curProject();if(p&&vaChartMode(p)){p.procs.evaluate.data.chart='';touch(p,'evaluate');saveNow();vaUI.on.add(k);toast('근거 선은 꺾은선 그래프에서 보여요');}else vaUI.on.has(k)?vaUI.on.delete(k):vaUI.on.add(k);vaRefresh();},
   'va-chart':el=>{const p=curProject();p.procs.evaluate.data.chart=el.dataset.v;touch(p,'evaluate');saveNow();vaRefresh();toast(el.dataset.v?`${VA_CHARTS.find(x=>x[0]===el.dataset.v)[1]} 그래프로 봅니다(보기용, 판정은 꺾은선 기준)`:'꺾은선 그래프로 봅니다');},
   'va-dmore':el=>{vaUI.dOpen=!vaUI.dOpen;const d=el.closest('details');if(d)d.open=vaUI.dOpen;},
+  'va-tp-more':el=>{vaUI.tpMore=!vaUI.tpMore;const d=el.closest('details');if(d)d.open=vaUI.tpMore;},
   'va-more':el=>{vaUI.more=!vaUI.more;const d=el.closest('details');if(d)d.open=vaUI.more;},
   'va-dir':el=>{const p=curProject();p.procs.baseline.data.dir=el.dataset.v;touch(p,'baseline');saveNow();const y=window.scrollY;render();window.scrollTo(0,y);toast(`목표 방향을 '${el.dataset.v}'로 정했습니다`);},
   'va-pin':el=>toast(el.dataset.t),
@@ -9017,6 +9029,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-02-3',d:'2026-12-02',k:'web',t:'경향선 그리는 과정 더 보기 쉽게',items:['반마다 \'가운데 회기→가운데 값→＋\'를 한 번에, 중앙값이 된 점에 동그라미','설명은 그래프 위 한 줄, 숫자 풀이는 \'숫자 보기\'로 접음. 설명이 길면 더 오래 머묾','기초선이 끝나면 중재로 이어지고 끝에 기초선 경향선과 나란히','보조선은 회색, 앞 반·뒤 반 띠 색 다르게, 그리는 동안 목표선·메모 핀 숨김']},
   {id:'2026-12-02-2',d:'2026-12-02',k:'web',t:'경향선 그리는 과정: 합쳐 보기·범위 고르기',items:['기초선·중재 말고 \'전체\'(둘을 합친 경향선)도 그려 봄','\'범위\'로 시작·끝 회기를 골라 그 구간 경향선만 그림(점 4개 이상)','둘이 섞인 선은 보기용, 판정은 그대로 상황마다 따로 그린 경향선']},
   {id:'2026-12-02-1',d:'2026-12-02',k:'web',t:'경향선 그리는 과정 보기(설정에서 켜기)',items:['설정 > 화면 > \'경향선 그리는 과정\'을 켜면 평가 그래프 위에 ▶ 버튼','누르면 점 찍기→반 나누기→가운데 회기→중앙값 ✕→잇기→위아래 맞추기→경향까지 단계별로 그려 줌','◀ ▶로 한 단계씩, 기초선·중재 경향 따로 보기. 기본은 꺼짐']},
   {id:'2026-12-01-2',d:'2026-12-01',k:'web',t:'예시 프로젝트 모든 절차 채움',items:['가설·중재 계획·실행 기록·평가까지 가상 예시 자료로 완료','기초선 6회기·중재 10회기로 평가 그래프·자동 문장이 보임','이미 있던 예시도 새 예시로 바뀜(예시에 적은 내용은 사라짐)']},
