@@ -282,10 +282,7 @@ public class FloatBubble extends Service {
         for (int i = 2; i + 1 < st.length; i += 2) L += (float) Math.hypot(st[i] - st[i - 2], st[i + 1] - st[i - 1]);
         int res = 0;
         if (judgeIt && L >= dp(60) && !CounterStore.active(this)) {
-            List<float[]> drawn = new ArrayList<>();
-            drawn.add(st);
-            String sh = shape(this);
-            boolean ok = "circle".equals(sh) ? circle(drawn) : shapeOk(drawn, CounterStore.prefs(this).getString("bubTpl", ""));
+            boolean ok = leadOk(st, L);
             res = ok ? 1 : 2;
             if (ok) CounterReceiver.handle(getApplicationContext(), CounterReceiver.BEGIN);
         }
@@ -295,6 +292,32 @@ public class FloatBubble extends Service {
         inkV.invalidate();
         h.removeCallbacks(inkGone);
         h.postDelayed(inkGone, res == 1 ? 700 : 900);
+    }
+
+    /** 원에서 시작한 한 붓은 앞부분에 '원에서 영역 안으로 들어오는 줄'이 붙는다(실기기 2026-12-03: 이 줄 때문에 늘 '모양이 아니에요').
+     *  그래서 원 밖으로 나온 뒤부터, 앞을 조금씩(전체 길이의 0~50%, 5%씩) 잘라 가며 하나라도 시작 모양과 맞으면 맞음. */
+    private boolean leadOk(float[] st, float L) {
+        String sh = shape(this);
+        String tpl = CounterStore.prefs(this).getString("bubTpl", "");
+        float cx = lp.x + lp.width / 2f, cy = lp.y + lp.height / 2f, rr = lp.width / 2f + dp(4);
+        int n = st.length / 2, i0 = 0;
+        while (i0 < n - 1 && Math.hypot(st[2 * i0] - cx, st[2 * i0 + 1] - cy) < rr) i0++;
+        float[] cum = new float[n];
+        for (int i = 1; i < n; i++) cum[i] = cum[i - 1] + (float) Math.hypot(st[2 * i] - st[2 * i - 2], st[2 * i + 1] - st[2 * i - 1]);
+        int last = -1;
+        for (int k = 0; k <= 10; k++) {
+            float cut = Math.max(cum[i0], L * 0.05f * k);
+            int s0 = i0;
+            while (s0 < n - 1 && cum[s0] < cut) s0++;
+            if (s0 == last) continue;
+            last = s0;
+            if (L - cum[s0] < dp(50) || n - s0 < 8) break;
+            float[] part = java.util.Arrays.copyOfRange(st, 2 * s0, st.length);
+            List<float[]> drawn = new ArrayList<>();
+            drawn.add(part);
+            if ("circle".equals(sh) ? circle(drawn) : shapeOk(drawn, tpl)) return true;
+        }
+        return false;
     }
 
     private void inkRemove() {
