@@ -1428,7 +1428,7 @@ function defaultData(key){
     case 'abc':return {sheets:[],session:null,interval:15,audio:{},plan:{start:'',end:'',fired:'',auto:false}};
     case 'hypo':return {when:'',behavior:'',funcs:[],funcOther:'',evidence:'',confidence:'',memo:'',setting:'',cons:'',verify:[],verifyNote:'',more:[]};
     /* scale·when·scores·memo는 예전 '기본 메모' 칸. when·scores는 예전에 적은 내용으로 보여 주고, memo는 주의점 칸으로 옮긴다 */
-    case 'rating':return {scale:'',when:'',scores:'',memo:'',type:'',purpose:'',raters:[],rows:[],target:'',funcs:[],funcNote:'',diff:'',cautions:'',retestDate:'',retestNote:'',files:[]};
+    case 'rating':return {scale:'',when:'',scores:'',memo:'',type:'',purpose:'',raters:[],rows:[],items:[],target:'',funcs:[],funcNote:'',diff:'',cautions:'',retestDate:'',retestNote:'',files:[]};
     case 'baseline':return {sessions:[],dir:'',goal:'',goalNote:'',fixed:false,fixedAt:'',fixedN:'',fixedMean:'',note:''};
     case 'intervene':return {log:'',fidelity:'',sessions:[]};
     default:{const o={};(MEMO_FIELDS[key]||[]).forEach(f=>o[f[0]]='');return o;}
@@ -4025,6 +4025,20 @@ function scoreRow(d,r){
     ${ui.confirm==='del-rrow:'+k?confirmBox('이 점수 행을 삭제합니다.','del-rrow',k):''}
   </div>`;
 }
+/* 문항 응답 한 줄(2026-12-03): 검사지 문항은 저작권이 있어 앱에 미리 넣지 않고, 교사가 가진 검사지를 보며 직접 적음 */
+function itemRow(d,r,i){
+  const k=`item:${r.id}`;
+  return `<div class="r-row" id="ri-${r.id}">
+    <div class="r-grid score">
+      <label class="field wide2"><span>문항 ${i+1}</span><textarea rows="1" class="one" id="ri-${r.id}-text" data-f="rrow:${k}:text" placeholder="검사지 문항(직접 입력)">${esc(r.text)}</textarea></label>
+      <label class="field"><span>하위영역</span><textarea rows="1" class="one" id="ri-${r.id}-domain" data-f="rrow:${k}:domain" placeholder="예: 또래 관계">${esc(r.domain)}</textarea></label>
+      <label class="field"><span>응답자</span><select id="ri-${r.id}-rater" data-f="rrow:${k}:rater"><option value="">선택</option>${d.raters.map((x,j)=>`<option value="${x.id}"${r.rater===x.id?' selected':''}>${esc(x.name||x.role||`응답자 ${j+1}`)}</option>`).join('')}</select></label>
+      <label class="field"><span>응답</span><input id="ri-${r.id}-ans" data-f="rrow:${k}:ans" value="${esc(r.ans)}" placeholder="예: 2"></label>
+      <div class="r-x"><button type="button" class="btn small ghost danger" data-act="ask" data-key="del-rrow:${k}" title="이 문항 삭제">삭제</button></div>
+    </div>
+    ${ui.confirm==='del-rrow:'+k?confirmBox('이 문항을 삭제합니다.','del-rrow',k):''}
+  </div>`;
+}
 /* 응답자가 둘 이상이고 점수가 있으면 하위영역 × 응답자 표를 보여 준다 */
 function ratingCompare(d){
   const ids=d.raters.map(r=>r.id).filter(id=>d.rows.some(x=>x.rater===id&&(x.raw||x.std)));
@@ -4059,6 +4073,10 @@ function viewRating(p){
   <section class="card"><div class="sec-head"><h2 class="h3">응답자</h2><span class="meta">응답자마다 한 줄</span></div>
     <div class="r-list" id="r-raters">${d.raters.length?d.raters.map((r,i)=>raterRow(d,r,i)).join(''):'<p class="rows-empty">아직 응답자가 없습니다.</p>'}</div>
     <button type="button" class="btn small" data-act="r-add" data-kind="rater">+ 응답자 추가</button>
+  </section>
+  <section class="card"><div class="sec-head"><h2 class="h3">문항 응답</h2><span class="meta">검사지 보며 직접 입력</span></div>
+    <div class="r-list" id="r-items">${(d.items||[]).length?d.items.map((r,i)=>itemRow(d,r,i)).join(''):'<p class="rows-empty">아직 문항이 없습니다.</p>'}</div>
+    <button type="button" class="btn small" data-act="r-add" data-kind="item">+ 문항 추가</button>
   </section>
   <section class="card"><div class="sec-head"><h2 class="h3">하위영역별 점수</h2><span class="meta">검사 지침서 규준 따름</span></div>
     <div class="r-list" id="r-rows">${d.rows.length?d.rows.map(r=>scoreRow(d,r)).join(''):'<p class="rows-empty">아직 점수가 없습니다.</p>'}</div>
@@ -4846,15 +4864,17 @@ const actions={
   'r-add':el=>{
     const p=curProject();const d=ratingData(p);const id=uid('r');
     if(el.dataset.kind==='rater')d.raters.push({id,name:'',role:'',date:ymdLocal(),period:''});
+    else if(el.dataset.kind==='item'){const it=d.items||(d.items=[]);const last=it[it.length-1];it.push({id,text:'',domain:last?last.domain:'',rater:last?last.rater:(d.raters.length===1?d.raters[0].id:''),ans:''});}
     else{const last=d.rows[d.rows.length-1];d.rows.push({id,domain:'',rater:last?last.rater:(d.raters.length===1?d.raters[0].id:''),raw:'',std:'',level:''});}
     touch(p,'rating');const y=window.scrollY;render();window.scrollTo(0,y);
-    const f=$(el.dataset.kind==='rater'?`#rr-${id}-name`:`#rs-${id}-domain`);if(f){try{f.focus({preventScroll:true});}catch(e){}f.scrollIntoView({block:'center'});}
+    const f=$(el.dataset.kind==='rater'?`#rr-${id}-name`:el.dataset.kind==='item'?`#ri-${id}-text`:`#rs-${id}-domain`);if(f){try{f.focus({preventScroll:true});}catch(e){}f.scrollIntoView({block:'center'});}
   },
   'del-rrow':el=>{
     const p=curProject();const d=ratingData(p);const [kind,id]=el.dataset.id.split(':');
-    if(kind==='rater'){d.raters=d.raters.filter(r=>r.id!==id);d.rows.forEach(r=>{if(r.rater===id)r.rater='';});}
+    if(kind==='rater'){d.raters=d.raters.filter(r=>r.id!==id);d.rows.concat(d.items||[]).forEach(r=>{if(r.rater===id)r.rater='';});}
+    else if(kind==='item')d.items=(d.items||[]).filter(r=>r.id!==id);
     else d.rows=d.rows.filter(r=>r.id!==id);
-    ui.confirm=null;touch(p,'rating');saveNow();rerenderForConfirm();toast(kind==='rater'?'응답자를 삭제했습니다':'점수 행을 삭제했습니다');
+    ui.confirm=null;touch(p,'rating');saveNow();rerenderForConfirm();toast(kind==='rater'?'응답자를 삭제했습니다':kind==='item'?'문항을 삭제했습니다':'점수 행을 삭제했습니다');
   },
   'del-rfile':async el=>{
     const p=curProject();const d=ratingData(p);const id=el.dataset.id;
@@ -5055,7 +5075,7 @@ function onField(el){
       ratingData(p)[name]=val;touch(p,'rating');break;
     case 'rrow':{
       const d=ratingData(p);const [kind,id,field]=name.split(':');
-      const o=(kind==='rater'?d.raters:d.rows).find(x=>x.id===id);if(!o)return;
+      const o=(kind==='rater'?d.raters:kind==='item'?(d.items||(d.items=[])):d.rows).find(x=>x.id===id);if(!o)return;
       o[field]=val;touch(p,'rating');
       if(kind==='rater'&&(field==='name'||field==='role')){
         const i=d.raters.indexOf(o);const label=o.name||o.role||`응답자 ${i+1}`;
@@ -5179,7 +5199,7 @@ function inkTarget(spec){
     case 'hypo':return {obj:p.procs.hypo.data,field:name,save:()=>touch(p,'hypo')};
     case 'hyx':{const [id,fd]=name.split(':');const h=hyData(p,id);if(!h)return null;return {obj:h,field:fd,save:()=>touch(p,'hypo')};}
     case 'rating':return {obj:p.procs.rating.data,field:name,save:()=>touch(p,'rating')};
-    case 'rrow':{const [kind,id,fd]=name.split(':');const d=p.procs.rating.data;const o=(kind==='rater'?d.raters:d.rows).find(x=>x.id===id);if(!o)return null;
+    case 'rrow':{const [kind,id,fd]=name.split(':');const d=p.procs.rating.data;const o=(kind==='rater'?d.raters:kind==='item'?(d.items||(d.items=[])):d.rows).find(x=>x.id===id);if(!o)return null;
       return {obj:o,field:fd,save:()=>touch(p,'rating')};}
     case 'base':return {obj:p.procs.baseline.data,field:name,save:()=>touch(p,'baseline')};
     case 'ses':{const [ph,id,fd]=name.split(':');const s=sesList(p,ph).find(x=>x.id===id);if(!s)return null;return {obj:s,field:fd,save:()=>touch(p,sesProc(ph))};}
@@ -9079,6 +9099,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-03-4',d:'2026-12-03',k:'web',t:'행동평정척도에 문항 응답 칸',items:['\'+ 문항 추가\'로 검사지 문항 문구·하위영역·응답자·응답을 한 줄씩 직접 적기','검사지 원문은 앱에 미리 넣지 않음(저작권)']},
   {id:'2026-12-03-3',d:'2026-12-03',k:'web',t:'행동평정척도의 SDQ 사이트 버튼 뺌',items:['척도 정보 칸의 \'SDQ 설문 받기\' 링크 버튼을 지움']},
   {id:'2026-12-03-2',d:'2026-12-03',k:'web',t:'QABF 문항 칸을 짧은 요약으로',items:['문항 칸 기본 문구를 앱이 새로 쓴 짧은 상황 요약으로 바꿈(원 검사 문장은 앱에서 뺌)','직접 고친 문구는 그대로, 예전 기본 문구만 바뀜','원문이 필요하면 \'문항 문구 설정\'에 가진 검사지 문구를 넣기']},
   {id:'2026-12-03-1',d:'2026-12-03',k:'web',t:'시각적 분석 설명 문구 새로 쓰기',items:['평가 > 자세히의 기준·예시 문장을 새로 쓰고 책 그림 번호 대신 일반 설명으로 바꿈','자세히 맨 아래에 방법 출처(원 논문)와 공부한 책 한 줄']},
