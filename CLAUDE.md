@@ -8,5 +8,5 @@
   - android 폴더를 바꿨으면 `k:'apk'`, `PbsCounterPlugin`의 `ver`를 올리고 그 값을 `need`에 적는다. index.html만이면 `k:'web'`.
 - 작업 전 `POSTMORTEM.md` 게이트 중 이번 변경에 해당하는 것만 확인한다. 평가·기초선 계산·판정·그래프를 바꿨으면 반영 전 `node scripts/va-check.mjs`가 통과해야 한다(G-001).
 - 앱 코드를 고치거나 더하기 전에 `pbs-precheck` 스킬로 사전 점검부터 한다(작은 수정은 짧게).
-  - 책·검사지·연수 자료를 보고 화면 문구를 쓸 때는 문장을 옮기지 말고 새로 쓰고 출처 줄을 지키기(G-006, 커밋 전 훅이 검사).
+  - 책·검사지·연수 자료나 새 개념을 앱에 넣을 때는 먼저 웹에서 저작권을 검색하고, 문장은 옮기지 말고 새로 쓰며 출처를 남긴다(G-006).
   - 커밋 전 자동 검사가 켜져 있는지 확인: `git config core.hooksPath`가 `.githooks`가 아니면 `git config core.hooksPath .githooks` (G-003).
