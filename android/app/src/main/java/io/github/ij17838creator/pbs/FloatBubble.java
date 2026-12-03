@@ -242,6 +242,7 @@ public class FloatBubble extends Service {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT);
             il.gravity = Gravity.TOP | Gravity.START;
+            il.alpha = 0.8f; // 안드로이드 12+: 0.8 넘는 막은 아래 앱 터치를 막으므로
             wm.addView(inkV, il); // 아이콘을 다시 붙이면 그리던 터치가 끊기므로 그대로 둔다(자국 막은 투명·터치 통과)
         } catch (Exception e) { inkV = null; }
     }
