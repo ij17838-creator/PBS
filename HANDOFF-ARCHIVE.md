@@ -2,6 +2,20 @@
 
 HANDOFF.md에서 옮긴 오래된 항목입니다.
 
+## 2026-12-03 · 행동평정척도 문항 응답을 QABF 구조로
+### 한 일
+- 사용자 요청으로 바로 앞 '문항 응답 줄'을 QABF처럼 바꿈: '문항 응답' 카드에서 응답자를 고르고 문항마다 점수 버튼(0~1·0~2·0~3·0~4·1~4·1~5 중 고름) → 하위영역 합계 표 자동, '점수 칸에 넣기'로 하위영역별 점수에 원점수 채움
+- '문항 구성'(접힘): 문항 문구·하위영역·거꾸로 채점(↺) 직접 입력, + 문항 1개/5개, 다른 프로젝트에서 문항 구성 가져오기(응답은 비움). 기본 문항 없음(저작권)
+### 데이터
+- rating.data.items [{id,text,domain,rev}], steps '0-2', ans {응답자id:{문항id:'v'}}. 응답자·문항 지우면 그 응답도 지움
+### 확인한 것
+- 스모크·va-check 통과. Playwright PC·폰: 응답자 2명·5문항(거꾸로 1개) 응답 → 합계(거꾸로 반영) 맞음, 점수 칸에 넣기 확인. 실기기 미확인
+### 코드 위치 (index.html)
+- R_STEPS·rSteps·rCurRater·rItemSums·rItemRow·rItemsResult·rItemsPanel, 동작 ritems·ritem-rater·ritem-steps·ritem-rev·ritem-rate·ritem-toscore·ritem-import, NOTICES 2026-12-03-4
+### 다음에 할 일
+- 탭에서 25문항 입력·버튼 누르기 편한지 확인
+
+
 ## 2026-12-03 · SDQ 링크 빼고 문항 응답 칸
 ### 한 일
 - 웹 확인(sdqinfo.org 저작권 고지): 종이판은 비영리·무료 복사 가능, 전자판(앱)·수정·번역은 youthinmind 허락 필요 → 앱에 SDQ 원문 넣지 않음
