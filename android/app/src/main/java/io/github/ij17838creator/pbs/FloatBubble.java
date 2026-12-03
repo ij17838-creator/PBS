@@ -23,6 +23,7 @@ import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -39,6 +40,7 @@ import java.util.List;
  * - 켜는 조건: 사용자가 켜 둠(bubOn) + '다른 앱 위에 표시' 권한 + 회기가 열려 있거나 앱 밖 측정 대상이 있음.
  * - 대기(열린 회기 없음, 2026-11-24): 아이콘 ○, 판은 그리기 판이고 동그라미를 그렸을 때만 회기 시작(다른 모양은 무시).
  * - 아이콘(44dp): 지금 횟수 표시, 평소 반투명. 끌면 따라오고 놓으면 가까운 옆 가장자리에 반쯤 걸쳐 붙는다. 위치 기억.
+ * - 대기 중엔 아이콘에서 바로 그으면 시작 모양 그리기(맞으면 회기 시작), 0.4초 눌렀다 끌면 옮기기(2026-12-03, ver 17).
  * - 아이콘을 누르면 옆으로 작은 판이 열린다: 누르기(bubTrig=tap)면 큰 ＋1 버튼, 긋기(draw)면 그리기 판(아무 획 = ＋1). −1·닫기.
  *   판 밖을 누르거나 8초 동안 안 쓰면 닫힌다. 판·아이콘 밖의 터치는 아래 앱으로 그대로 간다.
  * - 빈도 ＋1, 지속시간 시작/끝, 지연시간 지시/반응. 강도·간격 기록은 앱을 연다. 기록은 CounterReceiver.handle(위젯·알림창과 같음).
@@ -121,7 +123,7 @@ public class FloatBubble extends Service {
         return new NotificationCompat.Builder(this, CounterNotifier.CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_pbs)
             .setContentTitle("떠 있는 ＋1 켜짐")
-            .setContentText(CounterStore.active(this) ? "앱의 앱 밖 측정에서 끌 수 있어요" : "대기 중 · 아이콘 판에 " + mark(this) + " 그리면 회기 시작")
+            .setContentText(CounterStore.active(this) ? "앱의 앱 밖 측정에서 끌 수 있어요" : "대기 중 · 아이콘에서 바로 " + mark(this) + " 그리면 회기 시작")
             .setOngoing(true).setSilent(true).setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(pi)
@@ -172,29 +174,43 @@ public class FloatBubble extends Service {
             right = p.getBoolean("bubR", true);
             lp.y = p.getInt("bubY", m.heightPixels / 3);
             v.setOnTouchListener(new View.OnTouchListener() {
-                float sx, sy; int ox, oy; boolean moved;
+                float sx, sy; int ox, oy; boolean moved, drawing, held, waitDown;
+                // 대기 중(2026-12-03, 플러그인 ver 17): 아이콘에서 바로 그으면 시작 모양 그리기, 0.4초 눌렀다(징) 끌면 옮기기
+                final Runnable hold = () -> { held = true; try { v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING); } catch (Exception ignored) {} };
                 @Override public boolean onTouch(View view, MotionEvent e) {
                     switch (e.getActionMasked()) {
                         case MotionEvent.ACTION_DOWN:
-                            sx = e.getRawX(); sy = e.getRawY(); ox = lp.x; oy = lp.y; moved = false;
+                            sx = e.getRawX(); sy = e.getRawY(); ox = lp.x; oy = lp.y; moved = false; drawing = false; held = false;
+                            waitDown = !CounterStore.active(FloatBubble.this);
                             h.removeCallbacks(dim); v.setAlpha(1f);
+                            h.removeCallbacks(hold);
+                            if (waitDown) h.postDelayed(hold, 400);
                             return true;
                         case MotionEvent.ACTION_MOVE: {
                             float dx = e.getRawX() - sx, dy = e.getRawY() - sy;
+                            if (drawing) { ink(e); return true; }
                             if (!moved && Math.hypot(dx, dy) < dp(8)) return true;
+                            h.removeCallbacks(hold);
+                            if (!moved && waitDown && !held) { // 바로 그음 → 그리기
+                                drawing = true; closePanel(); inkStart(sx, sy); ink(e); return true;
+                            }
                             if (!moved) { moved = true; closePanel(); }
                             lp.x = (int) (ox + dx); lp.y = (int) (oy + dy);
                             try { wm.updateViewLayout(v, lp); } catch (Exception ignored) {}
                             return true;
                         }
                         case MotionEvent.ACTION_UP:
-                            if (moved) {
+                            h.removeCallbacks(hold);
+                            if (drawing) { ink(e); inkEnd(true); }
+                            else if (moved) {
                                 right = lp.x + lp.width / 2 > getResources().getDisplayMetrics().widthPixels / 2;
                                 snap();
                             } else if (panel != null) closePanel();
                             else openPanel();
                             return true;
                         case MotionEvent.ACTION_CANCEL:
+                            h.removeCallbacks(hold);
+                            if (drawing) inkEnd(false);
                             snap();
                             return true;
                     }
@@ -207,6 +223,88 @@ public class FloatBubble extends Service {
         } catch (Exception e) {
             v = null;
             stopSelf();
+        }
+    }
+
+    /* ---------- 대기 중 아이콘에서 바로 그리기: 손가락 자국을 화면 전체 막(터치는 그대로 아래로)에 보여 주고, 떼면 시작 모양인지 본다 ---------- */
+    private Ink inkV;
+    private final List<Float> inkPts = new ArrayList<>();
+    private final Runnable inkGone = this::inkRemove;
+
+    @SuppressWarnings("deprecation")
+    private void inkStart(float x, float y) {
+        h.removeCallbacks(inkGone);
+        inkRemove();
+        inkPts.clear(); inkPts.add(x); inkPts.add(y);
+        try {
+            inkV = new Ink(this);
+            WindowManager.LayoutParams il = new WindowManager.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, overlayType(),
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT);
+            il.gravity = Gravity.TOP | Gravity.START;
+            wm.addView(inkV, il); // 아이콘을 다시 붙이면 그리던 터치가 끊기므로 그대로 둔다(자국 막은 투명·터치 통과)
+        } catch (Exception e) { inkV = null; }
+    }
+
+    private void ink(MotionEvent e) {
+        for (int i = 0; i < e.getHistorySize(); i++) { inkPts.add(e.getHistoricalX(i) + e.getRawX() - e.getX()); inkPts.add(e.getHistoricalY(i) + e.getRawY() - e.getY()); }
+        inkPts.add(e.getRawX()); inkPts.add(e.getRawY());
+        if (inkV != null) inkV.invalidate();
+    }
+
+    /** 떼었을 때: 충분히 길고 고른 시작 모양이면 회기 시작. 아니면 '모양이 아니에요'만 잠깐 보이고 아무 일 없음 */
+    private void inkEnd(boolean judgeIt) {
+        float[] st = new float[inkPts.size()];
+        for (int i = 0; i < st.length; i++) st[i] = inkPts.get(i);
+        float L = 0;
+        for (int i = 2; i + 1 < st.length; i += 2) L += (float) Math.hypot(st[i] - st[i - 2], st[i + 1] - st[i - 1]);
+        int res = 0;
+        if (judgeIt && L >= dp(60) && !CounterStore.active(this)) {
+            List<float[]> drawn = new ArrayList<>();
+            drawn.add(st);
+            String sh = shape(this);
+            boolean ok = "circle".equals(sh) ? circle(drawn) : shapeOk(drawn, CounterStore.prefs(this).getString("bubTpl", ""));
+            res = ok ? 1 : 2;
+            if (ok) CounterReceiver.handle(getApplicationContext(), CounterReceiver.BEGIN);
+        }
+        if (inkV == null) return;
+        if (res == 0) { inkRemove(); return; }
+        inkV.res = res;
+        inkV.invalidate();
+        h.removeCallbacks(inkGone);
+        h.postDelayed(inkGone, res == 1 ? 700 : 900);
+    }
+
+    private void inkRemove() {
+        if (inkV != null && wm != null) { try { wm.removeView(inkV); } catch (Exception ignored) {} }
+        inkV = null;
+    }
+
+    private class Ink extends View {
+        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), t = new Paint(Paint.ANTI_ALIAS_FLAG), bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        int res;
+        Ink(Context c) {
+            super(c);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(5)); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND);
+            t.setTextSize(dp(15)); t.setTextAlign(Paint.Align.CENTER); t.setColor(Color.WHITE); t.setFakeBoldText(true);
+        }
+        @Override protected void onDraw(Canvas c) {
+            int[] o = new int[2];
+            getLocationOnScreen(o);
+            p.setColor(res == 1 ? Color.parseColor("#1B6862") : res == 2 ? Color.argb(150, 120, 130, 132) : Color.parseColor("#2A8C83"));
+            Path path = new Path();
+            for (int i = 0; i + 1 < inkPts.size(); i += 2) {
+                float x = inkPts.get(i) - o[0], y = inkPts.get(i + 1) - o[1];
+                if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+            }
+            c.drawPath(path, p);
+            if (res != 0) {
+                String s = res == 1 ? "회기 시작" : mark(getContext()) + " 모양이 아니에요";
+                float w = t.measureText(s) + dp(28), cx = getWidth() / 2f, cy = getHeight() / 2f;
+                bg.setColor(res == 1 ? Color.parseColor("#1B6862") : Color.argb(220, 43, 58, 60));
+                c.drawRoundRect(cx - w / 2, cy - dp(22), cx + w / 2, cy + dp(22), dp(22), dp(22), bg);
+                c.drawText(s, cx, cy + dp(5), t);
+            }
         }
     }
 
@@ -584,6 +682,7 @@ public class FloatBubble extends Service {
     public void onDestroy() {
         if (inst == this) inst = null;
         closePanel();
+        inkRemove();
         h.removeCallbacksAndMessages(null);
         if (v != null && wm != null) { try { wm.removeView(v); } catch (Exception ignored) {} }
         v = null;
