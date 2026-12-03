@@ -193,7 +193,7 @@ public class FloatBubble extends Service {
                             if (!moved && Math.hypot(dx, dy) < dp(8)) return true;
                             h.removeCallbacks(hold);
                             if (!moved && waitDown && !held) { // 바로 그음 → 그리기
-                                drawing = true; closePanel(); inkStart(sx, sy); ink(e); return true;
+                                drawing = true; closePanel(); inkStart(sx, sy, e.getDownTime()); ink(e); return true;
                             }
                             if (!moved) { moved = true; closePanel(); }
                             lp.x = (int) (ox + dx); lp.y = (int) (oy + dy);
@@ -231,6 +231,8 @@ public class FloatBubble extends Service {
        그 안에 손가락 자국을 보여 준다. 막은 터치를 받지 않는다(그리는 터치는 아이콘이 계속 받음). 떼면 시작 모양인지 본다 ---------- */
     private Ink inkV;
     private final List<Float> inkPts = new ArrayList<>();
+    /** 점마다 찍힌 시각(ms): 시작점에서 잠깐 멈춘 곳을 찾는 데 쓴다 */
+    private final List<Long> inkTs = new ArrayList<>();
     private final Runnable inkGone = this::inkRemove;
     /** 판정 영역(화면 좌표): 원에서 펼쳐질 때의 처음(원 크기)과 끝 */
     private final android.graphics.RectF areaFrom = new android.graphics.RectF(), areaTo = new android.graphics.RectF();
@@ -248,10 +250,11 @@ public class FloatBubble extends Service {
     }
 
     @SuppressWarnings("deprecation")
-    private void inkStart(float x, float y) {
+    private void inkStart(float x, float y, long t0) {
         h.removeCallbacks(inkGone);
         inkRemove();
         inkPts.clear(); inkPts.add(x); inkPts.add(y);
+        inkTs.clear(); inkTs.add(t0);
         try {
             inkV = new Ink(this);
             WindowManager.LayoutParams il = new WindowManager.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, overlayType(),
@@ -270,8 +273,8 @@ public class FloatBubble extends Service {
     }
 
     private void ink(MotionEvent e) {
-        for (int i = 0; i < e.getHistorySize(); i++) { inkPts.add(e.getHistoricalX(i) + e.getRawX() - e.getX()); inkPts.add(e.getHistoricalY(i) + e.getRawY() - e.getY()); }
-        inkPts.add(e.getRawX()); inkPts.add(e.getRawY());
+        for (int i = 0; i < e.getHistorySize(); i++) { inkPts.add(e.getHistoricalX(i) + e.getRawX() - e.getX()); inkPts.add(e.getHistoricalY(i) + e.getRawY() - e.getY()); inkTs.add(e.getHistoricalEventTime(i)); }
+        inkPts.add(e.getRawX()); inkPts.add(e.getRawY()); inkTs.add(e.getEventTime());
         if (inkV != null) inkV.invalidate();
     }
 
@@ -283,7 +286,11 @@ public class FloatBubble extends Service {
         for (int i = 2; i + 1 < st.length; i += 2) L += (float) Math.hypot(st[i] - st[i - 2], st[i + 1] - st[i - 1]);
         if (inkV == null) return;
         if (!judgeIt || CounterStore.active(this)) { inkRemove(); return; }
-        if (L >= dp(60) && leadOk(st, L)) { inkDone(); return; }
+        long[] ts = new long[inkTs.size()];
+        for (int i = 0; i < ts.length; i++) ts[i] = inkTs.get(i);
+        int cut = L >= dp(60) ? leadStart(st, ts, lp.x + lp.width / 2f, lp.y + lp.height / 2f, lp.width / 2f + dp(4), dp(50), dp(10),
+            shape(this), CounterStore.prefs(this).getString("bubTpl", "")) : -1;
+        if (cut >= 0) { inkV.cut = cut; inkDone(); return; }
         // 한 붓에 안 맞았거나 끌어서 펼치기만 했으면: 영역이 남아 손을 떼고 그 안에 새로 그릴 수 있다(여러 획도)
         boolean miss = L >= dp(60);
         inkV.res = miss ? 2 : 0;
@@ -335,30 +342,42 @@ public class FloatBubble extends Service {
         h.postDelayed(inkClear, 900);
     };
 
-    /** 원에서 시작한 한 붓은 앞부분에 '원에서 영역 안으로 들어오는 줄'이 붙는다(실기기 2026-12-03: 이 줄 때문에 늘 '모양이 아니에요').
-     *  그래서 원 밖으로 나온 뒤부터, 앞을 조금씩(전체 길이의 0~85%, 2.5%씩) 잘라 가며. 사람들은 대개 손을 댄 채 모양의 시작점까지 간 뒤 그리므로 앞줄이 길 수 있다(사용자 2026-12-03) 하나라도 시작 모양과 맞으면 맞음. */
-    private boolean leadOk(float[] st, float L) {
-        String sh = shape(this);
-        String tpl = CounterStore.prefs(this).getString("bubTpl", "");
-        float cx = lp.x + lp.width / 2f, cy = lp.y + lp.height / 2f, rr = lp.width / 2f + dp(4);
-        int n = st.length / 2, i0 = 0;
+    /** 원에서 시작한 한 붓에서 '모양만 똑 떼어' 판정한다(사용자 제안 2026-12-03).
+     *  사람들은 손을 댄 채 모양의 시작점까지 간 뒤 그리므로 앞에 '가는 줄'이 붙는다.
+     *  1) 시작점: 손가락이 잠깐(90ms 이상, 반경 still 안) 멈춘 곳 = 가는 줄이 끝나고 모양이 시작되는 곳. 그 뒤부터 먼저 견줌.
+     *  2) 멈춤 없이 이어 그렸으면: 원 밖으로 나온 뒤 모든 점(still/2 간격)을 시작점 후보로 끝까지 견줘 본다.
+     *  맞으면 모양이 시작된 점 번호(점 단위), 아니면 -1. 끝은 손 뗀 곳 그대로. */
+    static int leadStart(float[] st, long[] ts, float cx, float cy, float rr, float minL, float still, String sh, String tpl) {
+        int n = Math.min(st.length / 2, ts.length);
+        if (n < 8) return -1;
+        int i0 = 0;
         while (i0 < n - 1 && Math.hypot(st[2 * i0] - cx, st[2 * i0 + 1] - cy) < rr) i0++;
         float[] cum = new float[n];
         for (int i = 1; i < n; i++) cum[i] = cum[i - 1] + (float) Math.hypot(st[2 * i] - st[2 * i - 2], st[2 * i + 1] - st[2 * i - 1]);
-        int last = -1;
-        for (int k = 0; k <= 34; k++) {
-            float cut = Math.max(cum[i0], L * 0.025f * k);
-            int s0 = i0;
-            while (s0 < n - 1 && cum[s0] < cut) s0++;
-            if (s0 == last) continue;
-            last = s0;
-            if (L - cum[s0] < dp(50) || n - s0 < 8) break;
-            float[] part = java.util.Arrays.copyOfRange(st, 2 * s0, st.length);
+        float L = cum[n - 1];
+        List<Integer> cand = new ArrayList<>();
+        // 1) 멈춘 곳: j에서 거꾸로 반경 still 안에 머문 시간이 90ms 이상이고, 다음 점부터 벗어나면 그 끝(j)을 후보로
+        boolean in = false;
+        for (int j = i0, b = i0; j < n; j++) {
+            while (b < j && Math.hypot(st[2 * b] - st[2 * j], st[2 * b + 1] - st[2 * j + 1]) > still) b++;
+            // 완전히 멈추면 안드로이드는 점을 안 보내므로, 다음 점까지 시간 간격이 큰 것도 멈춤으로 본다
+            boolean dwell = ts[j] - ts[b] >= 90 || (j + 1 < n && ts[j + 1] - ts[j] >= 90);
+            if (dwell) { if (in) cand.set(cand.size() - 1, j); else cand.add(j); in = true; }
+            else in = false;
+        }
+        // 2) 이어 그린 경우: 모든 점(still/2 간격)
+        float lastC = -1e9f;
+        for (int j = i0; j < n; j++) if (cum[j] - lastC >= still / 2f) { cand.add(j); lastC = cum[j]; }
+        java.util.HashSet<Integer> seen = new java.util.HashSet<>();
+        for (int s0 : cand) {
+            if (!seen.add(s0)) continue;
+            if (L - cum[s0] < minL || n - s0 < 8) continue;
+            float[] part = java.util.Arrays.copyOfRange(st, 2 * s0, 2 * n);
             List<float[]> drawn = new ArrayList<>();
             drawn.add(part);
-            if ("circle".equals(sh) ? circle(drawn) : shapeOk(drawn, tpl)) return true;
+            if ("circle".equals(sh) ? circle(drawn) : shapeOk(drawn, tpl)) return s0;
         }
-        return false;
+        return -1;
     }
 
     private void inkRemove() {
@@ -371,6 +390,8 @@ public class FloatBubble extends Service {
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), t = new Paint(Paint.ANTI_ALIAS_FLAG), bg = new Paint(Paint.ANTI_ALIAS_FLAG);
         int res;
         boolean armed;
+        /** 맞았을 때 모양이 시작된 점 번호: 그 앞(가는 줄)은 옅게 */
+        int cut = -1;
         final List<float[]> strokes = new ArrayList<>();
         @SuppressLint("ClickableViewAccessibility")
         Ink(Context c) {
@@ -422,10 +443,13 @@ public class FloatBubble extends Service {
                 float x = st[i] - o[0], y = st[i + 1] - o[1];
                 if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
             }
+            Path lead = new Path();
             for (int i = 0; i + 1 < inkPts.size(); i += 2) {
                 float x = inkPts.get(i) - o[0], y = inkPts.get(i + 1) - o[1];
-                if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+                if (cut > 0 && i / 2 <= cut) { if (i == 0) lead.moveTo(x, y); else lead.lineTo(x, y); if (i / 2 == cut) path.moveTo(x, y); }
+                else if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
             }
+            if (cut > 0) { int pc = p.getColor(); float pw = p.getStrokeWidth(); p.setColor(Color.argb(110, 120, 130, 132)); p.setStrokeWidth(dp(3)); c.drawPath(lead, p); p.setColor(pc); p.setStrokeWidth(pw); }
             c.drawPath(path, p);
             c.restore();
             if (res != 0) {
