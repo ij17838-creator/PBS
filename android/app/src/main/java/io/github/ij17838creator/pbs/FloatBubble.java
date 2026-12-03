@@ -336,7 +336,7 @@ public class FloatBubble extends Service {
     };
 
     /** 원에서 시작한 한 붓은 앞부분에 '원에서 영역 안으로 들어오는 줄'이 붙는다(실기기 2026-12-03: 이 줄 때문에 늘 '모양이 아니에요').
-     *  그래서 원 밖으로 나온 뒤부터, 앞을 조금씩(전체 길이의 0~50%, 5%씩) 잘라 가며 하나라도 시작 모양과 맞으면 맞음. */
+     *  그래서 원 밖으로 나온 뒤부터, 앞을 조금씩(전체 길이의 0~85%, 2.5%씩) 잘라 가며. 사람들은 대개 손을 댄 채 모양의 시작점까지 간 뒤 그리므로 앞줄이 길 수 있다(사용자 2026-12-03) 하나라도 시작 모양과 맞으면 맞음. */
     private boolean leadOk(float[] st, float L) {
         String sh = shape(this);
         String tpl = CounterStore.prefs(this).getString("bubTpl", "");
@@ -346,8 +346,8 @@ public class FloatBubble extends Service {
         float[] cum = new float[n];
         for (int i = 1; i < n; i++) cum[i] = cum[i - 1] + (float) Math.hypot(st[2 * i] - st[2 * i - 2], st[2 * i + 1] - st[2 * i - 1]);
         int last = -1;
-        for (int k = 0; k <= 10; k++) {
-            float cut = Math.max(cum[i0], L * 0.05f * k);
+        for (int k = 0; k <= 34; k++) {
+            float cut = Math.max(cum[i0], L * 0.025f * k);
             int s0 = i0;
             while (s0 < n - 1 && cum[s0] < cut) s0++;
             if (s0 == last) continue;
