@@ -1369,8 +1369,12 @@ const QABF_SCALES=[
   {key:'phy',name:'신체적(불편)',en:'Physical'},
   {key:'tan',name:'획득(물건)',en:'Tangible'}
 ];
-const QABF_DEFAULT_ITEMS=["관심을 끌기 위해 행동을 보인다.","일하는 상황이나 학습상황에서 벗어나기 위해 행동을 보인다.","\"자기 자극\"의 형태로 행동을 보인다.","아픔을 느낄 때 행동을 보인다.","좋아하는 장난감, 음식, 음료수와 같이 어떤 물건을 가지기 위해서 행동을 보인다.","꾸중을 듣기를 즐겨하기 때문에 행동을 보인다.","옷 입기, 이 닦기, 일하기 등 어떤 과제를 수행하라고 했을 때 행동을 보인다.","방안에 아무도 없어도 혼자서 행동을 보인다.","평가 대상자가 아플 때 더 많이 행동을 보인다.","평가 대상자로부터 어떤 물건을 제거하면 행동을 보인다.","자신에게 관심을 끌기 위해 행동을 보인다.","특정 과제를 수행하기 싫어서 행동을 보인다.","아무것도 할 것이 없을 때 행동을 보인다.","무엇인가 물리적/신체적으로 자신을 귀찮게 할 때 행동을 보인다.","평가 대상자가 원하는 물건을 당신이 가지고 있을 때 행동을 보인다.","평가 대상자가 당신의 반응을 보고 싶어서 행동을 보인다.","다른 사람들로부터 혼자 있고 싶어서 행동을 보인다.","주변의 상황을 무시하여 심하게 반복행동을 한다.","신체적으로 불편할 때 행동을 보인다.","평가 대상자가 원하는 물건을 가지고 있을 때 행동을 보인다.","평가 대상자가 행동을 보일 때면 \"여기 와서 나를 봐\", \"나를 바라봐\"라고 이야기하는 것 같다.","평가 대상자가 행동을 보일 때면 \"혼자 내버려 둬\", \"무엇을 해라고 하지마\"라고 이야기하는 것 같다.","혼자 있어도 그 행동을 즐기는 것 같다.","행동을 통해서 평가 대상자가 아프다는 것을 말하는 것 같다.","행동을 보일 때 장난감, 음식, 특정 물건을 달라고 말하는 것 같다."];
-function fillQabfDefaults(st){const it=st.qabfItems;QABF_DEFAULT_ITEMS.forEach((t,i)=>{const n=i+1;if(!it[n])it[n]=t;});return st;}
+/* QABF 문항 칸 기본값: 원 검사(Matson & Vollmer, 1995) 문장이 아니라 이 앱이 새로 쓴 짧은 상황 요약(2026-12-03, 저작권). 원문은 검사지를 가진 사람이 '문항 문구 설정'에 직접 넣음.
+   QABF_OLD_H: 예전 기본 문구의 해시(문장은 남기지 않음). 기기에 그 문구가 그대로 있으면 새 요약으로 바꾸고, 사용자가 고친 문구는 그대로 둠 */
+const QABF_DEFAULT_ITEMS=["주변 사람의 주의를 끌고 싶을 때","공부·작업 자리를 떠나고 싶을 때","스스로 감각을 즐기는 듯할 때","통증이 있을 때","갖고 싶은 물건·간식이 있을 때","꾸지람 같은 반응도 반기는 듯할 때","씻기·옷 입기 같은 일을 하라고 할 때","곁에 아무도 없을 때도","몸이 좋지 않은 날","가지고 있던 물건을 치울 때","자기 쪽을 봐 주길 바랄 때","싫어하는 과제가 주어질 때","할 거리가 없을 때","몸이 거슬리거나 불편할 때","원하는 물건을 어른이 들고 있을 때","어른이 어떻게 반응할지 살필 때","사람들에게서 떨어지고 싶을 때","주변과 상관없이 같은 동작을 되풀이할 때","덥거나 배고픈 등 몸 상태가 나쁠 때","원하는 물건이 눈앞에 있을 때","'나 좀 봐 줘'라는 뜻으로 보일 때","'그만 시켜'라는 뜻으로 보일 때","행동 그 자체를 즐기는 듯할 때","아프다는 신호로 보일 때","'그거 줘'라는 뜻으로 보일 때"];
+const QABF_OLD_H=["x5xxwx","ypsc64","27auxv","128maa7","z2iuir","1jc5be3","1gp032x","vxrlxe","gwzf77","1wnjw8d","1pmazkb","18fvdot","1clfiur","1d4msjv","1c0vca0","xfagf3","ezy0en","pv95ti","10cecyc","t3rvor","gj4b2n","i346j0","wl7nt3","bn7a81","167x43p"];
+function qabfHash(t){let x=0x811c9dc5;for(const c of String(t)){x^=c.codePointAt(0);x=Math.imul(x,16777619)>>>0;}return x.toString(36);}
+function fillQabfDefaults(st){const it=st.qabfItems;QABF_DEFAULT_ITEMS.forEach((t,i)=>{const n=i+1;if(!it[n]||qabfHash(it[n])===QABF_OLD_H[i])it[n]=t;});return st;}
 const QABF_OPTS=[{v:'X',full:'해당 없음',sub:'상황 자체가 없음',tip:'그 상황이 이 학생에게 아예 없어요(예: 혼자 있을 일이 없음). 합계에서 빠져요.'},{v:'0',full:'전혀 없음',sub:'상황은 있고 행동 없음',tip:'그 상황은 있는데 행동은 한 번도 안 보여요. 0점으로 합계에 들어가요.'},{v:'1',full:'드물게'},{v:'2',full:'가끔'},{v:'3',full:'자주'}];
 const DEFAULT_A=['과제·학습지 제시','지시·요구','활동 전환','관심 없음(혼자 있음)','선호물 제거·거절','기다리기','또래와 상호작용','소음·감각 자극'];
 const DEFAULT_C=['관심 제공(말·꾸중)','과제 중단·제거','선호물·활동 제공','반응 없음(무시)','신체적 제지·안내','자리 이동','또래 반응'];
@@ -1560,7 +1564,7 @@ function absorbRemote(raw){
   delete theirs.ui;if(base)delete base.ui;delete store.ui;/* 보고 있는 화면은 탭마다 따로 */
   merge3(base||{},store,theirs);
   store.ui=myUi;
-  store.settings=store.settings||{};store.settings.qabfItems=store.settings.qabfItems||{};
+  store.settings=store.settings||{};store.settings.qabfItems=store.settings.qabfItems||{};fillQabfDefaults(store.settings);
   store.projects.forEach(ensureProject);
   syncedRaw=raw;
   return before!==JSON.stringify(store.projects)+JSON.stringify(store.settings);
@@ -2729,12 +2733,13 @@ function viewQabf(p){
   ${f?qFormView(p,f):`<div class="empty">아직 응답지가 없습니다. 교사·보호자 등 응답자마다 응답지를 하나씩 추가하세요.<button type="button" class="btn primary" data-act="qadd">응답지 추가</button></div>`}
   ${q.forms.length>1?qCompare(q.forms):''}
   ${ui.qItemsOpen?qItemsPanel():''}
-  <div class="row end q-foot"><p class="hint">25문항·5척도, 0~3점</p><button type="button" class="btn small ghost" data-act="qitems">${ui.qItemsOpen?'문항 문구 설정 닫기':'문항 문구 설정'}</button></div>`;
+  <div class="row end q-foot"><p class="hint">25문항·5척도, 0~3점 · QABF: Matson &amp; Vollmer(1995)</p><button type="button" class="btn small ghost" data-act="qitems">${ui.qItemsOpen?'문항 문구 설정 닫기':'문항 문구 설정'}</button></div>`;
 }
 function qItemsPanel(){
   const items=store.settings.qabfItems;
   return `<section class="card q-items-panel">
     <div class="sec-head"><h2 class="h3">문항 문구 설정</h2><span class="hint">모든 프로젝트 공통</span></div>
+    <p class="hint">기본은 앱이 쓴 짧은 요약이에요. 원문은 가진 검사지에서 직접 넣으세요.</p>
     <ol>${Array.from({length:25},(_,i)=>{const n=i+1;const s=QABF_SCALES[i%5];return `<li><span class="q-no mono">${n}</span><span class="scale-tag">${s.name}</span><textarea rows="1" class="one" id="qtext-${n}" data-f="qitem:${n}" placeholder="문항 ${n} 문구">${esc(items[n]||'')}</textarea></li>`;}).join('')}</ol>
   </section>`;
 }
@@ -4335,7 +4340,7 @@ async function importBackup(file){
     }
     store.projects.push(p);added++;
   }
-  if(data.settings&&data.settings.qabfItems){const cur=store.settings.qabfItems;Object.keys(data.settings.qabfItems).forEach(k=>{if(!cur[k]&&data.settings.qabfItems[k])cur[k]=data.settings.qabfItems[k];});}
+  if(data.settings&&data.settings.qabfItems){const cur=store.settings.qabfItems;Object.keys(data.settings.qabfItems).forEach(k=>{if(!cur[k]&&data.settings.qabfItems[k])cur[k]=data.settings.qabfItems[k];});fillQabfDefaults(store.settings);}
   saveNow();render();updateUsage();
   toast(`프로젝트 ${added}개를 불러왔습니다`+(audioIn?` (녹음 ${audioIn}개)`:'')+(copies?` · 이미 있던 ${copies}개는 사본으로 추가`:''));
 }
@@ -9075,6 +9080,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-03-2',d:'2026-12-03',k:'web',t:'QABF 문항 칸을 짧은 요약으로',items:['문항 칸 기본 문구를 앱이 새로 쓴 짧은 상황 요약으로 바꿈(원 검사 문장은 앱에서 뺌)','직접 고친 문구는 그대로, 예전 기본 문구만 바뀜','원문이 필요하면 \'문항 문구 설정\'에 가진 검사지 문구를 넣기']},
   {id:'2026-12-03-1',d:'2026-12-03',k:'web',t:'시각적 분석 설명 문구 새로 쓰기',items:['평가 > 자세히의 기준·예시 문장을 새로 쓰고 책 그림 번호 대신 일반 설명으로 바꿈','자세히 맨 아래에 방법 출처(원 논문)와 공부한 책 한 줄']},
   {id:'2026-12-02-9',d:'2026-12-02',k:'web',t:'합친 계정 프로젝트가 숨겨지던 문제 고침',items:['로그인할 때 서버 목록 때문에 합친 계정 연결이 풀려 프로젝트가 안 보이던 것 고침','연결은 이제 풀리지 않고 서버에도 다시 기록']},
   {id:'2026-12-02-8',d:'2026-12-02',k:'web',t:'다른 계정 프로젝트 숨김 알림',items:['이 기기에 다른 계정으로 만든 프로젝트가 있으면 계정 칸에 \'숨김 n개\' 표시','지워진 게 아니라 숨겨진 것 · 그 계정으로 로그인하거나 계정 합치기로 보기']},
