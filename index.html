@@ -4052,7 +4052,6 @@ function viewRating(p){
   return `
   <section class="card"><h2 class="h3">척도 정보</h2>
     <label class="field"><span>척도 이름</span><textarea rows="1" class="one" id="rt-scale" data-f="rating:scale" placeholder="예: SDQ, K-CBCL, 학교 행동평정척도">${esc(d.scale)}</textarea></label>
-    <div class="row"><a class="btn small" href="https://sdqinfo.org/py/sdqinfo/b0.py" target="_blank" rel="noopener noreferrer">SDQ 설문 받기 (언어별)</a><small class="muted">SDQ 사이트 새 창 열기</small></div>
     <fieldset class="field"><legend>척도 종류</legend><div class="chips">${RATING_TYPES.map(v=>chip('rtype',v,d.type===v,'b')).join('')}</div>
       <p class="hint" id="rtype-tip">${esc(RATING_TYPE_TIP[d.type]||'종류 고르면 안내 표시')}</p></fieldset>
     <label class="field"><span>실시 목적</span><textarea rows="1" class="one" id="rt-purpose" data-f="rating:purpose" placeholder="예: 자리 이탈 외에 다른 문제행동 영역이 있는지 선별">${esc(d.purpose)}</textarea></label>
@@ -9080,6 +9079,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-03-3',d:'2026-12-03',k:'web',t:'행동평정척도의 SDQ 사이트 버튼 뺌',items:['척도 정보 칸의 \'SDQ 설문 받기\' 링크 버튼을 지움']},
   {id:'2026-12-03-2',d:'2026-12-03',k:'web',t:'QABF 문항 칸을 짧은 요약으로',items:['문항 칸 기본 문구를 앱이 새로 쓴 짧은 상황 요약으로 바꿈(원 검사 문장은 앱에서 뺌)','직접 고친 문구는 그대로, 예전 기본 문구만 바뀜','원문이 필요하면 \'문항 문구 설정\'에 가진 검사지 문구를 넣기']},
   {id:'2026-12-03-1',d:'2026-12-03',k:'web',t:'시각적 분석 설명 문구 새로 쓰기',items:['평가 > 자세히의 기준·예시 문장을 새로 쓰고 책 그림 번호 대신 일반 설명으로 바꿈','자세히 맨 아래에 방법 출처(원 논문)와 공부한 책 한 줄']},
   {id:'2026-12-02-9',d:'2026-12-02',k:'web',t:'합친 계정 프로젝트가 숨겨지던 문제 고침',items:['로그인할 때 서버 목록 때문에 합친 계정 연결이 풀려 프로젝트가 안 보이던 것 고침','연결은 이제 풀리지 않고 서버에도 다시 기록']},
