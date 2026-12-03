@@ -10,6 +10,7 @@
 | G-003 | index.html·scripts·android를 바꾼 커밋 | 커밋 전에 계산 시험과 모든 화면 기본 시험이 자동으로 돈다. 실패하면 커밋이 멈춘다. `--no-verify`로 건너뛰면 인수인계에 이유를 적는다 | `.githooks/pre-commit`(va-check + `node scripts/smoke.mjs`: 절차 10개를 PC·폰·고대비로 열어 오류 확인). 세션 시작 훅이 `core.hooksPath`를 켬 | 사전 점검 |
 | G-004 | SVG 그래프에 누르는 칸(data-act 영역)을 넣을 때 | 위에 그린 띠·빗금·선·점·글자가 터치를 가로채지 않게 한다(`pointer-events:none`, 누르는 칸만 auto) | 모든 겹을 켠 뒤 겹친 곳 안을 눌러 동작하는지 Playwright 터치로 확인 | PM-003 |
 | G-005 | 서버에서 받은 목록으로 기기 쪽 목록(합친 계정 links, 내 공유 목록 등)을 고칠 때 | 서버 목록이 비었거나 덜 왔다고 기기 쪽 항목을 지우지 않는다(합치기·다시 올리기). 지우는 건 사용자가 지울 때만 | 가짜 어댑터로 서버 목록을 빈 배열로 주고 기기 쪽 프로젝트가 계속 보이는지 Playwright로 확인 | PM-004 |
+| G-006 | 화면 문구·도움말·예시·검사 문항을 쓰거나 고칠 때(특히 책·검사지·연수 자료를 보고 쓸 때) | 방법은 써도 되지만 문장·문항·그림 번호·예시 값은 옮기지 않고 앱 말투로 새로 쓴다. 출처 줄(.va-src, QABF Matson & Vollmer)은 지우지 않는다 | 커밋 전 훅이 `node scripts/copyright-check.mjs`를 돌림(교재 예·그림 번호·QABF 원문 문체·출처 줄). 새로 막을 표현은 `scripts/copyright-blocklist.json`에 짧은 조각으로 | 2026-12-03 저작권 점검 |
 
 ## 포스트모템 항목
 
