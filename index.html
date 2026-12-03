@@ -1428,7 +1428,7 @@ function defaultData(key){
     case 'abc':return {sheets:[],session:null,interval:15,audio:{},plan:{start:'',end:'',fired:'',auto:false}};
     case 'hypo':return {when:'',behavior:'',funcs:[],funcOther:'',evidence:'',confidence:'',memo:'',setting:'',cons:'',verify:[],verifyNote:'',more:[]};
     /* scale·when·scores·memo는 예전 '기본 메모' 칸. when·scores는 예전에 적은 내용으로 보여 주고, memo는 주의점 칸으로 옮긴다 */
-    case 'rating':return {scale:'',when:'',scores:'',memo:'',type:'',purpose:'',raters:[],rows:[],items:[],target:'',funcs:[],funcNote:'',diff:'',cautions:'',retestDate:'',retestNote:'',files:[]};
+    case 'rating':return {scale:'',when:'',scores:'',memo:'',type:'',purpose:'',raters:[],rows:[],items:[],steps:'0-2',ans:{},target:'',funcs:[],funcNote:'',diff:'',cautions:'',retestDate:'',retestNote:'',files:[]};
     case 'baseline':return {sessions:[],dir:'',goal:'',goalNote:'',fixed:false,fixedAt:'',fixedN:'',fixedMean:'',note:''};
     case 'intervene':return {log:'',fidelity:'',sessions:[]};
     default:{const o={};(MEMO_FIELDS[key]||[]).forEach(f=>o[f[0]]='');return o;}
@@ -4008,7 +4008,7 @@ function raterRow(d,r,i){
       <label class="field"><span>실시일</span><input type="date" id="rr-${r.id}-date" data-f="rrow:${k}:date" value="${esc(r.date)}"></label>
       <label class="field"><span>학생을 관찰한 기간</span><textarea rows="1" class="one" id="rr-${r.id}-period" data-f="rrow:${k}:period" placeholder="예: 3월부터 약 8개월, 주 5일">${esc(r.period)}</textarea></label>
     </div>
-    ${ui.confirm==='del-rrow:'+k?confirmBox('이 응답자를 삭제합니다. 이 응답자로 적은 점수 행은 남고 응답자 칸만 비워집니다.','del-rrow',k):''}
+    ${ui.confirm==='del-rrow:'+k?confirmBox('이 응답자를 삭제합니다. 점수 행은 남고 응답자 칸만 비워지며, 문항 응답은 지워집니다.','del-rrow',k):''}
   </div>`;
 }
 function scoreRow(d,r){
@@ -4025,19 +4025,47 @@ function scoreRow(d,r){
     ${ui.confirm==='del-rrow:'+k?confirmBox('이 점수 행을 삭제합니다.','del-rrow',k):''}
   </div>`;
 }
-/* 문항 응답 한 줄(2026-12-03): 검사지 문항은 저작권이 있어 앱에 미리 넣지 않고, 교사가 가진 검사지를 보며 직접 적음 */
-function itemRow(d,r,i){
-  const k=`item:${r.id}`;
-  return `<div class="r-row" id="ri-${r.id}">
-    <div class="r-grid score">
-      <label class="field wide2"><span>문항 ${i+1}</span><textarea rows="1" class="one" id="ri-${r.id}-text" data-f="rrow:${k}:text" placeholder="검사지 문항(직접 입력)">${esc(r.text)}</textarea></label>
-      <label class="field"><span>하위영역</span><textarea rows="1" class="one" id="ri-${r.id}-domain" data-f="rrow:${k}:domain" placeholder="예: 또래 관계">${esc(r.domain)}</textarea></label>
-      <label class="field"><span>응답자</span><select id="ri-${r.id}-rater" data-f="rrow:${k}:rater"><option value="">선택</option>${d.raters.map((x,j)=>`<option value="${x.id}"${r.rater===x.id?' selected':''}>${esc(x.name||x.role||`응답자 ${j+1}`)}</option>`).join('')}</select></label>
-      <label class="field"><span>응답</span><input id="ri-${r.id}-ans" data-f="rrow:${k}:ans" value="${esc(r.ans)}" placeholder="예: 2"></label>
-      <div class="r-x"><button type="button" class="btn small ghost danger" data-act="ask" data-key="del-rrow:${k}" title="이 문항 삭제">삭제</button></div>
-    </div>
-    ${ui.confirm==='del-rrow:'+k?confirmBox('이 문항을 삭제합니다.','del-rrow',k):''}
-  </div>`;
+/* 문항 응답(2026-12-03, QABF 구조): 문항 구성(문구·하위영역·거꾸로 채점)은 프로젝트마다 교사가 직접 넣고(검사지 원문은 앱에 미리 넣지 않음, 저작권),
+   응답자를 골라 문항마다 점수 버튼을 누르면 하위영역 합계가 자동. 자료: d.items[{id,text,domain,rev}], d.steps '0-2', d.ans{응답자id:{문항id:'v'}} */
+const R_STEPS=['0-1','0-2','0-3','0-4','1-4','1-5'];
+function rSteps(d){const [a,b]=String(d.steps||'0-2').split('-').map(Number);return {lo:a,hi:b,vals:Array.from({length:b-a+1},(_,i)=>String(a+i))};}
+function rCurRater(d){return d.raters.some(r=>r.id===ui.rRater)?ui.rRater:(d.raters[0]&&d.raters[0].id)||'';}
+function rItemSums(d){
+  const st=rSteps(d),items=d.items||[],ans=d.ans||{},doms=[...new Set(items.map(it=>(it.domain||'').trim()||'영역 없음'))];
+  return d.raters.map((r,i)=>{const a=ans[r.id]||{};const by={};doms.forEach(k=>by[k]={sum:0,n:0,of:0});
+    items.forEach(it=>{const k=(it.domain||'').trim()||'영역 없음';by[k].of++;const v=a[it.id];if(v===''||v==null)return;const x=Number(v);by[k].sum+=it.rev?st.lo+st.hi-x:x;by[k].n++;});
+    return {id:r.id,label:r.name||r.role||`응답자 ${i+1}`,by,answered:items.filter(it=>a[it.id]!=null&&a[it.id]!=='').length};}).filter(x=>x.answered).map(x=>Object.assign(x,{doms}));
+}
+function rItemRow(d,it,i,rid){
+  const st=rSteps(d),v=((d.ans||{})[rid]||{})[it.id];const cur=v==null?'':v;
+  return `<li class="q-item" id="rq-${it.id}">
+    <div class="q-left"><span class="q-no mono">${i+1}</span><span class="scale-tag">${esc((it.domain||'').trim()||'영역')}</span>${it.rev?'<span class="scale-tag" title="거꾸로 채점">↺</span>':''}</div>
+    <p class="q-text">${(it.text||'').trim()?esc(it.text):`<span class="muted">문항 ${i+1}</span>`}</p>
+    <div class="seg" role="group" aria-label="문항 ${i+1} 응답">${rid?st.vals.map(x=>`<button type="button" class="seg-btn${cur===x?' on':''}" data-act="ritem-rate" data-id="${it.id}" data-v="${x}" aria-pressed="${cur===x}">${x}</button>`).join(''):''}</div>
+  </li>`;
+}
+function rItemsResult(d){
+  const rs=rItemSums(d);if(!rs.length)return `<p class="hint">응답하면 하위영역 합계가 나와요</p>`;
+  const doms=rs[0].doms;
+  return `<div class="sec-head"><h3 class="h3">하위영역 합계 (자동)</h3><button type="button" class="btn small" data-act="ritem-toscore">점수 칸에 넣기</button></div>
+  <div class="table-wrap"><table class="r-cmp"><thead><tr><th>하위영역</th>${rs.map(r=>`<th>${esc(r.label)}</th>`).join('')}</tr></thead><tbody>${doms.map(k=>`<tr><th>${esc(k)}</th>${rs.map(r=>{const b=r.by[k];return `<td><b>${b.sum}</b>${b.n<b.of?` <small class="muted">(${b.n}/${b.of})</small>`:''}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="hint">↺ 문항은 거꾸로 채점해 더해요</p>`;
+}
+function rItemsPanel(p,d){
+  const st=String(d.steps||'0-2'),items=d.items||[];
+  const others=visibleProjects().filter(q=>q.id!==p.id&&q.procs.rating&&(q.procs.rating.data.items||[]).length);
+  return `<section class="card q-items-panel">
+    <div class="sec-head"><h2 class="h3">문항 구성</h2><span class="hint">검사지 보며 직접 입력</span></div>
+    <div class="row"><span class="muted">응답 점수</span><span class="trig-seg" role="group" aria-label="응답 점수 범위">${R_STEPS.map(x=>`<button type="button" class="seg-btn" data-act="ritem-steps" data-v="${x}" aria-pressed="${x===st}">${x.replace('-','~')}</button>`).join('')}</span></div>
+    <ol class="r-items-ed">${items.map((it,i)=>{const k=`item:${it.id}`;return `<li class="r-row" id="ri-${it.id}"><div class="r-grid score">
+      <label class="field wide2"><span>문항 ${i+1}</span><textarea rows="1" class="one" id="ri-${it.id}-text" data-f="rrow:${k}:text" placeholder="검사지 문항(직접 입력)">${esc(it.text)}</textarea></label>
+      <label class="field"><span>하위영역</span><textarea rows="1" class="one" id="ri-${it.id}-domain" data-f="rrow:${k}:domain" placeholder="예: 또래 관계">${esc(it.domain)}</textarea></label>
+      <div class="field"><span>채점</span><button type="button" class="btn small${it.rev?' primary':''}" data-act="ritem-rev" data-id="${it.id}" aria-pressed="${!!it.rev}">${it.rev?'↺ 거꾸로':'그대로'}</button></div>
+      <div class="r-x"><button type="button" class="btn small ghost danger" data-act="ask" data-key="del-rrow:${k}" title="이 문항 삭제">삭제</button></div></div>
+      ${ui.confirm==='del-rrow:'+k?confirmBox('이 문항과 응답을 삭제합니다.','del-rrow',k):''}</li>`;}).join('')}</ol>
+    <div class="row"><button type="button" class="btn small" data-act="r-add" data-kind="item">+ 문항 1개</button><button type="button" class="btn small" data-act="r-add" data-kind="item" data-n="5">+ 문항 5개</button></div>
+    ${others.length?`<div class="row"><select id="ri-import" aria-label="문항 가져올 프로젝트">${others.map(q=>`<option value="${q.id}">${esc(q.code||q.name||'프로젝트')} · ${esc(q.procs.rating.data.scale||'척도')} ${q.procs.rating.data.items.length}문항</option>`).join('')}</select><button type="button" class="btn small" data-act="ritem-import">문항 구성 가져오기</button></div>`:''}
+  </section>`;
 }
 /* 응답자가 둘 이상이고 점수가 있으면 하위영역 × 응답자 표를 보여 준다 */
 function ratingCompare(d){
@@ -4074,10 +4102,14 @@ function viewRating(p){
     <div class="r-list" id="r-raters">${d.raters.length?d.raters.map((r,i)=>raterRow(d,r,i)).join(''):'<p class="rows-empty">아직 응답자가 없습니다.</p>'}</div>
     <button type="button" class="btn small" data-act="r-add" data-kind="rater">+ 응답자 추가</button>
   </section>
-  <section class="card"><div class="sec-head"><h2 class="h3">문항 응답</h2><span class="meta">검사지 보며 직접 입력</span></div>
-    <div class="r-list" id="r-items">${(d.items||[]).length?d.items.map((r,i)=>itemRow(d,r,i)).join(''):'<p class="rows-empty">아직 문항이 없습니다.</p>'}</div>
-    <button type="button" class="btn small" data-act="r-add" data-kind="item">+ 문항 추가</button>
+  ${(()=>{const items=d.items||[],rid=rCurRater(d),n=items.filter(it=>((d.ans||{})[rid]||{})[it.id]!=null&&((d.ans||{})[rid]||{})[it.id]!=='').length;return `<section class="card"><div class="sec-head"><h2 class="h3">문항 응답</h2><span class="meta" id="ri-count">${items.length?`응답 ${n}/${items.length}`:'문항 없음'}</span></div>
+    ${d.raters.length>1?`<div class="row"><span class="muted">응답자</span><span class="trig-seg" role="group" aria-label="응답자 고르기">${d.raters.map((r,i)=>`<button type="button" class="seg-btn" data-act="ritem-rater" data-v="${r.id}" aria-pressed="${r.id===rid}">${esc(r.name||r.role||`응답자 ${i+1}`)}</button>`).join('')}</span></div>`:''}
+    ${!d.raters.length&&items.length?'<p class="hint">응답자를 먼저 추가</p>':''}
+    ${items.length?`<p class="scale-legend"><span>${rSteps(d).lo}~${rSteps(d).hi}점 · 검사지 기준대로</span></p><ol class="q-list">${items.map((it,i)=>rItemRow(d,it,i,rid)).join('')}</ol>`:'<p class="rows-empty">문항 구성에서 문항을 넣어요</p>'}
+    <div id="ri-result">${rItemsResult(d)}</div>
+    <div class="row end q-foot"><button type="button" class="btn small ghost" data-act="ritems">${ui.rItemsOpen?'문항 구성 닫기':'문항 구성'}</button></div>
   </section>
+  ${ui.rItemsOpen?rItemsPanel(p,d):''}`;})()}
   <section class="card"><div class="sec-head"><h2 class="h3">하위영역별 점수</h2><span class="meta">검사 지침서 규준 따름</span></div>
     <div class="r-list" id="r-rows">${d.rows.length?d.rows.map(r=>scoreRow(d,r)).join(''):'<p class="rows-empty">아직 점수가 없습니다.</p>'}</div>
     <button type="button" class="btn small" data-act="r-add" data-kind="row">+ 하위영역 추가</button>
@@ -4864,15 +4896,15 @@ const actions={
   'r-add':el=>{
     const p=curProject();const d=ratingData(p);const id=uid('r');
     if(el.dataset.kind==='rater')d.raters.push({id,name:'',role:'',date:ymdLocal(),period:''});
-    else if(el.dataset.kind==='item'){const it=d.items||(d.items=[]);const last=it[it.length-1];it.push({id,text:'',domain:last?last.domain:'',rater:last?last.rater:(d.raters.length===1?d.raters[0].id:''),ans:''});}
+    else if(el.dataset.kind==='item'){const it=d.items||(d.items=[]);const last=it[it.length-1];const n=Number(el.dataset.n)||1;for(let k=0;k<n;k++)it.push({id:k?uid('r'):id,text:'',domain:last?last.domain:'',rev:false});}
     else{const last=d.rows[d.rows.length-1];d.rows.push({id,domain:'',rater:last?last.rater:(d.raters.length===1?d.raters[0].id:''),raw:'',std:'',level:''});}
     touch(p,'rating');const y=window.scrollY;render();window.scrollTo(0,y);
     const f=$(el.dataset.kind==='rater'?`#rr-${id}-name`:el.dataset.kind==='item'?`#ri-${id}-text`:`#rs-${id}-domain`);if(f){try{f.focus({preventScroll:true});}catch(e){}f.scrollIntoView({block:'center'});}
   },
   'del-rrow':el=>{
     const p=curProject();const d=ratingData(p);const [kind,id]=el.dataset.id.split(':');
-    if(kind==='rater'){d.raters=d.raters.filter(r=>r.id!==id);d.rows.concat(d.items||[]).forEach(r=>{if(r.rater===id)r.rater='';});}
-    else if(kind==='item')d.items=(d.items||[]).filter(r=>r.id!==id);
+    if(kind==='rater'){d.raters=d.raters.filter(r=>r.id!==id);d.rows.forEach(r=>{if(r.rater===id)r.rater='';});if(d.ans)delete d.ans[id];}
+    else if(kind==='item'){d.items=(d.items||[]).filter(r=>r.id!==id);Object.values(d.ans||{}).forEach(a=>{delete a[id];});}
     else d.rows=d.rows.filter(r=>r.id!==id);
     ui.confirm=null;touch(p,'rating');saveNow();rerenderForConfirm();toast(kind==='rater'?'응답자를 삭제했습니다':kind==='item'?'문항을 삭제했습니다':'점수 행을 삭제했습니다');
   },
@@ -4901,6 +4933,26 @@ const actions={
     const r=$('#qf-rater');if(r)r.focus();
   },
   'qform':el=>{const p=curProject();p.procs.qabf.data.activeForm=el.dataset.id;ui.confirm=null;scheduleSave();render();},
+  'ritems':()=>{ui.rItemsOpen=!ui.rItemsOpen;if(ui.rItemsOpen)pgPosSave('문항 구성');const y=window.scrollY;render();window.scrollTo(0,y);},
+  'ritem-rater':el=>{ui.rRater=el.dataset.v;const y=window.scrollY;render();window.scrollTo(0,y);},
+  'ritem-steps':el=>{const p=curProject();const d=ratingData(p);d.steps=el.dataset.v;touch(p,'rating');const y=window.scrollY;render();window.scrollTo(0,y);},
+  'ritem-rev':el=>{const p=curProject();const d=ratingData(p);const it=(d.items||[]).find(x=>x.id===el.dataset.id);if(!it)return;it.rev=!it.rev;touch(p,'rating');const y=window.scrollY;render();window.scrollTo(0,y);},
+  'ritem-rate':el=>{
+    const p=curProject();const d=ratingData(p);const rid=rCurRater(d);if(!rid)return;
+    const A=(d.ans||(d.ans={}))[rid]||(d.ans[rid]={});const id=el.dataset.id,v=el.dataset.v;A[id]=A[id]===v?'':v;touch(p,'rating');
+    $$(`#rq-${id} .seg-btn`).forEach(b=>{const on=b.dataset.v===A[id];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+    const items=d.items||[];$('#ri-result').innerHTML=rItemsResult(d);$('#ri-count').textContent=`응답 ${items.filter(it=>A[it.id]!=null&&A[it.id]!=='').length}/${items.length}`;
+  },
+  'ritem-toscore':()=>{
+    const p=curProject();const d=ratingData(p);let n=0;
+    rItemSums(d).forEach(r=>r.doms.forEach(k=>{const b=r.by[k];if(!b.n)return;let row=d.rows.find(x=>x.rater===r.id&&(x.domain||'').trim()===k);if(!row){row={id:uid('r'),domain:k,rater:r.id,raw:'',std:'',level:''};d.rows.push(row);}row.raw=String(b.sum);n++;}));
+    touch(p,'rating');const y=window.scrollY;render();window.scrollTo(0,y);toast(n?`하위영역별 점수 ${n}칸에 합계를 넣었습니다`:'넣을 합계가 없습니다');
+  },
+  'ritem-import':()=>{
+    const p=curProject();const d=ratingData(p);const q=store.projects.find(x=>x.id===($('#ri-import')||{}).value);if(!q)return;const src=q.procs.rating.data;
+    d.items=(src.items||[]).map(it=>({id:uid('r'),text:it.text||'',domain:it.domain||'',rev:!!it.rev}));d.steps=src.steps||'0-2';d.ans={};if(!d.scale)d.scale=src.scale||'';
+    touch(p,'rating');const y=window.scrollY;render();window.scrollTo(0,y);toast(`문항 ${d.items.length}개를 가져왔습니다(응답은 비움)`);
+  },
   'qitems':()=>{ui.qItemsOpen=!ui.qItemsOpen;if(ui.qItemsOpen)pgPosSave('문항 문구 설정');render();},
   'qrate':el=>{
     const p=curProject();const f=activeForm(p);if(!f)return;
@@ -9099,7 +9151,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
-  {id:'2026-12-03-4',d:'2026-12-03',k:'web',t:'행동평정척도에 문항 응답 칸',items:['\'+ 문항 추가\'로 검사지 문항 문구·하위영역·응답자·응답을 한 줄씩 직접 적기','검사지 원문은 앱에 미리 넣지 않음(저작권)']},
+  {id:'2026-12-03-4',d:'2026-12-03',k:'web',t:'행동평정척도에 문항 응답(QABF처럼)',items:['\'문항 구성\'에서 검사지를 보며 문항 문구·하위영역·거꾸로 채점을 직접 넣기(원문은 앱에 미리 넣지 않음, 저작권)','응답자를 고르고 문항마다 점수 버튼을 누르면 하위영역 합계가 자동','\'점수 칸에 넣기\'로 합계를 하위영역별 점수에, 다른 학생 프로젝트에서 문항 구성 가져오기']},
   {id:'2026-12-03-3',d:'2026-12-03',k:'web',t:'행동평정척도의 SDQ 사이트 버튼 뺌',items:['척도 정보 칸의 \'SDQ 설문 받기\' 링크 버튼을 지움']},
   {id:'2026-12-03-2',d:'2026-12-03',k:'web',t:'QABF 문항 칸을 짧은 요약으로',items:['문항 칸 기본 문구를 앱이 새로 쓴 짧은 상황 요약으로 바꿈(원 검사 문장은 앱에서 뺌)','직접 고친 문구는 그대로, 예전 기본 문구만 바뀜','원문이 필요하면 \'문항 문구 설정\'에 가진 검사지 문구를 넣기']},
   {id:'2026-12-03-1',d:'2026-12-03',k:'web',t:'시각적 분석 설명 문구 새로 쓰기',items:['평가 > 자세히의 기준·예시 문장을 새로 쓰고 책 그림 번호 대신 일반 설명으로 바꿈','자세히 맨 아래에 방법 출처(원 논문)와 공부한 책 한 줄']},
