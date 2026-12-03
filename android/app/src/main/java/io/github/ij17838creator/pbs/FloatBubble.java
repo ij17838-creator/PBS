@@ -226,10 +226,25 @@ public class FloatBubble extends Service {
         }
     }
 
-    /* ---------- 대기 중 아이콘에서 바로 그리기: 손가락 자국을 화면 전체 막(터치는 그대로 아래로)에 보여 주고, 떼면 시작 모양인지 본다 ---------- */
+    /* ---------- 대기 중 아이콘에서 바로 그리기: 원을 움직이기 시작하면 원 테두리에서 둥근 사각형 판정 영역이 펼쳐지고(사용자 설계 2026-12-03),
+       그 안에 손가락 자국을 보여 준다. 막은 터치를 받지 않는다(그리는 터치는 아이콘이 계속 받음). 떼면 시작 모양인지 본다 ---------- */
     private Ink inkV;
     private final List<Float> inkPts = new ArrayList<>();
     private final Runnable inkGone = this::inkRemove;
+    /** 판정 영역(화면 좌표): 원에서 펼쳐질 때의 처음(원 크기)과 끝 */
+    private final android.graphics.RectF areaFrom = new android.graphics.RectF(), areaTo = new android.graphics.RectF();
+    private float areaT = 1f;
+
+    /** 원을 감싸며 화면 안쪽으로 펼쳐지는 둥근 사각형: 원이 영역의 옆 가장자리 가운데에 오게 */
+    private void areaCalc() {
+        DisplayMetrics m = getResources().getDisplayMetrics();
+        float s = lp.width, cx = lp.x + s / 2f, cy = lp.y + s / 2f;
+        float W = Math.min(dp(260), m.widthPixels - dp(24)), H = Math.min(dp(230), m.heightPixels - dp(80));
+        float l = right ? Math.min(cx + s / 2f, m.widthPixels - dp(4)) - W : Math.max(cx - s / 2f, dp(4));
+        float t = Math.max(dp(24), Math.min(cy - H / 2f, m.heightPixels - H - dp(24)));
+        areaTo.set(l, t, l + W, t + H);
+        areaFrom.set(cx - s / 2f, cy - s / 2f, cx + s / 2f, cy + s / 2f);
+    }
 
     @SuppressWarnings("deprecation")
     private void inkStart(float x, float y) {
@@ -244,6 +259,12 @@ public class FloatBubble extends Service {
             il.gravity = Gravity.TOP | Gravity.START;
             il.alpha = 0.8f; // 안드로이드 12+: 0.8 넘는 막은 아래 앱 터치를 막으므로
             wm.addView(inkV, il); // 아이콘을 다시 붙이면 그리던 터치가 끊기므로 그대로 둔다(자국 막은 투명·터치 통과)
+            areaCalc();
+            android.animation.ValueAnimator an = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(180);
+            an.setInterpolator(new android.view.animation.DecelerateInterpolator());
+            an.addUpdateListener(a -> { areaT = (float) a.getAnimatedValue(); if (inkV != null) inkV.invalidate(); });
+            areaT = 0f;
+            an.start();
         } catch (Exception e) { inkV = null; }
     }
 
@@ -292,6 +313,19 @@ public class FloatBubble extends Service {
         @Override protected void onDraw(Canvas c) {
             int[] o = new int[2];
             getLocationOnScreen(o);
+            // 판정 영역: 원 크기에서 펼쳐진다
+            float k = areaT, r = dp(22) + (dp(20) - dp(22)) * k;
+            android.graphics.RectF a = new android.graphics.RectF(
+                areaFrom.left + (areaTo.left - areaFrom.left) * k - o[0], areaFrom.top + (areaTo.top - areaFrom.top) * k - o[1],
+                areaFrom.right + (areaTo.right - areaFrom.right) * k - o[0], areaFrom.bottom + (areaTo.bottom - areaFrom.bottom) * k - o[1]);
+            bg.setStyle(Paint.Style.FILL); bg.setColor(Color.argb(235, 250, 252, 251));
+            c.drawRoundRect(a, r, r, bg);
+            bg.setStyle(Paint.Style.STROKE); bg.setStrokeWidth(dp(2)); bg.setColor(res == 1 ? Color.parseColor("#1B6862") : Color.parseColor("#9DB5B1"));
+            c.drawRoundRect(a, r, r, bg);
+            bg.setStyle(Paint.Style.FILL);
+            if (k >= 1f && res == 0 && inkPts.size() <= 4) { t.setColor(Color.parseColor("#7A8C8E")); c.drawText(mark(getContext()) + " 그리면 회기 시작", a.centerX(), a.centerY() + dp(5), t); }
+            c.save();
+            Path clip = new Path(); clip.addRoundRect(a, r, r, Path.Direction.CW); c.clipPath(clip);
             p.setColor(res == 1 ? Color.parseColor("#1B6862") : res == 2 ? Color.argb(150, 120, 130, 132) : Color.parseColor("#2A8C83"));
             Path path = new Path();
             for (int i = 0; i + 1 < inkPts.size(); i += 2) {
@@ -299,9 +333,11 @@ public class FloatBubble extends Service {
                 if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
             }
             c.drawPath(path, p);
+            c.restore();
             if (res != 0) {
                 String s = res == 1 ? "회기 시작" : mark(getContext()) + " 모양이 아니에요";
-                float w = t.measureText(s) + dp(28), cx = getWidth() / 2f, cy = getHeight() / 2f;
+                t.setColor(Color.WHITE);
+                float w = t.measureText(s) + dp(28), cx = a.centerX(), cy = a.centerY();
                 bg.setColor(res == 1 ? Color.parseColor("#1B6862") : Color.argb(220, 43, 58, 60));
                 c.drawRoundRect(cx - w / 2, cy - dp(22), cx + w / 2, cy + dp(22), dp(22), dp(22), bg);
                 c.drawText(s, cx, cy + dp(5), t);
