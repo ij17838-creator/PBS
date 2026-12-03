@@ -182,6 +182,7 @@ public class FloatBubble extends Service {
                         case MotionEvent.ACTION_DOWN:
                             sx = e.getRawX(); sy = e.getRawY(); ox = lp.x; oy = lp.y; moved = false; drawing = false; held = false;
                             waitDown = !CounterStore.active(FloatBubble.this);
+                            if (inkV != null) inkRemove(); // 펼쳐 둔 영역이 있으면 닫고 새로
                             h.removeCallbacks(dim); v.setAlpha(1f);
                             h.removeCallbacks(hold);
                             if (waitDown) h.postDelayed(hold, 400);
@@ -280,19 +281,59 @@ public class FloatBubble extends Service {
         for (int i = 0; i < st.length; i++) st[i] = inkPts.get(i);
         float L = 0;
         for (int i = 2; i + 1 < st.length; i += 2) L += (float) Math.hypot(st[i] - st[i - 2], st[i + 1] - st[i - 1]);
-        int res = 0;
-        if (judgeIt && L >= dp(60) && !CounterStore.active(this)) {
-            boolean ok = leadOk(st, L);
-            res = ok ? 1 : 2;
-            if (ok) CounterReceiver.handle(getApplicationContext(), CounterReceiver.BEGIN);
-        }
         if (inkV == null) return;
-        if (res == 0) { inkRemove(); return; }
-        inkV.res = res;
+        if (!judgeIt || CounterStore.active(this)) { inkRemove(); return; }
+        if (L >= dp(60) && leadOk(st, L)) { inkDone(); return; }
+        // 한 붓에 안 맞았거나 끌어서 펼치기만 했으면: 영역이 남아 손을 떼고 그 안에 새로 그릴 수 있다(여러 획도)
+        boolean miss = L >= dp(60);
+        inkV.res = miss ? 2 : 0;
+        if (!miss) inkPts.clear();
+        inkArm();
         inkV.invalidate();
-        h.removeCallbacks(inkGone);
-        h.postDelayed(inkGone, res == 1 ? 700 : 900);
+        if (miss) h.postDelayed(inkClear, 900);
     }
+
+    /** 맞음: 회기 시작, 잠깐 '회기 시작'을 보이고 닫는다 */
+    private void inkDone() {
+        CounterReceiver.handle(getApplicationContext(), CounterReceiver.BEGIN);
+        if (inkV == null) return;
+        inkV.res = 1;
+        inkV.invalidate();
+        h.removeCallbacks(inkGone); h.removeCallbacks(inkClear); h.removeCallbacks(inkJudge);
+        h.postDelayed(inkGone, 700);
+    }
+    private final Runnable inkClear = () -> { if (inkV != null && inkV.res == 2) { inkV.res = 0; inkV.strokes.clear(); inkPts.clear(); inkV.invalidate(); } };
+
+    /** 영역을 터치 받는 판으로: 창을 영역 크기로 줄이고 터치를 받는다. 영역 밖을 누르거나 6초 동안 안 쓰면 닫힘 */
+    @SuppressWarnings("deprecation")
+    private void inkArm() {
+        if (inkV == null || inkV.armed) return;
+        inkV.armed = true;
+        try {
+            WindowManager.LayoutParams il = (WindowManager.LayoutParams) inkV.getLayoutParams();
+            il.width = (int) areaTo.width(); il.height = (int) areaTo.height();
+            il.x = (int) areaTo.left; il.y = (int) areaTo.top;
+            il.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN;
+            il.alpha = 1f;
+            wm.updateViewLayout(inkV, il);
+        } catch (Exception e) { inkRemove(); return; }
+        inkPoke();
+    }
+    private void inkPoke() { h.removeCallbacks(inkGone); h.postDelayed(inkGone, 6000); }
+
+    /** 펼친 영역에 새로 그린 획들(손 뗀 뒤 0.7초 쉬면) 판정 */
+    private final Runnable inkJudge = () -> {
+        if (inkV == null) return;
+        List<float[]> drawn = new ArrayList<>(inkV.strokes);
+        float L = 0;
+        for (float[] st : drawn) for (int i = 2; i + 1 < st.length; i += 2) L += (float) Math.hypot(st[i] - st[i - 2], st[i + 1] - st[i - 1]);
+        if (L < dp(30) || CounterStore.active(this)) { inkV.strokes.clear(); inkV.invalidate(); return; }
+        String sh = shape(this);
+        boolean ok = "circle".equals(sh) ? circle(drawn) : shapeOk(drawn, CounterStore.prefs(this).getString("bubTpl", ""));
+        if (ok) { inkDone(); return; }
+        inkV.res = 2; inkV.invalidate();
+        h.postDelayed(inkClear, 900);
+    };
 
     /** 원에서 시작한 한 붓은 앞부분에 '원에서 영역 안으로 들어오는 줄'이 붙는다(실기기 2026-12-03: 이 줄 때문에 늘 '모양이 아니에요').
      *  그래서 원 밖으로 나온 뒤부터, 앞을 조금씩(전체 길이의 0~50%, 5%씩) 잘라 가며 하나라도 시작 모양과 맞으면 맞음. */
@@ -321,6 +362,7 @@ public class FloatBubble extends Service {
     }
 
     private void inkRemove() {
+        h.removeCallbacks(inkGone); h.removeCallbacks(inkClear); h.removeCallbacks(inkJudge);
         if (inkV != null && wm != null) { try { wm.removeView(inkV); } catch (Exception ignored) {} }
         inkV = null;
     }
@@ -328,8 +370,33 @@ public class FloatBubble extends Service {
     private class Ink extends View {
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), t = new Paint(Paint.ANTI_ALIAS_FLAG), bg = new Paint(Paint.ANTI_ALIAS_FLAG);
         int res;
+        boolean armed;
+        final List<float[]> strokes = new ArrayList<>();
+        @SuppressLint("ClickableViewAccessibility")
         Ink(Context c) {
             super(c);
+            setOnTouchListener((x, e) -> {
+                if (!armed) return false;
+                float ox = e.getRawX() - e.getX(), oy = e.getRawY() - e.getY();
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_OUTSIDE: inkRemove(); return true;
+                    case MotionEvent.ACTION_DOWN:
+                        h.removeCallbacks(inkJudge); h.removeCallbacks(inkClear);
+                        if (res == 2) { res = 0; strokes.clear(); }
+                        inkPts.clear(); inkPts.add(e.getRawX()); inkPts.add(e.getRawY()); inkPoke(); invalidate(); return true;
+                    case MotionEvent.ACTION_MOVE:
+                        for (int i = 0; i < e.getHistorySize(); i++) { inkPts.add(e.getHistoricalX(i) + ox); inkPts.add(e.getHistoricalY(i) + oy); }
+                        inkPts.add(e.getRawX()); inkPts.add(e.getRawY()); invalidate(); return true;
+                    case MotionEvent.ACTION_UP: {
+                        float[] f = new float[inkPts.size()]; for (int i = 0; i < f.length; i++) f[i] = inkPts.get(i);
+                        if (f.length >= 4) strokes.add(f);
+                        inkPts.clear(); invalidate(); inkPoke();
+                        h.removeCallbacks(inkJudge); h.postDelayed(inkJudge, 700); return true;
+                    }
+                    case MotionEvent.ACTION_CANCEL: inkPts.clear(); strokes.clear(); invalidate(); return true;
+                }
+                return false;
+            });
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(5)); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND);
             t.setTextSize(dp(15)); t.setTextAlign(Paint.Align.CENTER); t.setColor(Color.WHITE); t.setFakeBoldText(true);
         }
@@ -346,11 +413,15 @@ public class FloatBubble extends Service {
             bg.setStyle(Paint.Style.STROKE); bg.setStrokeWidth(dp(2)); bg.setColor(res == 1 ? Color.parseColor("#1B6862") : Color.parseColor("#9DB5B1"));
             c.drawRoundRect(a, r, r, bg);
             bg.setStyle(Paint.Style.FILL);
-            if (k >= 1f && res == 0 && inkPts.size() <= 4) { t.setColor(Color.parseColor("#7A8C8E")); c.drawText(mark(getContext()) + " 그리면 회기 시작", a.centerX(), a.centerY() + dp(5), t); }
+            if (k >= 1f && res == 0 && inkPts.size() <= 4 && strokes.isEmpty()) { t.setColor(Color.parseColor("#7A8C8E")); c.drawText(mark(getContext()) + " 그리면 회기 시작", a.centerX(), a.centerY() + dp(5), t); }
             c.save();
             Path clip = new Path(); clip.addRoundRect(a, r, r, Path.Direction.CW); c.clipPath(clip);
             p.setColor(res == 1 ? Color.parseColor("#1B6862") : res == 2 ? Color.argb(150, 120, 130, 132) : Color.parseColor("#2A8C83"));
             Path path = new Path();
+            for (float[] st : strokes) for (int i = 0; i + 1 < st.length; i += 2) {
+                float x = st[i] - o[0], y = st[i + 1] - o[1];
+                if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+            }
             for (int i = 0; i + 1 < inkPts.size(); i += 2) {
                 float x = inkPts.get(i) - o[0], y = inkPts.get(i + 1) - o[1];
                 if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
