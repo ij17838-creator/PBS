@@ -3799,7 +3799,7 @@ function vaMore(r){
         :`<div class="va-es-box"><p class="t">PND · 겹치지 않는 비율</p><p class="n">${r.pnd}%</p><p class="d">기초선 ${r.dec?'최솟값('+vaR2(a.min)+')보다 낮은':'최댓값('+vaR2(a.max)+')보다 높은'} 중재 점 ${r.pndK}/${r.nB} · 70% 이상 효과적</p></div>`}
       <div class="va-es-box"><p class="t">NAP · 모든 쌍 비교</p><p class="n">${r.nap}%</p><p class="d">${r.napN}쌍 중 좋아진 쌍 ${r.napS} (같으면 0.5) · 극단값 하나에 덜 흔들려요</p></div>
       <div class="va-es-box"><p class="t">중첩 정도</p><p class="n">${r.ov}%</p><p class="d">PND와 반대 방향 지표</p></div></div></div>
-    <p class="va-book va-src">방법 출처: 안정 기준 Tawney &amp; Gast(1984), 중앙 이분 경향선 White &amp; Haring(1980), PND Scruggs·Mastropieri·Casto(1987), NAP Parker &amp; Vannest(2009). 공부한 책: 양명희, 『행동수정이론 중심의 통합적 행동지원』 3판(학지사). 화면의 설명 문장·예시·그림은 이 앱에서 새로 썼어요.</p>
+    <p class="va-book va-src">출처: 『행동수정이론 중심의 통합적 행동지원』(양명희)</p>
   </div></details>`;
 }
 function vaBig(p,r){
@@ -9151,6 +9151,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-10-1',d:'2026-12-10',k:'web',t:'출처 문구 줄이기',items:['평가 > 자세히 맨 아래 출처를 책 이름(저자) 한 줄로 줄임']},
   {id:'2026-12-03-8',d:'2026-12-03',k:'apk',need:20,t:'원에서 그린 모양만 떼어 판별',items:['시작점에서 잠깐 멈춘 곳부터를 모양으로 봄','멈추지 않고 이어 그려도 모양이 시작된 곳을 찾아 봄','맞으면 시작점까지 간 줄은 옅게 보임']},
   {id:'2026-12-03-7',d:'2026-12-03',k:'apk',need:19,t:'시작점까지 가는 줄이 길어도 모양 인식',items:['원에서 손을 댄 채 모양의 시작점까지 간 뒤 그려도 맞게','시작점까지 가는 줄이 길어도 빼고 봄']},
   {id:'2026-12-03-6',d:'2026-12-03',k:'apk',need:18,t:'원에서 그린 모양이 잘 맞게',items:['원에서 영역 안으로 들어오는 앞부분 줄은 빼고 모양을 봄','원에서 끌어 한 붓으로 바로 그려도 되고','끌어서 영역만 펼친 뒤 손을 떼고 그 안에 새로 그려도 됨(여러 획도)','영역 밖을 누르거나 6초 쓰지 않으면 닫힘']},
