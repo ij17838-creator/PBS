@@ -1358,9 +1358,9 @@ function mprocsMissing(p){return MPROCS.filter(k=>!procOn(p,k));}
 function mprocsSort(arr){return MPROCS.filter(k=>arr.includes(k));}
 const MEMO_FIELDS={
   rating:[['scale','척도 이름','사용한 행동평정척도 이름'],['when','실시일 · 응답자','예: 11/3, 담임교사'],['scores','점수 · 결과','하위영역별 점수와 해석을 적으세요'],['memo','메모','']],
-  plan:[['antecedent','선행사건 중재 (환경 조정)','예: 과제를 작은 단위로 나누어 제시'],['replacement','대체행동 교수','문제행동과 같은 기능을 하는 적절한 행동. 예: "쉬어도 돼요?" 카드 사용'],['consequence','후속결과 중재','적절한 행동은 강화하고, 문제행동에는 일관되게 대응'],['crisis','위기 대응 · 역할 분담','']],
-  intervene:[['log','프로그램 밖 기록 (수기)','회기 기록에 없는 것만. 예: 11/12 행사로 관찰 못 함, 보조인력이 대신 지도'],['fidelity','실행 충실도 메모','계획대로 실행했는지, 바뀐 점']],
-  evaluate:[['change','기초선 대비 변화','1번 묶음 \'기초선 대비 변화\'에서 \'변화 칸에 넣기\'를 누르면 자동 문장이 여기 들어가요. 직접 써도 돼요.'],['decision','결정 이유 · 메모','예: 3회기 연속 목표 충족 → 유지, 2주 뒤 다시 보기'],['generalize','일반화 · 유지 계획','']]
+  plan:[['antecedent','선행사건 중재 (환경 조정)','예: 과제를 작은 단위로 나누어 제시'],['replacement','대체행동 교수','문제행동과 같은 기능을 하는 적절한 행동. 예: "쉬어도 돼요?" 카드 사용'],['consequence','후속결과 중재','예: 자리에 앉아 학습지를 시작하면 바로 칭찬 스티커, 자리를 떠도 학습지는 그대로 남겨 둠'],['crisis','위기 대응 · 역할 분담','']],
+  intervene:[['log','앱 밖에서 적은 기록','회기 기록에 없는 것만. 예: 11/12 행사로 관찰 못 함, 보조인력이 대신 지도'],['fidelity','실행 충실도 메모','계획대로 실행했는지, 바뀐 점']],
+  evaluate:[['change','기초선 대비 변화','예: 자리 이탈이 평균 6회에서 2회로 줄었음. 위의 \'변화 칸에 넣기\'를 누르면 자동 문장이 들어가요.'],['decision','결정 이유 · 메모','예: 3회기 연속 목표 충족 → 유지, 2주 뒤 다시 보기'],['generalize','일반화 · 유지 계획','']]
 };
 const QABF_SCALES=[
   {key:'att',name:'관심',en:'Attention'},
@@ -1708,7 +1708,7 @@ function setDone(p,key,done){
     const o=doneSnaps()[p.id+'/'+key];
     if(o&&s.completedAt&&o.done===s.completedAt&&o.sig===procSig(s)){/* 완료 때와 내용이 같음: 시각을 그대로 두어 서버로 보낼 것이 없게 한다 */
       s.status='done';s.updatedAt=o.at||s.completedAt;saveNow();refreshStatus(p);
-      saveSend();toast('저장했습니다 · 바뀐 내용 없음');return;
+      saveSend();toast('저장했어요. 바뀐 내용은 없어요');return;
     }
     s.status='done';s.completedAt=t;s.updatedAt=t;
   }else{s.status='progress';}
@@ -1721,7 +1721,7 @@ function saveSend(){
   const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))ae.blur();
   saveNow();if(Sync.cur)syncFlushSoon(0,true);
 }
-function saveMsg(){return Sync.cur?(Sync.online?'저장했습니다 · 공유됨':'저장했습니다 · 연결되면 보냄'):'저장했습니다';}
+function saveMsg(){return Sync.cur?(Sync.online?'저장하고 공유했어요':'저장했어요. 인터넷이 연결되면 공유돼요'):'저장했어요';}
 function isEdited(s){return s.status==='done'&&s.completedAt&&s.updatedAt&&(new Date(s.updatedAt)-new Date(s.completedAt)>1500);}
 function statusInfo(s){
   if(s.status==='done'){
@@ -2336,8 +2336,8 @@ function viewHome(){
   const mine=ps.some(p=>!p.example);
   const listSec=`<section>
     <div class="sec-head"><h2 class="h3">프로젝트 ${ps.length}개</h2></div>
-    ${acctGate()&&!acctUid()?`<p class="hint">로그인하면 내 프로젝트</p>`:''}
-    ${ps.length?`<div class="proj-grid" style="margin-top:10px">${ps.map(projCard).join('')}</div>`:`<div class="empty" style="margin-top:10px">아직 프로젝트가 없습니다. 위에서 학생 코드를 입력해 첫 프로젝트를 만드세요.</div>`}
+    ${acctGate()&&!acctUid()?`<p class="hint">로그인하면 내 프로젝트가 보여요.</p>`:''}
+    ${ps.length?`<div class="proj-grid" style="margin-top:10px">${ps.map(projCard).join('')}</div>`:`<div class="empty" style="margin-top:10px">아직 만든 프로젝트가 없어요. 위 칸에 학생 코드(예: 예시-01)를 넣으면 첫 프로젝트가 만들어져요.</div>`}
   </section>`;
   return `
   <section>
@@ -2353,7 +2353,7 @@ function viewHome(){
     <form id="new-form" class="new-form" novalidate>
       <label class="field"><span>학생 코드</span><input id="new-code" autocomplete="off" maxlength="40" placeholder="예: 3-2-A"></label>
       <label class="field grow"><span>메모 <small>(선택)</small></span><input id="new-memo" autocomplete="off" maxlength="120" placeholder="예: 3학년, 2학기 국어 시간 관찰"></label>
-      <fieldset class="field new-m"><legend>어떤 방법을 사용하시겠어요? <label class="check new-m-all"><input type="checkbox" id="new-m-all" checked> 전체 사용</label></legend>
+      <fieldset class="field new-m"><legend>어떤 방법으로 잴까요? <label class="check new-m-all"><input type="checkbox" id="new-m-all" checked> 전체 사용</label></legend>
         <div class="chips">${MPROCS.map(k=>`<button type="button" class="chip c-b on" data-act="new-m" data-v="${k}" aria-pressed="true">${esc(PROC[k].title)}</button>`).join('')}</div>
         <p class="hint new-m-order" id="new-m-order">${newMOrder(MPROCS)}</p></fieldset>
       <button class="btn primary" type="submit">만들기</button>
@@ -2379,7 +2379,7 @@ function viewHome(){
 }
 /* 새 프로젝트: 고른 측정 방법을 절차 순서대로 보여 준다(누른 순서와 상관없이) */
 function newMOrder(ks){
-  if(!ks.length)return '고르지 않으면 나중에 추가';
+  if(!ks.length)return '지금 고르지 않아도 나중에 추가할 수 있어요';
   return '절차 순서: '+mprocsSort(ks).map(k=>esc(PROC[k].title)).join(' → ');
 }
 function newMPicked(){return $$('#new-form [data-act="new-m"].on').map(b=>b.dataset.v);}
@@ -2538,8 +2538,8 @@ function pfPrefRow(r,i){
   const k=`prefs:${r.id}`;
   return `<div class="r-row" id="pfr-${r.id}"><div class="r-row-head"><b>선호 ${i+1}</b><button type="button" class="btn small ghost danger" data-act="ask" data-key="del-pf:${k}">삭제</button></div>
     <div class="r-grid score">${pfSel(r.id+'-kind',`pfl:${k}:kind`,PF_PREF_KINDS,r.kind,'종류')}
-      ${pfIn(r.id+'-what',`pfl:${k}:what`,r.what,'예: 공룡 스티커, 컴퓨터 5분',{label:'무엇',cls:'wide2'})}
-      ${pfIn(r.id+'-note',`pfl:${k}:note`,r.note,'예: 줄 때 바로 효과, 자주 주면 질림',{label:'메모',cls:'wide2'})}</div>
+      ${pfIn(r.id+'-what',`pfl:${k}:what`,r.what,'예: 공룡 스티커, 컴퓨터 5분',{label:'좋아하는 것',cls:'wide2'})}
+      ${pfIn(r.id+'-note',`pfl:${k}:note`,r.note,'예: 받으면 바로 자리에 앉음, 자주 주면 시들해짐',{label:'반응·주의할 점',cls:'wide2'})}</div>
     ${ui.confirm==='del-pf:'+k?confirmBox('이 선호 항목을 삭제합니다.','del-pf',k):''}</div>`;
 }
 function pfHistRow(r,i){
@@ -2591,7 +2591,7 @@ function viewProfile(p){
   <section class="card" data-pg-join>
     <h2 class="h3">5. 어려움</h2>
     ${pfF(d,'hard','어려워하는 과제 · 상황','예: 쓰기 과제, 기다리기',{area:1})}
-    <div class="two">${pfF(d,'dislikes','싫어하는 것','예: 갑작스러운 일정 변화, 지는 것',{area:1})}${pfF(d,'triggers','이미 알려진 촉발 요인','예: 학습지를 받을 때, 쉬는 시간이 끝날 때',{area:1})}</div>
+    <div class="two">${pfF(d,'dislikes','싫어하는 것','예: 갑작스러운 일정 변화, 지는 것',{area:1})}${pfF(d,'triggers','알려진 촉발 요인','예: 학습지를 받을 때, 쉬는 시간이 끝날 때',{area:1})}</div>
   </section>
   <section class="card">
     <h2 class="h3">6. 지원 이력</h2>
@@ -2673,7 +2673,7 @@ function viewDefine(p){
     </div>
     <label class="field"><span>경계 사례 판단 규칙 <small>애매한 경우 셀지 말지</small></span><textarea id="def-boundary" data-f="define:boundary" rows="3" placeholder="한 줄에 하나씩. 예: 엉덩이만 들썩이고 바로 앉음 → 세지 않음&#10;의자를 끌고 함께 움직임 → 셈&#10;허락받고 나갔다가 돌아오지 않음 → 허락 범위를 넘은 때부터 셈">${esc(d.boundary)}</textarea></label>
     <label class="field"><span>1회로 묶는 기준</span><textarea rows="1" class="one" id="def-episode" data-f="define:episode" placeholder="예: 앉은 뒤 5초 안에 다시 일어나면 이어진 1회로 셈">${esc(d.episode)}</textarea></label>
-    <p class="hint">예시는 1~2개부터</p>
+    <p class="hint">예시는 한두 개만 먼저 적어도 돼요.</p>
     <div class="two">
       <label class="field"><span>해당하는 예</span><textarea id="def-ex" data-f="define:examples" rows="2" placeholder="한 줄에 하나씩">${esc(d.examples)}</textarea></label>
       <label class="field"><span>해당하지 않는 예</span><textarea id="def-nonex" data-f="define:nonExamples" rows="2" placeholder="예: 교사의 지시로 칠판 앞에 나옴">${esc(d.nonExamples)}</textarea></label>
@@ -2686,7 +2686,7 @@ function viewDefine(p){
   <section class="card">
     <h2 class="h3">관찰 계획</h2>
     <label class="field"><span>관찰·면담에서 확인할 질문</span><textarea id="def-questions" data-f="define:questions" rows="3" placeholder="한 줄에 하나씩. 예: 1m 기준이 이 교실 배치에 맞나?&#10;허락받은 이탈은 어떻게 볼까?">${esc(d.questions)}</textarea></label>
-    <fieldset class="field"><legend>관찰 계획 (예정)</legend>
+    <fieldset class="field"><legend>관찰 일정</legend>
       <div class="three">
         <label class="field"><span>언제 · 어떤 수업</span><textarea rows="1" class="one" id="def-pwhen" data-f="define:planWhen" placeholder="예: 월·수 3교시 국어">${esc(d.planWhen)}</textarea></label>
         <label class="field"><span>1회 관찰 길이</span><textarea rows="1" class="one" id="def-plen" data-f="define:planLength" placeholder="예: 40분 (수업 시작부터 끝까지)">${esc(d.planLength)}</textarea></label>
@@ -2706,7 +2706,7 @@ function viewDefine(p){
       <label class="field"><span>측정 단위</span><textarea rows="1" class="one" id="def-unit" data-f="define:unit" placeholder="${esc(g?g.unit:'측정 방법을 먼저 고르세요')}">${esc(d.unit)}</textarea></label>
       <label class="field"><span>이 방법을 고른 이유</span><textarea rows="1" class="one" id="def-mwhy" data-f="define:measureWhy" placeholder="예: 한 번 일어나면 짧게 끝나서 횟수로 셀 수 있음">${esc(d.measureWhy)}</textarea></label>
     </div>
-    <label class="check"><input type="checkbox" id="def-mfixed" data-f="defbool:measureFixed" ${d.measureFixed?'checked':''}> <span>관찰해 보고 이 측정 방법으로 확정했다</span></label>
+    <label class="check"><input type="checkbox" id="def-mfixed" data-f="defbool:measureFixed" ${d.measureFixed?'checked':''}> <span>시험 관찰을 해 보고 이 방법으로 정했어요</span></label>
     ${d.measure&&(procOn(p,'baseline')||procOn(p,'intervene'))?`<p class="def-sw"><span>회기 시작: <b>${swWay(p)?esc(swName(swWay(p))):'안 정함'}</b></span><button type="button" class="btn small" data-act="def-sw">${swWay(p)?'바꾸기':'고르기'}</button></p>`:''}
   </section>
   ${String(d.setting||'').trim()?`<details class="card later">
@@ -2750,7 +2750,7 @@ function qFormView(p,f){
     <div class="grid-4">
       <label class="field"><span>응답자</span><textarea rows="1" class="one" id="qf-rater" data-f="qform:rater" placeholder="예: 담임교사 A">${esc(f.rater)}</textarea></label>
       <label class="field"><span>관계</span><select id="qf-role" data-f="qform:role">${roles.map(r=>`<option value="${r}"${f.role===r?' selected':''}>${r||'선택'}</option>`).join('')}</select></label>
-      <label class="field"><span>작성일</span><input type="date" id="qf-date" data-f="qform:date" value="${esc(f.date)}"></label>
+      <label class="field"><span>실시일</span><input type="date" id="qf-date" data-f="qform:date" value="${esc(f.date)}"></label>
       <label class="field"><span>평가한 행동</span><textarea rows="1" class="one" id="qf-beh" data-f="qform:behavior">${esc(f.behavior)}</textarea></label>
     </div>
     <label class="field"><span>메모</span><textarea id="qf-note" data-f="qform:note" rows="3" placeholder="응답 상황, 특이사항">${esc(f.note)}</textarea></label>
@@ -2886,12 +2886,12 @@ function obsView(p){
     <div class="obs-times">
       <label class="field interval"><span>관찰 간격</span><span class="unit"><input type="number" inputmode="numeric" min="1" max="180" step="1" id="obs-interval" data-f="abcset:interval" value="${a.interval}"><span>분</span></span></label>
       <div class="field plan-time"><span>관찰 시작 시간</span>${t24('id="obs-plan-start" data-plan="start"',a.plan.start,false,'관찰 시작 시간')}</div>
-      <div class="field plan-time"><span>최종 종료 시간</span>${t24('id="obs-plan-end" data-plan="end"',a.plan.end,false,'최종 종료 시간')}</div>
+      <div class="field plan-time"><span>종료 시각</span>${t24('id="obs-plan-end" data-plan="end"',a.plan.end,false,'종료 시각')}</div>
     </div>
     <label class="check plan-auto"><input type="checkbox" data-plan-auto${a.plan.auto?' checked':''}> <span>시작 시간에 저절로 시작</span></label>
     <div class="obs-btns"><button type="button" class="btn" data-act="sheet-manual">+ 관찰지 직접 추가</button><span id="obs-ctrl-btn">${obsCtrlBtn(p)}</span></div>
   </div>
-  <p class="hint">${a.plan.auto?'시작·종료 시각 자동 처리':'시작은 버튼으로만'}</p>
+  <p class="hint">${a.plan.auto?'시작·종료 시각은 자동으로 처리돼요.':'관찰은 시작 버튼으로만 시작해요.'}</p>
   <div class="sheets" id="sheets-current">${cur.length?cur.map(sh=>sheetView(p,sh)).join(''):`<div class="empty">아직 관찰지가 없습니다. '관찰 시작', '지금 시각 찍기', '녹음 시작' 중 하나를 누르면 첫 관찰지가 만들어지고 시간이 흐르기 시작합니다.</div>`}</div>`;
 }
 function obsCtrlBtn(p){
@@ -2916,12 +2916,12 @@ function sheetView(p,sh){
   return `<article class="sheet${act?' active':''}${sh.qco?' qm-co':''}" id="sh-${id}"${qmStyle(sh.qco)}>
     <header class="sheet-head" id="shh-${id}">${sheetHead(p,sh)}</header>
     <div class="sheet-meta">
-      <label class="field"><span>아동</span><textarea rows="1" class="one" id="sf-${id}-child" data-f="sheet:${id}:child" placeholder="학생 코드">${esc(sh.child)}</textarea></label>
+      <label class="field"><span>학생</span><textarea rows="1" class="one" id="sf-${id}-child" data-f="sheet:${id}:child" placeholder="학생 코드">${esc(sh.child)}</textarea></label>
       <label class="field"><span>날짜</span><input type="date" class="sh-date" id="shd-${id}" data-shdt="${id}:date" value="${dayKey(sh.start)}"${act?' title="기록 중인 관찰지의 날짜는 관찰을 종료한 뒤 바꿀 수 있습니다"':''}></label>
-      <div class="field span2"><span>시간 <small>직접 고칠 수 있음</small></span><div class="sh-range">${t24(`id="shs-${id}" data-shdt="${id}:start"`,fmtTime(sh.start),false,'관찰지 시작 시각')}<span aria-hidden="true">~</span>${t24(`id="she-${id}" data-shdt="${id}:end"`,fmtTime(sh.endedAt||sh.end),false,'관찰지 끝 시각')}</div></div>
+      <div class="field span2"><span>시각 <small>고칠 수 있어요</small></span><div class="sh-range">${t24(`id="shs-${id}" data-shdt="${id}:start"`,fmtTime(sh.start),false,'관찰지 시작 시각')}<span aria-hidden="true">~</span>${t24(`id="she-${id}" data-shdt="${id}:end"`,fmtTime(sh.endedAt||sh.end),false,'관찰지 끝 시각')}</div></div>
       <label class="field"><span>관찰자</span><textarea rows="1" class="one" id="sf-${id}-observer" data-f="sheet:${id}:observer">${esc(sh.observer)}</textarea></label>
       <label class="field"><span>장소</span><textarea rows="1" class="one" id="sf-${id}-place" data-f="sheet:${id}:place" placeholder="예: 3-2 교실">${esc(sh.place)}</textarea></label>
-      <label class="field wide"><span>상황</span><textarea id="sf-${id}-situation" data-f="sheet:${id}:situation" rows="2" placeholder="예: 국어 시간, 학습지 활동">${esc(sh.situation)}</textarea></label>
+      <label class="field wide"><span>수업·활동</span><textarea id="sf-${id}-situation" data-f="sheet:${id}:situation" rows="2" placeholder="예: 국어 시간, 학습지 활동">${esc(sh.situation)}</textarea></label>
     </div>
     <div class="abc-tbl">
       <div class="abc-tr abc-thead" aria-hidden="true">
@@ -3206,13 +3206,13 @@ function ctxView(p){
   return `<div class="ctx-box" id="ctx-box"><h3>ABC 전체 맥락 <small class="muted">${c.n}행을 이어 봄</small></h3>
   ${flowAiView(p)}
   <h3>낱말로 센 참고 <small class="muted">규칙</small></h3>
-  <p class="meta">그 뒤를 읽은 행 ${c.src.pick+c.src.word} · 못 읽은 행 ${c.src.unk+c.src.none}</p>
+  <p class="meta">결과까지 적힌 기록 ${c.src.pick+c.src.word}개 · 결과가 빠진 기록 ${c.src.unk+c.src.none}개</p>
   <ul class="ctx-list">${c.fns.map(x=>{const [cls,lb]=CTX_LV[x.level];const ev=x.ev.slice().sort((a,b)=>b.both-a.both||(Date.parse(a.r.time)||0)-(Date.parse(b.r.time)||0));
     return `<li><details><summary><b>${x.n}</b><span class="pill ${cls}">${lb}</span><span class="ctx-why">${x.why}</span>
       <span class="ctx-n"><span>앞 상황 <b>${x.A}</b></span><span>그 뒤 학생 <b>${x.O}</b></span><span>이어짐 <b>${x.both}</b></span></span>
       <span class="ctx-bar"><span style="width:${(x.score/c.max*100).toFixed(0)}%"></span></span></summary>
       ${ev.length?`<ol class="ctx-rows">${ev.slice(0,12).map(rowLine).join('')}${ev.length>12?`<li class="muted">외 ${ev.length-12}행</li>`:''}</ol>`:'<p class="hint" style="padding:0 12px 10px">해당 행 없음</p>'}</details></li>`;}).join('')}</ul>
-  <p class="hint">이어짐: 앞 상황과 그 뒤가 같은 기능</p></div>`;
+  <p class="hint">이어짐: 앞 상황과 결과가 같은 기능을 가리킨 기록</p></div>`;
 }
 function hyNew(){return {id:uid('hy'),setting:'',when:'',cons:'',funcs:[],funcOther:'',evidence:'',confidence:'',verify:[],verifyNote:''};}
 function hyFix(h){const d=hyNew();for(const k in d)if(k!=='id'&&h[k]==null)h[k]=d[k];['funcs','verify'].forEach(k=>{if(!Array.isArray(h[k]))h[k]=[];});return h;}
@@ -3230,8 +3230,8 @@ function hyAnalysis(p){
 function hyMatchView(p){
   const a=hyAnalysis(p);const q=a.qF.map(f=>`「${f}」`).join(' · '),c=a.cF.map(f=>`「${f}」`).join(' · ');
   let pill,msg;
-  if(a.state==='match'){pill='<span class="pill ok">일치</span>';msg=`QABF와 ABC 전체 맥락이 모두 ${a.common.map(f=>`「${f}」`).join(' · ')}를 가리킵니다. 이 기능으로 가설을 세우세요.`;}
-  else if(a.state==='mismatch'){pill='<span class="pill warn">불일치</span>';msg=`QABF는 ${q}, ABC 전체 맥락은 ${c}를 가리킵니다. 관찰을 더 하거나 기능분석을 고려하세요.${a.qF.includes('신체적 불편 줄이기')?' 신체적 불편은 ABC로 잘 드러나지 않습니다.':''}`;}
+  if(a.state==='match'){pill='<span class="pill ok">일치</span>';msg=`QABF와 ABC 전체 맥락이 모두 ${a.common.map(f=>`「${f}」`).join(' · ')}를 가리킵니다. 이 기능을 바탕으로 가설을 세워 보세요.`;}
+  else if(a.state==='mismatch'){pill='<span class="pill warn">불일치</span>';msg=`QABF는 ${q}, ABC 전체 맥락은 ${c}를 가리킵니다. 근거가 아직 적어요. 관찰을 몇 번 더 하거나 기능분석을 함께 해 보면 좋아요.${a.qF.includes('신체적 불편 줄이기')?' 신체적 불편은 ABC 관찰로는 잘 드러나지 않아요.':''}`;}
   else{
     pill='<span class="pill muted">판단 보류</span>';
     const miss=[];if(!a.qF.length)miss.push('QABF 점수');if(!a.cF.length)miss.push(a.nRows?'ABC에서 반복되는 기능(이어짐 2행 이상)':'ABC 기록');
@@ -3263,7 +3263,7 @@ function hyBlock(p,h,k,n,multi){
   let beh='';
   if(main){
     const dn=(p.procs.define.data.name||'').trim(),old=(md.behavior||'').trim();
-    beh=`<div class="field"><span>어떤 행동이 <small>표적행동 카드에서 가져옴</small></span><p class="hy-beh">${dn?`「${esc(dn)}」`:'<span class="muted">표적행동 이름이 아직 없습니다. 1. 표적행동 정의에서 정하세요.</span>'}</p>
+    beh=`<div class="field"><span>어떤 행동이 <small>표적행동 카드에서 가져옴</small></span><p class="hy-beh">${dn?`「${esc(dn)}」`:'<span class="muted">표적행동 이름이 아직 없어요. \'2. 표적행동 정의\'에서 먼저 정해 주세요.</span>'}</p>
       ${old&&old!==dn?`<p class="hint">예전 이름 「${esc(old)}」 사용 <button type="button" class="btn small ghost" data-act="hy-beh-clear">표적행동 이름 쓰기</button></p>`:''}</div>`;
   }
   return `
@@ -3279,9 +3279,9 @@ function hyBlock(p,h,k,n,multi){
       ${showOther?`<textarea rows="1" class="one" id="${I('funcOther')}" data-f="${F('funcOther')}" placeholder="기타 기능 (직접 입력)" aria-label="기타 기능">${esc(h.funcOther||'')}</textarea>`:''}</fieldset>
     <div class="hypo-preview" id="hypo-preview-${k}">${hypoSentence(p,h)}</div>
     <div class="field"><label class="field"><span>근거</span><textarea id="${I('evidence')}" data-f="${F('evidence')}" rows="3" placeholder="예: QABF 도피·회피 13점, ABC 4건 중 3건에서 과제 제시 뒤 발생하고 과제가 중단됨">${esc(h.evidence||'')}</textarea></label>
-      <div class="row"><button type="button" class="btn small" data-act="hy-fill" data-id="${k}">자료 요약 넣기</button><small class="muted">근거 끝에 요약 덧붙임</small></div></div>
+      <div class="row"><button type="button" class="btn small" data-act="hy-fill" data-id="${k}">자료 요약 넣기</button><small class="muted">근거 칸 끝에 요약을 덧붙여요</small></div></div>
     <fieldset class="field"><legend>확신 정도</legend><div class="chips">${CONF.map(v=>chip(G('conf'),v,h.confidence===v,'b')).join('')}</div></fieldset>
-    ${low?`<fieldset class="field"><legend>검증 계획 <small>확신이 ${esc(h.confidence)}이면 무엇으로 확인할지 고르세요</small></legend><div class="chips">${HY_VERIFY.map(v=>chip(G('verify'),v,verify.includes(v),'b')).join('')}</div>
+    ${low?`<fieldset class="field"><legend>검증 계획 <small>확신 정도가 \'${esc(h.confidence)}\'이면 무엇으로 확인할지 골라 주세요</small></legend><div class="chips">${HY_VERIFY.map(v=>chip(G('verify'),v,verify.includes(v),'b')).join('')}</div>
       <textarea rows="1" class="one" id="${I('verifyNote')}" data-f="${F('verifyNote')}" placeholder="예: 다음 주 국어 시간 3회 더 관찰, 과제 제시 조건 비교" aria-label="검증 계획 메모">${esc(h.verifyNote||'')}</textarea></fieldset>`:''}
     ${main?`<details class="hy-memo" data-hy-memo${ui.hyMemoOpen?' open':''}><summary>메모${(md.memo||'').trim()?' <small class="pill muted">내용 있음</small>':''}</summary>
       <label class="field"><textarea id="hy-memo" data-f="hypo:memo" rows="2" aria-label="메모">${esc(md.memo||'')}</textarea></label></details>`:''}
@@ -3358,14 +3358,14 @@ function blWasStable(p){const bd=p.procs.baseline.data,v=blVals(bd.sessions),n=v
   const st=blStats(v);return st.median?v.filter(x=>Math.abs(x-st.median)<=st.median*0.25+1e-9).length/n>=0.8:v.every(x=>x===0);}
 function blJudge0(p){
   const st=blStats(blVals(p.procs.baseline.data.sessions));const dec=blDir(p)!=='늘리기';
-  if(st.n<BL_MIN)return {cls:'muted',msg:`값이 있는 회기가 ${st.n}개입니다. 기초선은 ${BL_MIN}~${BL_GOOD}회기면 믿을 만합니다. 최소 ${BL_MIN}회기 측정하세요.`};
+  if(st.n<BL_MIN)return {cls:'muted',msg:`값이 있는 회기가 ${st.n}개예요. 기초선은 ${BL_MIN}~${BL_GOOD}회기 정도 재면 믿을 만해요. 적어도 ${BL_MIN}회기는 재 주세요.`};
   const better=st.trend===(dec?'down':'up'),worse=st.trend===(dec?'up':'down');
-  if(better)return {cls:'warn',msg:'중재 없이도 나아지는 추세가 보입니다. 추세가 멈출 때까지 기초선을 더 측정하세요.'};
-  if(p.procs.define.data.measure==='빈도'&&st.mean<VA_LOW)return {cls:'muted',msg:`행동이 적어(평균 ${rnd(st.mean)}회) 평균 ±15% 안정 판정은 하지 않습니다. 범위 ${rnd(st.min)}~${rnd(st.max)}로 보고, 회기를 더 모으세요.`};
-  if(st.within<0.8)return {cls:'warn',msg:`변동이 큽니다(평균 ±15% 안에 ${Math.round(st.within*100)}%, 80% 이상이면 안정).${st.n===3?' 3회기에서는 한 점만 벗어나도 불안정으로 나옵니다.':''} 회기를 더 모으거나, 값이 튄 날의 상황 차이를 메모로 확인하세요.`};
-  if(worse)return {cls:'ok',msg:'점점 나빠지는 추세입니다. 바로 중재를 시작해도 되는 근거가 됩니다.'};
-  if(st.n<BL_GOOD)return {cls:'ok',msg:`값이 안정적입니다. ${BL_MIN}회기부터 믿을 만합니다(기준 ${BL_MIN}~${BL_GOOD}회기). 기초선을 확정해도 됩니다.`};
-  return {cls:'ok',msg:'값이 안정적입니다. 기초선을 확정하고 중재를 시작해도 됩니다.'};
+  if(better)return {cls:'warn',msg:'중재 없이도 나아지고 있어요. 나아지는 흐름이 멈출 때까지 기초선을 더 재 주세요.'};
+  if(p.procs.define.data.measure==='빈도'&&st.mean<VA_LOW)return {cls:'muted',msg:`행동이 적어(평균 ${rnd(st.mean)}회) 평균 ±15% 안정 판정은 하지 않아요. 범위 ${rnd(st.min)}~${rnd(st.max)}로 보고, 회기를 더 모아 주세요.`};
+  if(st.within<0.8)return {cls:'warn',msg:`값이 고르지 않아요(평균 ±15% 안에 ${Math.round(st.within*100)}%, 80% 이상이면 안정).${st.n===3?' 3회기에서는 한 점만 벗어나도 불안정으로 나와요.':''} 회기를 더 모으거나, 값이 튄 날 무엇이 달랐는지 메모를 확인해 보세요.`};
+  if(worse)return {cls:'ok',msg:'행동이 회기마다 늘고 있어요. 기초선을 더 재지 않고 바로 중재를 시작해도 괜찮아요.'};
+  if(st.n<BL_GOOD)return {cls:'ok',msg:`값이 고르게 나오고 있어요. ${BL_MIN}회기부터 믿을 만해요(기준 ${BL_MIN}~${BL_GOOD}회기). 이대로 기초선을 확정해도 돼요.`};
+  return {cls:'ok',msg:'값이 고르게 나오고 있어요. 기초선을 확정하고 중재를 시작해도 돼요.'};
 }
 const TREND_TXT={up:'증가',down:'감소',flat:'뚜렷하지 않음','':'4회기부터 판단'};
 function blStatPills(st,unit){
@@ -3413,7 +3413,7 @@ function sesRow(p,ph,s,i){
       <label class="field"><span>시작 시각</span><input type="time" id="ses-${s.id}-time" data-f="ses:${k}:time" value="${esc(s.time)}"></label>
       <label class="field"><span>관찰 시간(분)</span><input id="ses-${s.id}-mins" data-f="ses:${k}:mins" value="${esc(s.mins)}" inputmode="decimal" placeholder="예: 40"></label>
       <label class="field bl-val"><span>측정값</span><span class="bl-val-in">${freq?`<button type="button" class="btn small" data-act="ses-inc" data-ph="${ph}" data-id="${s.id}" data-d="-1" aria-label="1 빼기">−</button>`:''}<input id="ses-${s.id}-value" data-f="ses:${k}:value" value="${esc(s.value)}" inputmode="decimal" placeholder="${esc(p.procs.define.data.unit||'숫자')}">${freq?`<button type="button" class="btn small" data-act="ses-inc" data-ph="${ph}" data-id="${s.id}" data-d="1" aria-label="1 더하기">＋1</button>`:''}</span></label>
-      <label class="field wide2"><span>상황 · 활동</span><textarea rows="1" class="one" id="ses-${s.id}-setting" data-f="ses:${k}:setting" placeholder="예: 국어, 개별 과제">${esc(s.setting)}</textarea></label>
+      <label class="field wide2"><span>수업·활동</span><textarea rows="1" class="one" id="ses-${s.id}-setting" data-f="ses:${k}:setting" placeholder="예: 국어, 개별 과제">${esc(s.setting)}</textarea></label>
       <label class="field"><span>관찰자</span><textarea rows="1" class="one" id="ses-${s.id}-observer" data-f="ses:${k}:observer" placeholder="예: 담임">${esc(s.observer)}</textarea></label>
       <label class="field wide2"><span>메모</span><textarea rows="1" class="one" id="ses-${s.id}-note" data-f="ses:${k}:note" placeholder="예: 시험 주간, 결석 후 첫날">${esc(s.note)}</textarea></label>
     </div>
@@ -3423,12 +3423,12 @@ function sesRow(p,ph,s,i){
 }
 function sesSection(p,ph){
   const list=blSorted(sesList(p,ph));
-  return `${swStrip(p,ph)}${swRows(p,ph)}<div class="r-list" id="ses-list-${ph}">${list.length?list.map((s,i)=>sesRow(p,ph,s,i)).join(''):'<p class="rows-empty">아직 회기 기록이 없습니다.</p>'}</div>
+  return `${swStrip(p,ph)}${swRows(p,ph)}<div class="r-list" id="ses-list-${ph}">${list.length?list.map((s,i)=>sesRow(p,ph,s,i)).join(''):'<p class="rows-empty">아직 회기 기록이 없어요.</p>'}</div>
     <button type="button" class="btn small" data-act="ses-add" data-ph="${ph}">+ 회기 추가</button>`;
 }
 function measureLine(p){
   const d=p.procs.define.data;
-  if(!d.measure)return `<div class="target-banner empty"><span>측정 방법을 아직 정하지 않았습니다. 표적행동 정의에서 예정 측정 방법과 단위를 먼저 고르세요.</span><button type="button" class="btn small" data-act="open-proc" data-key="define">표적행동 정의 열기</button></div>`;
+  if(!d.measure)return `<div class="target-banner empty"><span>측정 방법을 아직 정하지 않았어요. 표적행동 정의에서 측정 방법과 단위를 먼저 골라 주세요.</span><button type="button" class="btn small" data-act="open-proc" data-key="define">표적행동 정의 열기</button></div>`;
   const plan=[d.planWhen,d.planLength].filter(x=>String(x||'').trim()).map(esc).join(' · ');
   return `<p class="bl-measure"><span class="pill">${esc(d.measure)}</span>${d.unit?` 단위 <b>${esc(d.unit)}</b>`:''}${plan?` <span class="muted">· 관찰 계획: ${plan}</span>`:''}${d.measureFixed?'':' <span class="pill warn">측정 방법 미확정</span>'}</p>`;
 }
@@ -3472,16 +3472,16 @@ function viewBaseline(p){
 function blCompare(p){
   const A=blVals(p.procs.baseline.data.sessions),B=blVals(p.procs.intervene.data.sessions);
   const a=blStats(A),b=blStats(B);const dec=blDir(p)!=='늘리기';const goal=blNum(p.procs.baseline.data.goal);const unit=p.procs.define.data.unit||'';
-  if(!a.n||!b.n)return {html:`<p class="muted">${!a.n?'기초선 회기 기록이 아직 없습니다.':'중재 회기 기록이 아직 없습니다. 중재 실행 기록에서 회기를 추가하세요.'}</p>`,text:''};
+  if(!a.n||!b.n)return {html:`<p class="muted">${!a.n?'기초선 회기 기록이 아직 없어요.':'중재 회기 기록이 아직 없어요. 중재 실행 기록에서 회기를 추가해 주세요.'}</p>`,text:''};
   const ch=a.mean?Math.round((b.mean-a.mean)/a.mean*100):null;
   const pndX=dec&&a.min===0;const pnd=Math.round(B.filter(v=>dec?v<a.min:v>a.max).length/B.length*100);
   const last=B.slice(-3);const lm=last.reduce((x,y)=>x+y,0)/last.length;
   const met=goal!=null?last.every(v=>dec?v<=goal:v>=goal):null;
   const rows=[['기초선 평균',`${rnd(a.mean)}${unit?' '+unit:''} (${a.n}회기)`],['중재 평균',`${rnd(b.mean)}${unit?' '+unit:''} (${b.n}회기)`],
     ['변화',ch==null?`${rnd(b.mean-a.mean)} 차이`:`${ch>0?'+':''}${ch}%`],['최근 3회기 평균',`${rnd(lm)}`],
-    ['겹치지 않는 비율(PND)',pndX?'계산 안 함 — 기초선에 0이 있어 더 낮은 점이 없음(평가에서 NAP 확인)':`${pnd}% — 중재 회기 중 기초선 ${dec?'최솟값보다 낮은':'최댓값보다 높은'} 회기`]];
+    ['겹치지 않는 비율(PND)',pndX?'기초선에 0이 있어서 더 낮은 점이 나올 수 없어 계산하지 않았어요. 평가에서 NAP를 확인해 주세요.':`${pnd}% — 중재 회기 중 기초선 ${dec?'최솟값보다 낮은':'최댓값보다 높은'} 회기`]];
   if(goal!=null)rows.push(['목표',`${rnd(goal)} — 최근 ${last.length}회기 ${met?'모두 충족':'모두 충족하지는 못함'}`]);
-  const html=`<dl class="bl-cmp">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><p class="hint">PND 70% 이상 효과적</p>`;
+  const html=`<dl class="bl-cmp">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><p class="hint">PND가 70% 이상이면 효과가 있다고 봐요.</p>`;
   const text=`기초선 평균 ${rnd(a.mean)}(${a.n}회기) → 중재 평균 ${rnd(b.mean)}(${b.n}회기)${ch!=null?`, ${ch>0?'+':''}${ch}%`:''}. ${pndX?'PND 계산 안 함(기초선에 0)':'PND '+pnd+'%'}.${goal!=null?` 목표 ${rnd(goal)}: 최근 ${last.length}회기 ${met?'모두 충족':'일부 미충족'}.`:''}`;
   return {html,text};
 }
@@ -3814,7 +3814,7 @@ function vaBig(p,r){
 }
 function vaView(p){
   const r=vaCalc(p);
-  if(!r.ok)return `<p class="muted">${!r.nA?'기초선 회기 기록이 아직 없습니다.':'중재 회기 기록이 아직 없습니다. 중재 실행 기록에서 회기를 추가하세요.'}</p>`;
+  if(!r.ok)return `<p class="muted">${!r.nA?'기초선 회기 기록이 아직 없어요.':'중재 회기 기록이 아직 없어요. 중재 실행 기록에서 회기를 추가해 주세요.'}</p>`;
   if(!p.procs.baseline.data.dir)return `<div class="va-verdict va-muted"><span class="va-tag" style="align-self:flex-start"><i></i>목표 방향이 필요해요</span><p class="va-say">이 행동을 줄이려는지 늘리려는지 골라 주세요. 방향을 알아야 좋아졌는지 판정할 수 있어요.</p><div class="va-next">${BL_DIRS.map(v=>`<button type="button" class="btn small" data-act="va-dir" data-v="${esc(v)}">${esc(v)}</button>`).join('')}<small class="muted">기초선의 '목표 방향'과 같은 칸이에요</small></div></div>`;
   if(vaDesign(p)==='ABAB')return vaViewAbab(p);
   const tpOk=vaTpOn()&&!vaChartMode(p)&&r.nA+r.nB>=VA_TREND_MIN;if(!tpOk&&vaUI.tp){vaUI.tp=null;vaTpStop();}
@@ -3935,7 +3935,7 @@ function vaChartAbab(p,r,sm){
 }
 function vaViewAbab(p){
   const r=vaCalcAbab(p);
-  if(!r.ok)return `${vaDesignRow(p)}<p class="muted">${!r.P[0].v.length?'기초선 회기 기록이 아직 없습니다.':'중재 회기 기록이 아직 없습니다.'}</p>`;
+  if(!r.ok)return `${vaDesignRow(p)}<p class="muted">${!r.P[0].v.length?'기초선 회기 기록이 아직 없어요.':'중재 회기 기록이 아직 없어요.'}</p>`;
   const v=r.v,dir=c=>c.toB?(r.dec?'↓':'↑'):(r.dec?'↑':'↓');
   const chips=r.ch.map(c=>`<span class="va-chip"><i class="va-sw" style="background:var(--qc3)"></i>${c.a.k}→${c.b.k} <b>${rnd(c.a.m)} → ${rnd(c.b.m)} ${dir(c)}</b>${c.ok?'':'<span class="va-wb">✗</span>'}</span>`).join('');
   const cells=r.ch.map(c=>`<div class="va-cell${c.ok?' on':''}" style="--cc:var(${c.ok?'--ok':'--rec'})"><span class="va-ic" aria-hidden="true">${c.ok?'✓':'✗'}</span><span><span class="va-nm">${c.a.nm} ${c.a.k} → ${c.b.nm} ${c.b.k}</span><span class="va-rs">평균 ${rnd(c.a.m)} → ${rnd(c.b.m)} · 겹침 ${c.ov}%</span><span class="va-note${c.ok?'':' w'}">${c.ok?`기대한 대로 ${c.toB?'좋아졌어요':'다시 나빠졌어요'}`:`${c.toB?'좋아지지':'다시 나빠지지'} 않았어요`}</span></span><span class="va-tg">${c.ok?'맞음':'아님'}</span></div>`).join('');
@@ -4003,7 +4003,7 @@ function raterRow(d,r,i){
   return `<div class="r-row" id="rr-${r.id}">
     <div class="r-row-head"><b>응답자 ${i+1}</b><button type="button" class="btn small ghost danger" data-act="ask" data-key="del-rrow:${k}">삭제</button></div>
     <div class="r-grid">
-      <label class="field"><span>이름·호칭</span><textarea rows="1" class="one" id="rr-${r.id}-name" data-f="rrow:${k}:name" placeholder="예: 담임교사 A">${esc(r.name)}</textarea></label>
+      <label class="field"><span>응답자</span><textarea rows="1" class="one" id="rr-${r.id}-name" data-f="rrow:${k}:name" placeholder="예: 담임교사 A">${esc(r.name)}</textarea></label>
       <label class="field"><span>관계</span><select id="rr-${r.id}-role" data-f="rrow:${k}:role">${RATING_ROLES.map(x=>`<option value="${x}"${r.role===x?' selected':''}>${x||'선택'}</option>`).join('')}</select></label>
       <label class="field"><span>실시일</span><input type="date" id="rr-${r.id}-date" data-f="rrow:${k}:date" value="${esc(r.date)}"></label>
       <label class="field"><span>학생을 관찰한 기간</span><textarea rows="1" class="one" id="rr-${r.id}-period" data-f="rrow:${k}:period" placeholder="예: 3월부터 약 8개월, 주 5일">${esc(r.period)}</textarea></label>
@@ -4019,7 +4019,7 @@ function scoreRow(d,r){
       <label class="field"><span>응답자</span><select id="rs-${r.id}-rater" data-f="rrow:${k}:rater"><option value="">선택</option>${d.raters.map((x,i)=>`<option value="${x.id}"${r.rater===x.id?' selected':''}>${esc(x.name||x.role||`응답자 ${i+1}`)}</option>`).join('')}</select></label>
       <label class="field"><span>원점수</span><input id="rs-${r.id}-raw" data-f="rrow:${k}:raw" value="${esc(r.raw)}" inputmode="decimal" placeholder="예: 14"></label>
       <label class="field"><span>표준점수·백분위</span><textarea rows="1" class="one" id="rs-${r.id}-std" data-f="rrow:${k}:std" placeholder="예: T 68, 96%ile">${esc(r.std)}</textarea></label>
-      <label class="field"><span>기준</span><select id="rs-${r.id}-level" data-f="rrow:${k}:level">${RATING_LEVELS.map(x=>`<option value="${x}"${r.level===x?' selected':''}>${x||'선택'}</option>`).join('')}</select></label>
+      <label class="field"><span>판정 범위</span><select id="rs-${r.id}-level" data-f="rrow:${k}:level">${RATING_LEVELS.map(x=>`<option value="${x}"${r.level===x?' selected':''}>${x||'선택'}</option>`).join('')}</select></label>
       <div class="r-x"><button type="button" class="btn small ghost danger" data-act="ask" data-key="del-rrow:${k}" title="이 행 삭제">삭제</button></div>
     </div>
     ${ui.confirm==='del-rrow:'+k?confirmBox('이 점수 행을 삭제합니다.','del-rrow',k):''}
@@ -4055,7 +4055,7 @@ function rItemsPanel(p,d){
   const st=String(d.steps||'0-2'),items=d.items||[];
   const others=visibleProjects().filter(q=>q.id!==p.id&&q.procs.rating&&(q.procs.rating.data.items||[]).length);
   return `<section class="card q-items-panel">
-    <div class="sec-head"><h2 class="h3">문항 구성</h2><span class="hint">검사지 보며 직접 입력</span></div>
+    <div class="sec-head"><h2 class="h3">문항 구성</h2><span class="hint">검사지를 보면서 직접 넣어 주세요</span></div>
     <div class="row"><span class="muted">응답 점수</span><span class="trig-seg" role="group" aria-label="응답 점수 범위">${R_STEPS.map(x=>`<button type="button" class="seg-btn" data-act="ritem-steps" data-v="${x}" aria-pressed="${x===st}">${x.replace('-','~')}</button>`).join('')}</span></div>
     <ol class="r-items-ed">${items.map((it,i)=>{const k=`item:${it.id}`;return `<li class="r-row" id="ri-${it.id}"><div class="r-grid score">
       <label class="field wide2"><span>문항 ${i+1}</span><textarea rows="1" class="one" id="ri-${it.id}-text" data-f="rrow:${k}:text" placeholder="검사지 문항(직접 입력)">${esc(it.text)}</textarea></label>
@@ -4070,7 +4070,7 @@ function rItemsPanel(p,d){
 /* 응답자가 둘 이상이고 점수가 있으면 하위영역 × 응답자 표를 보여 준다 */
 function ratingCompare(d){
   const ids=d.raters.map(r=>r.id).filter(id=>d.rows.some(x=>x.rater===id&&(x.raw||x.std)));
-  if(ids.length<2)return '<p class="hint">응답자 2명 이상 시 비교</p>';
+  if(ids.length<2)return '<p class="hint">응답자를 두 명 이상 넣으면 응답을 나란히 비교해 보여 줘요.</p>';
   const doms=[];d.rows.forEach(x=>{const n=(x.domain||'').trim();if(n&&!doms.includes(n))doms.push(n);});
   const cell=(dom,id)=>{const x=d.rows.find(y=>(y.domain||'').trim()===dom&&y.rater===id);if(!x)return '<td class="muted">-</td>';
     const v=[x.raw,x.std].filter(Boolean).join(' / ')||'-';return `<td class="num${x.level==='임상'||x.level==='경계 · 위험'?' top':''}">${esc(v)}${x.level?` <small>${esc(x.level)}</small>`:''}</td>`;};
@@ -4110,7 +4110,7 @@ function viewRating(p){
     <div class="row end q-foot"><button type="button" class="btn small ghost" data-act="ritems">${ui.rItemsOpen?'문항 구성 닫기':'문항 구성'}</button></div>
   </section>
   ${ui.rItemsOpen?rItemsPanel(p,d):''}`;})()}
-  <section class="card"><div class="sec-head"><h2 class="h3">하위영역별 점수</h2><span class="meta">검사 지침서 규준 따름</span></div>
+  <section class="card"><div class="sec-head"><h2 class="h3">하위영역별 점수</h2><span class="meta">판정은 검사 지침서의 규준을 따라요</span></div>
     <div class="r-list" id="r-rows">${d.rows.length?d.rows.map(r=>scoreRow(d,r)).join(''):'<p class="rows-empty">아직 점수가 없습니다.</p>'}</div>
     <button type="button" class="btn small" data-act="r-add" data-kind="row">+ 하위영역 추가</button>
     <div id="r-compare">${ratingCompare(d)}</div>
@@ -4119,7 +4119,7 @@ function viewRating(p){
     <label class="field"><span>이 결과가 표적행동에 대해 말해 주는 것</span><textarea id="rt-target" data-f="rating:target" rows="3" placeholder="예: 주의력 문제 영역이 임상 범위 — 자리 이탈이 과제 집중 시간과 관련 있을 수 있음">${esc(d.target)}</textarea></label>
     <fieldset class="field"><legend>기능 가설 단서 <small>해당하면 고르세요</small></legend><div class="chips">${FUNCS.map(v=>chip('rfunc',v,d.funcs.includes(v),'b')).join('')}</div></fieldset>
     <label class="field"><span>단서가 된 문항·영역</span><textarea rows="1" class="one" id="rt-funcnote" data-f="rating:funcNote" placeholder="예: '과제를 주면 자리를 뜬다' 문항에 두 응답자 모두 '자주'">${esc(d.funcNote)}</textarea></label>
-    <p class="hint">여기엔 기능 단서만</p>
+    <p class="hint">이 칸에는 기능을 짐작하게 하는 단서만 적어 주세요.</p>
   </section>
   ${d.raters.length>1||String(d.diff||'').trim()?`<section class="card" data-pg-join><h2 class="h3">응답자 간 차이</h2>
     <label class="field"><span>차이와 가능한 이유</span><textarea id="rt-diff" data-f="rating:diff" rows="3" placeholder="예: 보호자 평정이 교사보다 낮음 — 가정에서는 앉아서 하는 과제가 적음">${esc(d.diff)}</textarea></label>
@@ -4176,7 +4176,7 @@ function micHelpHTML(reason){
   }[reason]||'녹음을 시작하지 못했습니다.';
   return `<b>${head}</b>
   <span>· 브라우저가 마이크 권한을 물으면 '허용'을 누르세요. 이미 거부했다면 주소창 왼쪽의 사이트 설정에서 마이크를 허용으로 바꾼 뒤 새로고침하세요.</span>
-  <span>· Claude 화면 안에서 이 페이지를 열었다면 그 안에서는 마이크가 막혀 있습니다. 이 파일을 HTTPS 주소(예: GitHub Pages)에 올려 크롬이나 사파리로 열면 바로 녹음할 수 있습니다.</span>
+  <span>· 이 화면에서 녹음이 안 되면 크롬이나 사파리에서 앱을 열어 주세요.</span>
   <span>· 지금 바로 쓰려면 휴대폰 녹음 앱으로 녹음한 뒤 '녹음 파일 첨부'로 붙이세요.</span>`;
 }
 function showMicHelp(reason){
@@ -4266,7 +4266,7 @@ async function attachAudio(target,blob,duration,createdAt,quiet){
     if(box&&!created){box.innerHTML=sheetAudio(p,sh);const h=$('#shh-'+sh.id);if(h)h.innerHTML=sheetHead(p,sh);hydrateAudio();refreshSummary(p);}
     else renderAbcAll();
   }
-  if(!quiet)toast(created?'녹음만 있는 관찰지를 새로 만들어 저장했습니다':'녹음을 관찰지에 저장했습니다');
+  if(!quiet)toast(created?'녹음만 있는 관찰지를 새로 만들어 저장했어요':'녹음을 관찰지에 저장했어요');
   updateUsage();
 }
 function recTargetText(){
@@ -4286,7 +4286,7 @@ function updateRecUI(){
     btn.querySelector('.rec-label').textContent=rec.state==='starting'?'마이크 준비 중…':rec.state==='stopping'?'저장 중…':on?'녹음 정지':'녹음 시작';
     const card=$('#rec-card');if(card)card.classList.toggle('live',on);
     $('#rec-time').textContent=fmtDur(sec);
-    $('#rec-status').textContent=on?recTargetText():'녹음은 기록 중 관찰지에';
+    $('#rec-status').textContent=on?recTargetText():'녹음은 관찰지에 기록하는 동안 할 수 있어요';
   }
   const mini=$('#rec-mini');
   const p=curProject();
@@ -4338,7 +4338,7 @@ async function offerFile(filename,blob){
     }
   }catch(e){}
   if(PCN){/* 설치형 앱: 웹 다운로드가 안 되므로 기기의 '다운로드/PBS' 폴더에 바로 저장한다 */
-    try{const r=await PCN.saveFile({filename,mime:blob.type||'application/octet-stream',data:await blobToB64(blob)});toast('저장했습니다: '+r.path);return true;}
+    try{const r=await PCN.saveFile({filename,mime:blob.type||'application/octet-stream',data:await blobToB64(blob)});toast('저장했어요: '+r.path);return true;}
     catch(e){toast('파일을 저장하지 못했습니다'+(e&&e.message?': '+e.message:''));return false;}
   }
   try{
@@ -4374,7 +4374,7 @@ function remapAudio(p,map){
 }
 async function importBackup(file){
   let data;
-  try{data=JSON.parse(await file.text());}catch(e){toast('파일을 읽지 못했습니다. 이 프로그램에서 내보낸 .json 파일인지 확인하세요.');return;}
+  try{data=JSON.parse(await file.text());}catch(e){toast('파일을 읽지 못했습니다. 이 앱에서 내보낸 백업 파일(.json)인지 확인해 주세요.');return;}
   if(!data||data.format!=='pbs-observe-backup'||!Array.isArray(data.projects)){toast('이 프로그램의 백업 파일이 아닙니다');return;}
   const audioById=new Map((data.audio||[]).map(x=>[x.id,x]));
   let added=0,copies=0,audioIn=0;
@@ -4403,7 +4403,7 @@ async function deleteProject(p,fromServer){
   /* 공유 프로젝트 소유자가 지우면 서버에 '삭제됨'으로 표시해 다른 멤버 기기에서도 지워지게 한다 */
   if(!fromServer&&p.shared&&p.shared.role==='owner'&&(SYNC_ON||window.__pbsSyncAdapter)){
     Sync.deleting.add(p.id);
-    try{const ad=await syncEnsureUser();const r=await ad.deleteProject(p.shared.projectId,syncMe());if(r&&r.purged===false)setTimeout(()=>toast('서버 자료는 \'삭제됨\' 표시만 남았어요. 새 서버 규칙을 게시하면 다음부터 완전히 지워져요.'),1600);}
+    try{const ad=await syncEnsureUser();const r=await ad.deleteProject(p.shared.projectId,syncMe());if(r&&r.purged===false)setTimeout(()=>toast('공유 자료는 \'지움\' 표시만 남았어요. 완전히 지우려면 관리자에게 알려 주세요.'),1600);}
     catch(e){Sync.deleting.delete(p.id);console.error(e);ui.confirm=null;rerenderForConfirm();toast('서버에 연결하지 못해 삭제하지 않았습니다. 인터넷 연결과 로그인을 확인한 뒤 다시 지우세요.');return;}
   }
   if(rec.seg&&rec.seg.target.projectId===p.id)stopRecording();
@@ -4414,7 +4414,7 @@ async function deleteProject(p,fromServer){
   if(store.sync&&p.shared)delete store.sync[p.shared.projectId];
   store.projects=store.projects.filter(x=>x.id!==p.id);
   if(ui.projectId===p.id){ui.projectId=null;}
-  ui.confirm=null;saveNow();render();updateUsage();toast('프로젝트를 삭제했습니다');
+  ui.confirm=null;saveNow();render();updateUsage();toast('프로젝트를 지웠어요');
 }
 async function deleteAudio(p,id){
   const a=p.procs.abc.data;
@@ -4425,7 +4425,7 @@ async function deleteAudio(p,id){
 function exportCSV(p){
   const sheets=p.procs.abc.data.sheets.slice().sort(byStart);
   const cell=v=>{v=String(v==null?'':v);if(/^[=+@]/.test(v))v="'"+v;return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
-  const rows=[['날짜','관찰지 시간','아동','관찰자','장소','상황','발생 시각','선행사건(A)','행동(B)','후속결과(C)','일화 기술 · 메모','관찰자 해석','녹음 수']];
+  const rows=[['날짜','관찰지 시간','학생','관찰자','장소','상황','발생 시각','선행사건(A)','행동(B)','후속결과(C)','일화 기술 · 메모','관찰자 해석','녹음 수']];
   sheets.forEach(sh=>{
     const base=[dayKey(sh.start),rangeText(sh),sh.child,sh.observer,sh.place,sh.situation];
     const tail=[sh.note,sh.interp,sh.audioIds.length];
@@ -4504,7 +4504,7 @@ function rollover(p,old){
     if(recHere)stopRecording();
     touch(p,'abc');saveNow();
     if(onAbcPage(p))keepView(()=>{markSheetEnded(p,old);const b=$('#obs-ctrl-btn');if(b)b.innerHTML=obsCtrlBtn(p);refreshSummary(p);updateLive();updateRecUI();});
-    toast(`최종 종료 시간(${fmtTime(s.endAt)})이 되어 관찰을 마쳤습니다`);
+    toast(`종료 시각(${fmtTime(s.endAt)})이 되어 관찰을 마쳤어요`);
     return;
   }
   if(now-oldEnd>=iv&&!recHere){
@@ -4602,7 +4602,7 @@ function addManualSheet(p){
   touch(p,'abc');saveNow();renderAbcAll();
   const d=$('#shd-'+sh.id);
   if(d){d.scrollIntoView({behavior:'smooth',block:'center'});try{d.focus({preventScroll:true});}catch(e){}}
-  toast(separate?'관찰 중이라 지난 관찰지 목록에 추가했습니다. 날짜와 시간을 노트에 적힌 대로 고치세요.':'관찰지를 추가했습니다. 날짜와 시간을 노트에 적힌 대로 고치세요.');
+  toast(separate?'관찰 중이라 지난 관찰지 목록에 추가했어요. 날짜와 시간이 노트와 다르면 노트에 적힌 대로 고쳐 주세요.':'관찰지를 추가했어요. 날짜와 시간이 노트와 다르면 노트에 적힌 대로 고쳐 주세요.');
 }
 function keepView(fn){
   const x=window.scrollX,y=window.scrollY;const ae=document.activeElement;let ss=null,se=null;
@@ -4780,7 +4780,7 @@ const actions={
   },
   'del-pf':el=>{
     const p=curProject();const [k,id]=el.dataset.id.split(':');const d=p.procs.profile.data;if(!Array.isArray(d[k]))return;
-    d[k]=d[k].filter(x=>x.id!==id);ui.confirm=null;touch(p,'profile');saveNow();rerenderForConfirm();toast('삭제했습니다');
+    d[k]=d[k].filter(x=>x.id!==id);ui.confirm=null;touch(p,'profile');saveNow();rerenderForConfirm();toast('지웠어요');
   },
   'pf-fill':()=>{
     const p=curProject();const prefs=p.procs.profile.data.prefs.filter(r=>String(r.what||'').trim());
@@ -4797,7 +4797,7 @@ const actions={
   },
   'del-hy':el=>{
     const p=curProject();const d=p.procs.hypo.data;d.more=(d.more||[]).filter(x=>x.id!==el.dataset.id);
-    ui.confirm=null;touch(p,'hypo');saveNow();rerenderForConfirm();toast('가설을 삭제했습니다');
+    ui.confirm=null;touch(p,'hypo');saveNow();rerenderForConfirm();toast('가설을 지웠어요');
   },
   'kw-open':()=>kwDlgOpen(),'kw-ex':el=>kwExOpen(el.dataset.col,el.dataset.k,el),'kw-ex-close':el=>kwExClose(el.closest('.kw-win')),
   'kw-ex-pin':el=>{const w=el.closest('.kw-win');const on=!w.dataset.pin;if(on)w.dataset.pin='1';else delete w.dataset.pin;w.classList.toggle('pinned',on);el.setAttribute('aria-pressed',String(on));toast(on?'창을 고정했습니다':'고정을 풀었습니다');},
@@ -4808,7 +4808,7 @@ const actions={
   'hy-ctx':el=>{
     const p=curProject();const h=hyData(p,el.dataset.id);if(!h)return;const t=hyCtx(p);if(!t)return;
     if(String(h.when||'').trim()){toast('이미 채워져 있습니다');return;}
-    h.when=t;touch(p,'hypo');saveNow();const y=window.scrollY;render();window.scrollTo(0,y);toast('상황 칸에 넣었습니다. 고쳐 쓰세요');
+    h.when=t;touch(p,'hypo');saveNow();const y=window.scrollY;render();window.scrollTo(0,y);toast('상황 칸에 넣어 두었어요. 필요하면 고쳐 주세요.');
   },
   'hy-fill':el=>{
     const p=curProject();const h=hyData(p,el.dataset.id);if(!h)return;
@@ -4827,7 +4827,7 @@ const actions={
   },
   'del-ses':el=>{
     const p=curProject();const [ph,id]=el.dataset.id.split(':');const o=ph==='iv'?p.procs.intervene.data:p.procs.baseline.data;
-    o.sessions=o.sessions.filter(x=>x.id!==id);ui.confirm=null;touch(p,sesProc(ph));saveNow();rerenderForConfirm();toast('회기 기록을 삭제했습니다');
+    o.sessions=o.sessions.filter(x=>x.id!==id);ui.confirm=null;touch(p,sesProc(ph));saveNow();rerenderForConfirm();toast('회기 기록을 지웠어요');
   },
   'ses-inc':el=>{
     const p=curProject();const ph=el.dataset.ph;const s=sesList(p,ph).find(x=>x.id===el.dataset.id);if(!s)return;
@@ -4864,7 +4864,7 @@ const actions={
     if(!st.n){toast('기초선 값이 있어야 제안할 수 있습니다');return;}
     const inc=blDir(p)==='늘리기';bd.goal=String(rnd(inc?st.mean*1.5:st.mean*0.5));
     const f=$('#bl-goal');if(f)f.value=bd.goal;touch(p,'baseline');refreshBl(p);
-    toast(inc?'기초선 평균의 1.5배를 넣었습니다. 학생에 맞게 고치세요':'기초선 평균의 절반을 넣었습니다. 학생에 맞게 고치세요');
+    toast(inc?'기초선 평균의 1.5배를 예시로 넣었어요. 학생에 맞게 고쳐 주세요.':'기초선 평균의 절반을 예시로 넣었어요. 학생에 맞게 고쳐 주세요.');
   },
   'bl-fix':()=>{
     const p=curProject();const bd=p.procs.baseline.data;const st=blStats(blVals(bd.sessions));if(st.n<BL_MIN)return;
@@ -4906,13 +4906,13 @@ const actions={
     if(kind==='rater'){d.raters=d.raters.filter(r=>r.id!==id);d.rows.forEach(r=>{if(r.rater===id)r.rater='';});if(d.ans)delete d.ans[id];}
     else if(kind==='item'){d.items=(d.items||[]).filter(r=>r.id!==id);Object.values(d.ans||{}).forEach(a=>{delete a[id];});}
     else d.rows=d.rows.filter(r=>r.id!==id);
-    ui.confirm=null;touch(p,'rating');saveNow();rerenderForConfirm();toast(kind==='rater'?'응답자를 삭제했습니다':kind==='item'?'문항을 삭제했습니다':'점수 행을 삭제했습니다');
+    ui.confirm=null;touch(p,'rating');saveNow();rerenderForConfirm();toast(kind==='rater'?'응답자를 지웠어요':kind==='item'?'문항을 지웠어요':'점수 행을 지웠어요');
   },
   'del-rfile':async el=>{
     const p=curProject();const d=ratingData(p);const id=el.dataset.id;
     d.files=d.files.filter(f=>f.id!==id);dropUrl(id);
     try{if(audioOK)await AudioDB.del(id);}catch(e){}
-    ui.confirm=null;touch(p,'rating');saveNow();rerenderForConfirm();updateUsage();toast('파일을 삭제했습니다');
+    ui.confirm=null;touch(p,'rating');saveNow();rerenderForConfirm();updateUsage();toast('파일을 지웠어요');
   },
   'rfile-save':async el=>{
     const p=curProject();const f=ratingData(p).files.find(x=>x.id===el.dataset.id);if(!f)return;
@@ -4962,7 +4962,7 @@ const actions={
   },
   'del-qform':el=>{
     const p=curProject();const q=p.procs.qabf.data;q.forms=q.forms.filter(f=>f.id!==el.dataset.id);
-    q.activeForm=q.forms[0]?q.forms[0].id:null;ui.confirm=null;touch(p,'qabf');render();toast('응답지를 삭제했습니다');
+    q.activeForm=q.forms[0]?q.forms[0].id:null;ui.confirm=null;touch(p,'qabf');render();toast('응답지를 지웠어요');
   },
   'rec-toggle':()=>{
     if(rec.state==='recording'){stopRecording();return;}
@@ -4998,7 +4998,7 @@ const actions={
   'del-row':el=>{
     const p=curProject();const sh=sheetById(p,el.dataset.sid);if(!sh)return;
     sh.rows=sh.rows.filter(r=>r.id!==el.dataset.id);sh.updatedAt=nowISO();
-    ui.confirm=null;touch(p,'abc');saveNow();renderAbcAll();toast('행을 삭제했습니다');
+    ui.confirm=null;touch(p,'abc');saveNow();renderAbcAll();toast('행을 지웠어요');
   },
   'del-sheet':async el=>{
     const p=curProject();const a=abcData(p);const sh=sheetById(p,el.dataset.id);
@@ -5006,10 +5006,10 @@ const actions={
     for(const id of sh.audioIds.slice())await deleteAudio(p,id);
     a.sheets=a.sheets.filter(x=>x.id!==sh.id);
     if(a.session&&!a.sheets.some(x=>x.sessionId===a.session.id))a.session=null;
-    ui.confirm=null;touch(p,'abc');saveNow();renderAbcAll();updateUsage();toast('관찰지를 삭제했습니다');
+    ui.confirm=null;touch(p,'abc');saveNow();renderAbcAll();updateUsage();toast('관찰지를 지웠어요');
   },
   'del-aud':async el=>{
-    const p=curProject();await deleteAudio(p,el.dataset.id);ui.confirm=null;touch(p,'abc');saveNow();renderAbcAll();updateUsage();toast('녹음을 삭제했습니다');
+    const p=curProject();await deleteAudio(p,el.dataset.id);ui.confirm=null;touch(p,'abc');saveNow();renderAbcAll();updateUsage();toast('녹음을 지웠어요');
   },
   'aud-save':async el=>{
     const p=curProject();const id=el.dataset.id;
@@ -5163,7 +5163,7 @@ function setPlanTime(el){
     }
   }
   touch(p,'abc');saveNow();updateLive();
-  toast(v?`${k==='start'?'관찰 시작 시간':'최종 종료 시간'}을 ${v}(으)로 정했습니다`:`${k==='start'?'관찰 시작 시간':'최종 종료 시간'}을 지웠습니다`);
+  toast(v?`${k==='start'?'관찰 시작 시각':'종료 시각'}을 ${v}(으)로 정했어요`:`${k==='start'?'관찰 시작 시각':'종료 시각'}을 지웠어요`);
 }
 document.addEventListener('input',e=>{const el=e.target.closest('[data-f]');if(el&&el.id!=='obs-interval'&&!el.matches('.t24-in'))onField(el);});
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details[data-dur-box]')){if(d.open)durOpen.add(d.dataset.durBox);else durOpen.delete(d.dataset.durBox);}if(d&&d.matches&&d.matches('details[data-nat-chk]'))nat.chkOpen=d.open;if(d&&d.matches&&d.matches('details[data-nat-btn]'))nat.btnOpen=d.open;if(d&&d.matches&&d.matches('details[data-nat-timer]'))nat.timerOpen=d.open;if(d&&d.matches&&d.matches('details[data-hy-memo]'))ui.hyMemoOpen=d.open;if(d&&d.matches&&d.matches('details[data-sheet]')){if(d.open)ui.openSheets.add(d.dataset.sheet);else ui.openSheets.delete(d.dataset.sheet);}},true);
@@ -6125,7 +6125,7 @@ async function syncAutoPull(){
 /* 공유 프로젝트 자동 받기가 막혔을 때 위 막대 상태 신호에 보인다 */
 function syncPullErr(e){
   const c=e&&(e.code||e.message)||'';
-  Sync.pullErr=e?(/permission/i.test(c)?'서버 규칙 게시가 필요해요':/unavailable|network|offline/i.test(c)?'연결되면 다시 시도해요':'잠시 뒤 다시 시도해 주세요'):'';
+  Sync.pullErr=e?(/permission/i.test(c)?'지금은 공유 목록을 불러올 수 없어요. 관리자에게 알려 주세요':/unavailable|network|offline/i.test(c)?'연결되면 다시 시도해요':'잠시 뒤 다시 시도해 주세요'):'';
   if(typeof sigUI==='function')sigUI();
 }
 /* ---- 계정 합치기 화면 ---- */
@@ -6172,7 +6172,7 @@ async function acctMerge(kind,email,pw){
     const c=(e&&e.code)||'';
     say(/provider-already-linked/.test(c)?'이미 '+(kind==='email'?'이메일':'구글')+' 로그인이 연결된 계정입니다'
       :/requires-recent-login/.test(c)?'로그아웃 후 다시 로그인한 뒤 해 주세요'
-      :/permission/.test(c)?'서버 규칙이 아직 예전 것입니다. Firebase 콘솔에 새 규칙을 게시하세요'
+      :/permission/.test(c)?'지금은 이 기능을 쓸 수 없어요. 관리자에게 알려 주세요'
       :syncLoginErr(e));
   }finally{setBusy(false);}
 }
@@ -6220,7 +6220,7 @@ function syncLoginErr(e){
   if(/email-already-in-use/.test(c))return '이미 가입된 이메일입니다. 로그인하거나 비밀번호 찾기를 쓰세요(구글로 가입했다면 구글로 로그인)';
   if(/weak-password/.test(c))return '비밀번호는 6자 이상으로 정하세요';
   if(/too-many-requests/.test(c))return '시도가 너무 많습니다. 잠시 뒤 다시 하세요';
-  if(/operation-not-allowed|admin-restricted/.test(c))return '이메일 로그인이 아직 켜져 있지 않습니다(관리자: Firebase 콘솔에서 켜기)';
+  if(/operation-not-allowed|admin-restricted/.test(c))return '이메일 로그인은 아직 쓸 수 없어요. 관리자에게 알려 주세요';
   if(/user-disabled/.test(c))return '사용이 막힌 계정입니다';
   if(/network/.test(c))return '서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요';
   return '문제가 생겼습니다: '+((e&&e.message)||e);
@@ -7095,7 +7095,7 @@ function latEd(p,ph,s){
       <div class="dur-meta"><span class="muted">${e.b?durLen(e)+'초':''}</span>${tag}${e.b?`<button type="button" class="btn small ghost" data-act="lat-x" ${A} data-i="${i}">${e.f.includes('x')?'중단 풀기':'중단 표시'}</button>`:''}<button type="button" class="btn small ghost danger" data-act="lat-del" ${A} data-i="${i}" aria-label="${i+1}번 시도 지우기">지우기</button></div>
     </div>`;}).join('');
   const live=open?`<button type="button" class="btn small primary" data-act="lat-resp" ${A}>반응 시작</button><button type="button" class="btn small" data-act="lat-stop" ${A}>중단</button><span class="muted lat-live" ${A} data-since="${durSec(open.a)}" data-max="${max}"></span>`
-    :`<button type="button" class="btn small primary" data-act="lat-cue" ${A}>지시</button><span class="muted">${plan&&done>=plan?'계획한 지시 다 잼':'지시하는 순간 누르기'}</span>`;
+    :`<button type="button" class="btn small primary" data-act="lat-cue" ${A}>지시</button><span class="muted">${plan&&done>=plan?'계획한 지시를 모두 기록했어요':'지시하는 순간 눌러 주세요'}</span>`;
   const isOpen=durOpen.has(s.id+':lat');
   return `<div class="meas-ed" id="ses-${s.id}-lat"><div class="bl-nat meas-live">${live}</div>
     <details class="dur-ed" data-dur-box="${s.id}:lat"${isOpen?' open':''}><summary>지연시간 ${esc(sum)}</summary>${rows}
@@ -7339,7 +7339,7 @@ function natTimerBox(){
       <label class="check"><input type="checkbox" data-tmr="renew"${t.renew?' checked':''}${t.min?'':' disabled'}> <span>끝나면 새 회기 이어서</span></label>
       <label class="check"><input type="checkbox" data-tmr="reset"${t.reset?' checked':''}${t.min&&t.renew?'':' disabled'}> <span>새 회기는 0부터</span></label>
     </div>
-    <div class="dur-foot muted"><span>회기 시작부터 잼</span><span>0으로=새 회기</span><span>끄면 같은 회기</span></div>
+    <div class="dur-foot muted"><span>시간은 회기 시작부터 재요.</span><span>켜면 다음 측정은 새 회기로 0부터 시작해요.</span><span>끄면 같은 회기에 이어서 기록해요.</span></div>
   </details>`;
 }
 async function natTimerSet(b){
@@ -7368,8 +7368,8 @@ function natBtnBox(m,on){
       <label class="check"><input type="checkbox" data-btn3="test"${b.test?' checked':''}${b.on?'':' disabled'}> <span>누르면 진동(잘 되나 확인)</span></label>
       ${v13&&!lv?`<label class="check"><input type="checkbox" data-btn3="start"${b.start!==false?' checked':''}${b.on?'':' disabled'}> <span>음량으로 회기 시작도</span></label>`:''}
     </div>
-    <div class="dur-foot muted"><span>${v13&&!lv&&b.start!==false?`회기 없으면 ${k}번=시작`:'회기는 타일·위젯으로'}</span>${lv?'<span>1·2·3번=강도 1·2·3</span><span>1.5초 뒤 기록</span>':`<span>${k}번=${next}</span><span>${k>1?`${k+1}번째 누름=취소`:'잘못 누르면 −1'}</span>`}<span>재생·통화 중엔 안 셈</span><span>화면 꺼졌을 때만</span></div>
-    ${b.on&&'alive' in b?`<div class="dur-foot"><strong>${b.alive?'누름 세는 중':'회기 열면 셈'}</strong><button type="button" class="btn small" data-act="nat-btn-refresh">기록 새로 보기</button></div>
+    <div class="dur-foot muted"><span>${v13&&!lv&&b.start!==false?`회기가 없을 때 ${k}번 누르면 시작해요.`:'회기는 타일이나 위젯으로 시작해요.'}</span>${lv?'<span>한 번 누르면 강도 1, 두 번은 2, 세 번은 3이에요.</span><span>누르고 1.5초 뒤에 기록돼요.</span>':`<span>${k}번 누르면 ${next}</span><span>${k>1?`${k+1}번째 누르면 취소돼요.`:'잘못 눌렀다면 −1로 빼요.'}</span>`}<span>음악을 틀거나 통화하는 중에는 세지 않아요.</span><span>화면이 꺼져 있을 때만 세요.</span></div>
+    ${b.on&&'alive' in b?`<div class="dur-foot"><strong>${b.alive?'누른 횟수를 세고 있어요':'회기를 열면 세기 시작해요'}</strong><button type="button" class="btn small" data-act="nat-btn-refresh">기록 새로 보기</button></div>
     <pre class="btn3-log">${esc(b.log||'아직 누른 기록 없음')}</pre>`:''}
   </details>`;
 }
@@ -7424,7 +7424,7 @@ async function natFollow(){
   if(!t&&!m)return;
   nat.following=true;
   try{
-    if(!m){const r=await PCN.clearTarget();nat.key=r.active?r.key:null;nat.target=null;natFollowSet(ref);toast(natNeedsApp(p,ref.ph)?'새 앱을 깔면 위젯 됨':'이 방법은 위젯 미지원');}
+    if(!m){const r=await PCN.clearTarget();nat.key=r.active?r.key:null;nat.target=null;natFollowSet(ref);toast(natNeedsApp(p,ref.ph)?'앱을 새 버전으로 설치하면 위젯을 쓸 수 있어요':'이 방법은 위젯으로 기록할 수 없어요');}
     else{
       const r=await PCN.setTarget(natTargetArgs(p,ref.ph,m));
       nat.key=r.active?r.key:null;nat.target=r.target&&r.target.on?r.target:null;natFollowSet(null);
@@ -7610,7 +7610,7 @@ function qmOpts(p){
       <div class="qm-cols" role="group" aria-label="측정 ${i+1} 색">${QM_COLORS.map(c=>`<button type="button" class="qm-sw${c.toLowerCase()===x.c.toLowerCase()?' on':''}" style="--sw:${c}" data-act="qm-col" data-i="${i}" data-c="${c}" aria-label="색 ${c}" aria-pressed="${c.toLowerCase()===x.c.toLowerCase()}"></button>`).join('')}<label class="qm-pick" title="색 직접 고르기"><input type="color" value="${x.c}" data-qm="c:${i}" aria-label="측정 ${i+1} 색 직접 고르기"><span>직접</span></label></div>
     </div>`;
   };
-  return `<div class="qm-n"><span>동시에</span><span class="trig-seg" role="group" aria-label="동시에 할 측정 수">${[1,2].map(n=>`<button type="button" class="seg-btn" data-act="qm-n" data-v="${n}" aria-pressed="${cfg.n===n}"${on?' disabled':''}>${n}개</button>`).join('')}</span><span class="muted">${on?'끈 뒤 바꿀 수 있음':cfg.n>1?'긴 측정 기준':'고른 측정만'}</span></div>
+  return `<div class="qm-n"><span>동시에</span><span class="trig-seg" role="group" aria-label="동시에 할 측정 수">${[1,2].map(n=>`<button type="button" class="seg-btn" data-act="qm-n" data-v="${n}" aria-pressed="${cfg.n===n}"${on?' disabled':''}>${n}개</button>`).join('')}</span><span class="muted">${on?'끈 뒤에 바꿀 수 있어요':cfg.n>1?'더 긴 측정을 기준으로 해요':'고른 측정 하나만 해요'}</span></div>
     <div class="qm-slots">${items.map(slot).join('')}</div>`;
 }
 /* 측정 화면 간편 측정: 회기 시작 방법을 간편 측정이 아닌 다른 것으로 정했으면 접어 둔다(켜져 있으면 펼침) */
@@ -7625,10 +7625,10 @@ function qmCard(p){
   const tgt=items.find(x=>x.k!=='abc')||items[0];const ok=!!(tgt&&natMode(p,tgt.k));
   const chip=x=>`<span class="qm-chip" style="--qc:${x.c}"><span class="qm-dot" aria-hidden="true"></span>${esc(QM_NAME[x.k])}${cfg.n>1&&x.k===main?' <small>기준</small>':''}</span>`;
   return `<section class="card qm-card" id="qm-card">
-    <div class="qm-head"><span class="qm-sum">${items.map(chip).join('<span class="muted">+</span>')}</span><button type="button" class="btn small" data-act="set-open-qm">옵션은 설정에서</button></div>
+    <div class="qm-head"><span class="qm-sum">${items.map(chip).join('<span class="muted">+</span>')}</span><button type="button" class="btn small" data-act="set-open-qm">설정에서 바꾸기</button></div>
     <div class="qm-go">${PCN?`<button type="button" class="btn${on?'':' primary'}" data-act="${on?'qm-off':'qm-on'}"${ok||on?'':' disabled'}>${on?'간편 측정 끄기':'간편 측정 켜기'}</button>
       ${on?`<button type="button" class="btn small" data-act="nat-pin">위젯 놓기</button><button type="button" class="btn small" data-act="nat-tile">빠른 설정 추가</button>${nat.ver>=6?`<button type="button" class="btn small${nat.bub&&nat.bub.on&&nat.bub.perm?' primary':''}" data-act="nat-bub">${nat.bub&&nat.bub.on&&nat.bub.perm?'떠 있는 아이콘 끄기':'떠 있는 아이콘'}</button>`:''}`:''}
-      <span class="muted">${on?'위젯·음량으로 기록':ok?'켜면 위젯·음량이 이 측정에':'새 앱 설치 필요'}</span>`:qkRow(p)}</div>
+      <span class="muted">${on?'위젯과 음량 버튼으로 기록해요':ok?'켜 두면 위젯과 음량 버튼 기록이 이 측정에 들어가요':'앱을 새 버전으로 설치해야 해요'}</span>`:qkRow(p)}</div>
   </section>`;
 }
 function qmSave(p,cfg){p.quick={n:cfg.n,items:cfg.items.map(x=>({k:x.k,c:x.c}))};p.updatedAt=nowISO();saveNow();const y=window.scrollY;render();window.scrollTo(0,y);setRefresh();}
@@ -7669,7 +7669,7 @@ function qmPcStart(p,ph){
   if(ph==='bl'||ph==='iv'){const o=items.find(x=>x.k!=='abc');items=[{k:ph,c:o?o.c:QM_COLORS[0]}].concat(items.filter(x=>x.k==='abc'));}/* '＋1 창 대기'를 누른 단계로 */
   const bi=items.find(x=>x.k!=='abc');const hasAbc=items.some(x=>x.k==='abc');
   const freq=!!bi&&p.procs.define.data.measure==='빈도';
-  if(!freq&&!hasAbc){toast('PC 단축키는 빈도·ABC만');return null;}
+  if(!freq&&!hasAbc){toast('PC 단축키는 빈도 기록과 ABC 기록에서만 쓸 수 있어요');return null;}
   const at=Date.now();const tk=freq?bi.k:null;const main=tk?qmMain(p,items):'abc';
   let sesId=null;
   if(tk){
@@ -8024,12 +8024,12 @@ function swCheck(p,ph){
   const m=natMode(p,ph);const b=nat.btn||{};const bub=nat.bub||{};
   const tgt=()=>{if(!natTargetOn(p,ph)){const t=nat.target&&projById(nat.target.pid);
     chg.push({id:'tgt',t:'앱 밖 측정',now:t?natTitle(t,nat.target.ph,nat.target.mode):'안 고름',to:natTitle(p,ph,m),def:true,run:()=>swSetTarget(p,ph,m)});}};
-  const bubOff=()=>{if(bub.on)chg.push({id:'bubOff',t:'떠 있는 아이콘',now:'켬',to:'끔',def:true,note:'한 가지 방법만',run:()=>swBub(false)});};
-  const startOff=()=>{if(nat.ver>=13&&b.on&&b.start!==false&&m!=='lvl')chg.push({id:'startOff',t:'음량으로 회기 시작',now:'켬',to:'끔',def:true,note:'기록은 그대로',run:()=>swBtn({start:false})});};
+  const bubOff=()=>{if(bub.on)chg.push({id:'bubOff',t:'떠 있는 아이콘',now:'켬',to:'끔',def:true,note:'한 번에 한 가지 방법만 써요',run:()=>swBub(false)});};
+  const startOff=()=>{if(nat.ver>=13&&b.on&&b.start!==false&&m!=='lvl')chg.push({id:'startOff',t:'음량으로 회기 시작',now:'켬',to:'끔',def:true,note:'지금까지 기록은 그대로 남아요',run:()=>swBtn({start:false})});};
   if(w==='tap'){if(PCN){bubOff();startOff();}return {st:chg.length?'fix':'ok',msg:"'시작'을 누르면 새 회기, ＋1로 기록",chg};}
   if(w==='vol'){
     if(!m||nat.ver<13)return {st:'no',msg:'새 앱 설치 필요',chg};
-    if(m==='lvl')return {st:'no',msg:'강도는 음량 시작 안 됨',chg};
+    if(m==='lvl')return {st:'no',msg:'강도 기록은 음량 버튼으로 시작할 수 없어요',chg};
     tgt();
     if(!b.on)chg.push({id:'btn',t:'음량 버튼으로 기록',now:'끔',to:`켬 · ${Number(b.count)||1}번`,def:true,run:()=>swBtn({on:true,start:true})});
     else if(b.start===false)chg.push({id:'start',t:'음량으로 회기 시작',now:'끔',to:'켬',def:true,run:()=>swBtn({start:true})});
@@ -8049,13 +8049,13 @@ function swCheck(p,ph){
       if(!(t&&natMode(p,t.k)))return {st:'no',msg:'새 앱 설치 필요',chg};
       const run=qmRun();return {st:'ok',msg:run&&run.pid===p.id?'간편 측정 켜져 있음':"'시작' 또는 위젯·음량",chg};}
     const o=qkGet();const hasAbc=qmCfg(p).items.slice(0,qmCfg(p).n).some(x=>x.k==='abc');
-    if(d.measure!=='빈도'&&!hasAbc)return {st:'no',msg:'PC 단축키는 빈도·ABC만',chg};
+    if(d.measure!=='빈도'&&!hasAbc)return {st:'no',msg:'PC 단축키는 빈도 기록과 ABC 기록에서만 쓸 수 있어요',chg};
     if(!o.on)chg.push({id:'qk',t:'간편 측정 단축키',now:'끔',to:`켬 · ${qkLabel(o)}`,def:true,run:()=>{qkSet(Object.assign(qkGet(),{on:true}));qkRefresh();}});
     return {st:chg.length?'fix':'ok',msg:chg.length?'단축키를 켜야 해요':`'시작' 또는 단축키 ${qkLabel(o)}`,chg};
   }
   if(w==='live'){
     if(d.measure!=='빈도')return {st:'no',msg:'빈도일 때만 써요',chg};
-    if(!matchMedia('(min-width:900px)').matches)return {st:'other',msg:'넓은 화면에서 써요',chg};
+    if(!matchMedia('(min-width:900px)').matches)return {st:'other',msg:'넓은 화면에서 쓸 수 있어요',chg};
     return {st:'ok',msg:"'시작'을 누르면 작은 ＋1 창",chg};
   }
   return {st:'none',msg:'',chg};
@@ -8187,7 +8187,7 @@ const HELP={
   'set:pg':{w:'절차 화면을 묶음 한 장씩 나눠 보여 줘요. 위 띠나 아래 이전·다음으로 옮겨요.',u:'한 화면에 모두 보고 싶으면 끄세요. 아래 가운데 숫자를 눌러도 바뀌어요.'},
   'set:ink':{w:'S펜으로 칸에 바로 써요. 숫자 칸은 키보드로 입력해요.',u:'\'S펜만 쓰기\'를 켜면 손바닥·손가락 터치는 무시해요. 이 기기에만 저장돼요.'},
   'set:qm':{w:'위젯·음량 버튼 한 번으로 여러 측정(기초선·중재·ABC)을 함께 시작하고 기록해요.',u:'한 수업에서 빈도와 ABC를 같이 잴 때 써요. 개수·종류·색은 여기서 정해요.'},
-  'set:qk':{w:'키보드 단축키로 간편 측정을 시작하고 ＋1 해요.',u:'같은 키 여러 번(연타)이나 조합키 중 고르고 \'커맨드 입력\'으로 키를 정해요.',d:'web'},
+  'set:qk':{w:'키보드 단축키로 간편 측정을 시작하고 ＋1 해요.',u:'같은 키 여러 번(연타)이나 조합키 중 고르고 \'키 정하기\'를 누른 뒤 쓰고 싶은 키를 눌러요.',d:'web'},
   'set:mini':{w:'작은 ＋1 창을 다른 프로그램 위에 띄워 ＋1 해요. 누르기·긋기 중 고를 수 있어요.',u:'회기 화면의 \'작은 ＋1 창 열기\'·\'휴대폰 회기 작은 창\'을 누르면 떠요.',d:'web'},
   'set:nat':{w:'앱이 뒤에 있거나 화면이 꺼져도 위젯·알림창·떠 있는 아이콘으로 기록해요.',u:'어느 학생의 어느 측정인지 먼저 고르세요. 켜면 아래 옵션이 열려요.',d:'app'},
   'set:bub':{w:'화면 옆 작은 아이콘 판에 고른 모양(기본 ○)을 그리면 회기가 시작돼요. 시작 모양은 ✓·Z·∧나 내가 그린 모양으로 바꿀 수 있어요.',u:'다른 앱을 쓰는 중에 회기를 시작할 때 써요. \'다른 앱 위 표시\' 권한이 필요해요. 내가 그린 모양은 판에 3번 그려 등록하고, 그려서 맞는지 시험해 보세요.',d:'app'},
@@ -8226,7 +8226,7 @@ const HELP={
   'pg:define/측정 방법':{w:'빈도·지속시간·지연시간·강도·간격 기록 중 하나를 골라요.',u:'단위와 고른 이유를 적어 두세요. 기초선과 중재에 같은 방법을 써요.'},
   'pg:define/정의 상태 · 수정 기록':{w:'초안 → 관찰 후 수정 → 확정 단계를 표시해요.',u:'고친 내용은 날짜와 함께 한 줄씩 남겨요.'},
   'pg:baseline/회기별 기록':{w:'관찰 1회마다 한 줄. 날짜·시작 시각·관찰 시간·측정값을 적어요.',u:'위 \'회기 시작\'에서 이 학생의 시작 방법을 정해요. 빈도는 ＋1 버튼으로 세요.'},
-  'pg:baseline/그래프 · 안정성':{w:'회기 값을 그래프로 보여 주고, 중앙값 ±25% 안에 든 비율로 안정성을 알려 줘요.',u:'값이 안정되면 기초선을 확정해요.'},
+  'pg:baseline/그래프 · 안정성':{w:'회기 값을 그래프로 보여 주고, 평균 ±15% 안에 든 회기가 80% 이상이면 안정적이라고 알려 줘요.',u:'값이 안정되면 기초선을 확정해요.'},
   'pg:baseline/기초선 확정':{w:'기초선을 끝내고 중재로 넘어간다고 표시해요.',u:'확정한 뒤에도 고칠 수 있어요.'},
   'pg:baseline/목표 기준':{w:'줄이기·늘리기 방향과 목표 값, 달성 기준을 정해요.',u:'목표 값은 그래프에 선으로 보여요.'},
   'pg:qabf/응답자':{w:'응답자마다 응답지를 하나씩 더해요.',u:'응답지를 골라 가며 문항에 답해요.'},
@@ -8316,7 +8316,7 @@ function gdSteps(){
   const g=gdGet()||{};const mine=gdMine();
   return [
     {t:'학생 프로젝트 만들기',s:'학생 코드로 하나 만들어요',ok:mine.length>0,act:'gd-proj'},
-    {t:'회기 시작 방법 고르고 준비',s:'학생마다 한 가지, 준비하기로 맞춰요',ok:mine.some(p=>swWay(p)),act:'gd-sw',need:mine.length?'':'1번 먼저'},
+    {t:'회기 시작 방법 고르고 준비',s:'학생마다 한 가지 방법을 정해 준비하기에서 맞춰 두세요',ok:mine.some(p=>swWay(p)),act:'gd-sw',need:mine.length?'':'1번부터 해 주세요'},
   ];
 }
 function gdPaint(){
@@ -8369,8 +8369,8 @@ const SET_ROWS=[
     const o=qkGet();const ns=[2,3,4,5].map(n=>`<option value="${n}"${n===o.n?' selected':''}>${n}번</option>`).join('');
     return `<span class="trig-seg" role="group" aria-label="단축키 방식"><button type="button" class="seg-btn" data-act="qk-mode" data-v="tap" aria-pressed="${o.mode!=='combo'}">연타</button><button type="button" class="seg-btn" data-act="qk-mode" data-v="combo" aria-pressed="${o.mode==='combo'}">조합</button></span>
       ${o.mode==='combo'?'':`<label class="field qm-key-n"><span class="sr-only">연타 횟수</span><select data-qk="n">${ns}</select></label>`}
-      <button type="button" class="btn small${qk.cap?' primary':''}" data-act="qk-cap">${qk.cap?(o.mode==='combo'?'조합키를 누르세요':'키를 누르세요'):'커맨드 입력'}</button>
-      <span class="mono">${esc(qkLabel(o))}</span><span class="muted">누르면 대기 창 + ＋1</span>`;}},
+      <button type="button" class="btn small${qk.cap?' primary':''}" data-act="qk-cap">${qk.cap?(o.mode==='combo'?'조합키를 누르세요':'키를 누르세요'):'키 정하기'}</button>
+      <span class="mono">${esc(qkLabel(o))}</span><span class="muted">누르면 대기 창이 열리고 1회가 더해져요</span>`;}},
   {id:'smin',g:'측정',t:'기본 회기 길이',get sc(){return syncMe()?'내 계정':'이 기기';},rel:['baseline','intervene','measure'],on:null,
     ctl:()=>{const v=sesMinDef();const l=SES_MINS.includes(v)?SES_MINS:SES_MINS.concat([v]).sort((a,b)=>a-b);return `<label class="field"><span class="sr-only">기본 회기 길이</span><select data-smin>${l.map(x=>`<option value="${x}"${x===v?' selected':''}>${x}분${x===SES_MIN_DEF?'(기본)':''}</option>`).join('')}</select></label>`;},
     hint:()=>'시간을 안 정하면 이 길이'},
@@ -8399,7 +8399,7 @@ const SET_ROWS=[
       <label class="field"><span>알림 방식</span><select data-chk="mode">${opt(CHK_MODES.filter(x=>x[0]!=='off'),k.mode)}</select></label>
       <label class="field"><span>응답 없을 때</span><select data-chk="miss">${opt(misses,k.miss)}</select></label>
       <label class="check"><input type="checkbox" data-chk="adj"${k.adj?' checked':''}> <span>늦게 누른 시작 고치기</span></label>`;}},
-  {id:'sw',g:'이 학생',t:'회기 시작 방법',sc:'이 학생',rel:['baseline','intervene','measure'],show:()=>!!curProject(),on:null,ctl:()=>'',hint:()=>'학생마다 한 가지만',more:()=>swStrip(curProject(),swPh(curProject()),'set')},
+  {id:'sw',g:'이 학생',t:'회기 시작 방법',sc:'이 학생',rel:['baseline','intervene','measure'],show:()=>!!curProject(),on:null,ctl:()=>'',hint:()=>'학생마다 한 가지 방법만 써요',more:()=>swStrip(curProject(),swPh(curProject()),'set')},
   {id:'abcauto',g:'이 학생',t:'ABC 저절로 시작',sc:'이 학생',rel:['abc','measure'],show:()=>!!curProject(),on:()=>{const p=curProject();return !!(p&&abcData(p).plan.auto);},ck:'data-plan-auto',
     hint:()=>'시작 시간이 되면 관찰 시작',more:()=>{const a=abcData(curProject()).plan;const here=ui.view==='proc'&&ui.proc==='abc';
       return `<span>${a.start?`시작 <b class="mono">${esc(a.start)}</b>${a.end?` · 끝 <b class="mono">${esc(a.end)}</b>`:''}`:'<span class="muted">시작 시간이 없어요</span>'}</span>${here?'<span class="muted">ABC 화면에서 시간 정함</span>':'<button type="button" class="btn small" data-act="set-go" data-key="abc">시간 정하러 가기</button>'}`;}},
@@ -8840,10 +8840,10 @@ async function aiSdk(){
 }
 function aiErrMsg(e){
   const m=String(e&&e.message||e||'');
-  if(/app.?check|attestation|recaptcha/i.test(m))return '앱 확인(App Check)에서 막혔습니다. 콘솔 설정을 확인하세요';
-  if(/billing|blaze|requires.*plan|PERMISSION_DENIED|403/i.test(m))return '권한·요금제 문제입니다(Blaze·AI Logic 켜짐 확인) · 원문: '+m.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').slice(0,220);/* 원문을 보여야 콘솔에서 무엇을 켤지 안다 */
-  if(/not.?found|404/i.test(m))return '모델을 찾지 못했습니다(AI 설정의 모델 이름 확인)';
-  if(/quota|429|RESOURCE_EXHAUSTED/i.test(m))return '사용 한도를 넘었습니다. 잠시 뒤 다시';
+  if(/app.?check|attestation|recaptcha/i.test(m))return 'AI 도움을 지금 쓸 수 없어요. 관리자에게 알려 주세요(앱 확인 단계)';
+  if(/billing|blaze|requires.*plan|PERMISSION_DENIED|403/i.test(m))return 'AI 도움을 지금 쓸 수 없어요. 관리자에게 알려 주세요 · 원문: '+m.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').slice(0,220);/* 원문을 보여야 콘솔에서 무엇을 켤지 안다 */
+  if(/not.?found|404/i.test(m))return 'AI 모델을 찾지 못했어요. AI 설정의 모델 이름을 확인해 주세요';
+  if(/quota|429|RESOURCE_EXHAUSTED/i.test(m))return 'AI 사용 한도를 넘었어요. 잠시 뒤 다시 해 보세요';
   if(/network|fetch|Failed to fetch|import/i.test(m))return '인터넷 연결을 확인하세요';
   return '실패: '+m.slice(0,100);
 }
@@ -8876,8 +8876,8 @@ function aiClaudeErr(M,e){
   const A=M&&(M.default||M.Anthropic);const m=String(e&&e.message||e||'');const st=e&&e.status;
   if((A&&A.AuthenticationError&&e instanceof A.AuthenticationError)||st===401)return '클로드 API 키가 맞지 않습니다(AI 설정에서 키 확인)';
   if((A&&A.PermissionDeniedError&&e instanceof A.PermissionDeniedError)||st===403)return '이 키로는 이 모델을 쓸 권한이 없습니다';
-  if((A&&A.NotFoundError&&e instanceof A.NotFoundError)||st===404)return '모델을 찾지 못했습니다(AI 설정의 모델 이름 확인)';
-  if((A&&A.RateLimitError&&e instanceof A.RateLimitError)||st===429)return '사용 한도를 넘었습니다. 잠시 뒤 다시';
+  if((A&&A.NotFoundError&&e instanceof A.NotFoundError)||st===404)return 'AI 모델을 찾지 못했어요. AI 설정의 모델 이름을 확인해 주세요';
+  if((A&&A.RateLimitError&&e instanceof A.RateLimitError)||st===429)return 'AI 사용 한도를 넘었어요. 잠시 뒤 다시 해 보세요';
   if(st===400&&/credit|balance|billing/i.test(m))return '크레딧이 부족합니다(Anthropic 콘솔 결제 확인)';
   if((A&&A.APIConnectionError&&e instanceof A.APIConnectionError)||/network|fetch|Failed to fetch|import/i.test(m))return '인터넷 연결을 확인하세요';
   return '실패: '+m.replace(/\s+/g,' ').slice(0,160);
@@ -9122,7 +9122,7 @@ function repHTML(p){
   ${sec(4,'기능평가',`${qf?`<h3>QABF</h3><table class="rep-kv">${qf}</table>`:''}${rtRows?`<h3>행동평정척도${rt.scale?' · '+esc(rt.scale):''}</h3><table class="rep-kv">${rtRows}</table>`:''}${repTable([repRow('평정척도 해석',rt.target),repRow('ABC 관찰',abc.length?`${abc.length}건 · 선행사건 ${tally(abc,'a',p).slice(0,3).map(([k,v])=>k+' '+v).join(', ')} · 후속결과 ${tally(abc,'c',p).slice(0,3).map(([k,v])=>k+' '+v).join(', ')}`:'')])}`)}
   ${sec(5,'가설',hs.length?`<ol>${hs.map(h=>`<li>${esc(hyPlain(p,h))}${aiT(h.evidence)?`<br><small>근거: ${esc(h.evidence)}</small>`:''}${h.confidence?` <small>(확신 ${esc(h.confidence)})</small>`:''}</li>`).join('')}</ol>`:'<p class="muted">기록 없음</p>')}
   ${sec(6,'중재 계획',repTable(MEMO_FIELDS.plan.map(([k,l])=>repRow(l,pl[k]))))}
-  ${sec(7,'중재 실행',`${ivl.length?`<ol class="rep-log">${ivl.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:'<p class="muted">회기 기록 없음</p>'}${repTable([repRow('프로그램 밖 기록',iv.log),repRow('실행 충실도',iv.fidelity)])}`)}
+  ${sec(7,'중재 실행',`${ivl.length?`<ol class="rep-log">${ivl.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:'<p class="muted">회기 기록 없음</p>'}${repTable([repRow('앱 밖에서 적은 기록',iv.log),repRow('실행 충실도',iv.fidelity)])}`)}
   ${sec(8,'평가',`<div class="rep-chart">${blChart(p,true)}</div>${evSentence(p)?`<p>${esc(evSentence(p))}</p>`:''}${repTable([repRow('결정',ev.decPick),...MEMO_FIELDS.evaluate.map(([k,l])=>repRow(l,ev[k]))])}`)}
   <section class="rep-sec rep-ai"><h2>종합 의견 <small class="no-print">AI 초안 · 고쳐 쓰기</small></h2>
     <div class="no-print row">${aiBtn('ai-rep',ai1?'AI 종합 의견 다시 쓰기':'AI 종합 의견 쓰기')}<button type="button" class="btn small ghost" data-act="ai-set">AI 설정</button></div>${aiErrLine('ai-rep')}
@@ -9151,6 +9151,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-11-1',d:'2026-12-11',k:'web',t:'화면 문구를 더 자연스럽게',items:['안내·알림 문장을 \'~해요\' 말투의 완결된 문장으로','도움말의 안정 범위 설명을 실제 계산(평균 ±15%, 80%)과 맞춤','칸 이름 통일: 아동→학생, 최종 종료 시간→종료 시각 등','칸과 화면 순서는 그대로']},
   {id:'2026-12-10-1',d:'2026-12-10',k:'web',t:'출처 문구 줄이기',items:['평가 > 자세히 맨 아래 출처를 책 이름(저자) 한 줄로 줄임']},
   {id:'2026-12-03-8',d:'2026-12-03',k:'apk',need:20,t:'원에서 그린 모양만 떼어 판별',items:['시작점에서 잠깐 멈춘 곳부터를 모양으로 봄','멈추지 않고 이어 그려도 모양이 시작된 곳을 찾아 봄','맞으면 시작점까지 간 줄은 옅게 보임']},
   {id:'2026-12-03-7',d:'2026-12-03',k:'apk',need:19,t:'시작점까지 가는 줄이 길어도 모양 인식',items:['원에서 손을 댄 채 모양의 시작점까지 간 뒤 그려도 맞게','시작점까지 가는 줄이 길어도 빼고 봄']},
@@ -9335,7 +9336,7 @@ Object.assign(actions,{
   'ai-set':()=>aiDlgOpen(),'ai-dlg-close':()=>aiDlgClose(),
   'ai-level':el=>{aiDlgSave();aiCfgSet({level:el.dataset.v});aiDlgOpen();},
   'ai-model-pick':el=>{aiDlgSave();aiCfgSet({model:el.dataset.v});aiDlgOpen();},
-  'ai-save':()=>{aiDlgSave();aiDlgClose();toast('AI 설정을 저장했습니다');},
+  'ai-save':()=>{aiDlgSave();aiDlgClose();toast('AI 설정을 저장했어요');},
   'ai-test':async()=>{aiDlgSave();const o=$('#ai-test');if(o)o.textContent='시험 중…';
     try{const t=await aiCall('연결 시험이다. "연결됨" 한 단어로만 답하라.',false);const x=$('#ai-test');if(x)x.textContent='연결됨 · '+aiCfg().model+' · 응답: '+t.slice(0,30);}
     catch(e){const x=$('#ai-test');if(x)x.textContent=e.message;}},
