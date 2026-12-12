@@ -92,6 +92,22 @@ service cloud.firestore {
         allow delete: if ownerPurging(pid);
       }
     }
+    // 앱 안 공지에서 지운 공지 id 목록 (2026-12-12): 누구나 읽고, 제작자 계정만 더할 수 있다(빼기·지우기는 안 됨 → 지운 공지가 되살아나지 않음)
+    // 제작자 = 이메일이 확인된 계정 중 이메일의 SHA-256이 아래 값인 계정(이메일을 그대로 적지 않으려고 해시로 비교)
+    function isMaker() {
+      return signedIn() && request.auth.token.email_verified == true
+        && hashing.sha256(request.auth.token.email.lower()).toHexString().lower()
+           == '3b070903a479cd5f1005807e60b8a90794b86fdf392472f2a93b98b86e289a5d';
+    }
+    match /meta/notices {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isMaker() && request.resource.data.hidden is list;
+      allow update: if isMaker() && request.resource.data.hidden is list
+        && request.resource.data.hidden.hasAll(resource.data.get('hidden', []));
+      allow delete: if false;
+    }
+
     // 내 정보: projects(내가 받은·만든 공유 프로젝트 목록, 다른 기기 자동 받기), links(합친 다른 계정). 본인만 읽고 쓴다.
     match /users/{uid}/{document=**} {
       allow read, write: if signedIn() && uid == me();

@@ -26,7 +26,7 @@
 - PC 입력칸 마우스 커서 · CSS 'PC 마우스: 입력칸 위 글자 커서'(@media hover:hover and pointer:fine, data SVG I 커서 흰 테두리+검은 심)
 - 도움말 ⓘ · HELP·hpBtn·hpOpen·hpProc · 설정, 절차, 묶음
 - 첫날 안내 · GD_KEY·gdSteps·gdPaint·gdAuto · 회기 시작 준비하기, 새 계정
-- 공지 · NOTICES·noticeUnseen·noticeOpen·noticeHome·noticeInit · 위 막대, 홈, apk 버전(PbsCounterPlugin ver)
+- 공지 · NOTICES·noticeUnseen·noticeOpen·noticeHome·noticeInit, 제작자만 지우기 noticeDel·noticeHidPull·noticeList(서버 meta/notices.hidden) · 위 막대, 홈, apk 버전(PbsCounterPlugin ver)
 - 개인정보 안내 · privInner·privOpen·PRIV_CONSENT · 설정 맨 아래
 - 손글씨(S펜) · inkOpen·inkSave·inkBind·inkScan·inkPenDetected·INK_SEL · 모든 글 칸, 공유(.ink), 입력 모드
 - 입력 모드·보며 쓰기 창 · inputModeSet·inputModeUI·kbOpen·kbApply · 손글씨, 상태 신호

@@ -757,6 +757,7 @@ textarea.kw-drop-on,input.kw-drop-on{outline:3px dashed var(--accent);outline-of
 .notice-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .notice-head b{font-size:.95rem}
 .notice-head .meta{font-size:.78rem;color:var(--muted)}
+.notice-head .notice-del{margin-left:auto;display:inline-flex;gap:6px}
 .notice-app{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-radius:10px;padding:10px 12px;background:var(--sunk);font-size:.9rem}
 .notice-app.warn{background:var(--warn-soft);color:var(--warn)}
 .card.notice-home{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;padding:12px 16px;text-align:left}
@@ -5860,7 +5861,7 @@ async function makeFirestoreAdapter(){
   return {
     name:'firestore',
     async init(onAuth){
-      const me=u=>u?{uid:u.uid,name:u.displayName||(u.email||'').split('@')[0]||'',email:u.email||''}:null;
+      const me=u=>u?{uid:u.uid,name:u.displayName||(u.email||'').split('@')[0]||'',email:u.email||'',ev:!!u.emailVerified}:null;
       this._onAuth=()=>onAuth(me(auth.currentUser));
       auth.languageCode='ko';/* 비밀번호 재설정 메일을 한국어로 */
       U.onAuthStateChanged(auth,u=>onAuth(me(u)));
@@ -6043,6 +6044,9 @@ async function makeFirestoreAdapter(){
     async liveCred(){const u=auth.currentUser;if(!u)return null;return {idToken:await u.getIdToken(),refresh:u.refreshToken||'',uid:u.uid};},
     liveWatchHost(pid,cb){return F.onSnapshot(sub(pid,'cells',key(LIVE_HOST)),s=>cb(s.exists()?syncParse(s.data().value):null),e=>cb(undefined,(e&&e.code)||'오류'));},
     liveWatchTaps(pid,cb){return F.onSnapshot(F.query(sub(pid,'cells'),F.where('path','>=',LIVE_TAP),F.where('path','<',LIVE_TAP+'\uf8ff')),s=>cb(s.docs.map(d=>syncParse(d.data().value)).filter(Boolean)),()=>{});},
+    /* 제작자가 지운 공지 id 목록(누구나 읽고, 제작자만 더함: firestore.rules meta/notices) */
+    async noticeHidden(){const s=await F.getDoc(F.doc(db,'meta','notices'));return s.exists()&&Array.isArray(s.data().hidden)?s.data().hidden:[];},
+    async noticeHide(id){await F.setDoc(F.doc(db,'meta','notices'),{hidden:F.arrayUnion(id),at:ts()},{merge:true});count(1);},
     watchDoc(pid,cb){return F.onSnapshot(pd(pid),s=>cb(s.exists()?s.data():null),()=>{});},
     watchMembers(pid,cb){return F.onSnapshot(sub(pid,'members'),s=>cb(s.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});return {uid:d.id,name:x.name||'',role:x.role||'',joinedAt:iso(x.joinedAt)};})),()=>{});},
     async removeMember(pid,uid){await F.deleteDoc(sub(pid,'members',uid));count(1);},
@@ -6066,6 +6070,7 @@ function syncOnAuth(u){
   if(!u&&mini.on)miniOff();
   if(u)setTimeout(prefWatch,0);else prefUnwatch();/* 화면·측정 설정도 계정에서, 로그인해 있는 동안 실시간으로 */
   if(u)setTimeout(hueAcctLoad,0);else if(before)hueLocal(null,null);/* 앱 색은 계정마다: 로그인하면 계정 색, 로그아웃하면 기본색 */
+  setTimeout(noticeHidPull,0);/* 제작자가 지운 공지 목록 받기·지우기 버튼 보일지 */
   if(u)setTimeout(syncAutoPull,0);/* 다른 기기에서 받은 공유 프로젝트도 내려받기 */
   if(!u&&PCN)setTimeout(natDrain,0);/* 설치형 앱: 숨긴 프로젝트의 앱 밖 측정도 끈다(natLockHidden) *//* 로그아웃: 세기 대기 창(작은 창·화면 안 ＋1)도 닫는다 */
   if(acctUid()!==before)setTimeout(render,0);/* 계정이 바뀌면 보이는 프로젝트가 달라진다 */
@@ -8796,6 +8801,7 @@ document.addEventListener('input',e=>{const el=e.target;if(!el||el.id!=='new-cod
 
 /* ---------- 앱 안 공지: 바뀐 점과 '새 apk 필요 / 앱 재시작만' ----------
    새 기능을 main에 올릴 때마다 NOTICES 맨 앞에 항목을 하나 넣는다(id는 겹치지 않게, 날짜-번호).
+   제작자가 앱에서 지운 공지는 서버 meta/notices.hidden에 id로 남아 계속 안 보인다. 지운 id를 다시 쓰지 말 것.
    k: 'apk' = android 폴더가 바뀜(새 apk 덮어 설치) / 'web' = index.html만 바뀜(앱 재시작만).
    need: 그 기능이 든 apk의 단계(PbsCounterPlugin의 ver). android를 바꾸면 ver를 올리고 그 값을 need에 적는다.
    5.1은 ver 5이면서 음량 누를 횟수(btn.count)가 있는 apk(ver를 올리지 않고 나간 것). */
@@ -9285,7 +9291,29 @@ const NOTICE_KEY='pbs-notice-seen';
 const NOTICE_NEED=Math.max(...NOTICES.map(n=>n.need||0));/* 최신 apk의 단계 */
 const notice={lvl:null,u:null};/* 설치된 apk의 단계(설치형 앱에서만, 모르면 null) */
 function noticeSeen(){try{return localStorage.getItem(NOTICE_KEY)||'';}catch(e){return '';}}
-function noticeUnseen(){const s=noticeSeen();const i=s?NOTICES.findIndex(n=>n.id===s):-1;return i<0?Math.min(NOTICES.length,10):i;}/* 본 기록이 없거나 너무 오래되면 최근 10개만 새 소식 */
+/* 제작자가 지운 공지: 서버 meta/notices.hidden(id 목록)에 남고, 기기에도 적어 둔다. 지운 id는 NOTICES에 다시 있어도 안 보인다(지웠다는 공지도 따로 띄우지 않는다) */
+const NOTICE_HID_KEY='pbs-notice-hidden';
+const NOTICE_MAKER='3b070903a479cd5f1005807e60b8a90794b86fdf392472f2a93b98b86e289a5d';/* 제작자 계정 이메일의 SHA-256(firestore.rules isMaker와 같은 값) */
+function noticeHid(){try{const a=JSON.parse(localStorage.getItem(NOTICE_HID_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function noticeHidSet(a){try{localStorage.setItem(NOTICE_HID_KEY,JSON.stringify([...new Set(a)]));}catch(e){}}
+function noticeList(){const h=new Set(noticeHid());return NOTICES.filter(n=>!h.has(n.id));}
+function noticeUnseen(){const s=noticeSeen();const i=s?NOTICES.findIndex(n=>n.id===s):-1;const h=new Set(noticeHid());return i<0?Math.min(noticeList().length,10):NOTICES.slice(0,i).filter(n=>!h.has(n.id)).length;}/* 본 기록이 없거나 너무 오래되면 최근 10개만 새 소식 */
+async function noticeIsMaker(){
+  const u=Sync.user;if(!u||!u.email||u.ev===false||!(window.crypto&&crypto.subtle))return false;
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(u.email).toLowerCase()));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===NOTICE_MAKER;}catch(e){return false;}
+}
+/* 로그인하면 서버의 지운 공지 목록을 받아 기기 목록과 합친다(서버가 비어도 기기 쪽은 지우지 않음, G-005) */
+async function noticeHidPull(){
+  notice.maker=await noticeIsMaker();
+  const ad=Sync.ad||(Sync.loading?await Sync.loading.catch(()=>null):null);if(!ad||!ad.noticeHidden)return;
+  try{const a=await ad.noticeHidden();if(Array.isArray(a)&&a.some(id=>!noticeHid().includes(id))){noticeHidSet(noticeHid().concat(a));noticeDot();if(ui.view==='home')render();}}catch(e){console.warn('noticeHidden',e&&e.code);}
+  const d=$('#notice-dlg');if(d&&!d.hidden)noticeOpen();
+}
+async function noticeDel(id){
+  if(!notice.maker||!Sync.ad||!Sync.ad.noticeHide){toast('제작자 계정으로 로그인해야 지울 수 있어요');return;}
+  try{await Sync.ad.noticeHide(id);}catch(e){console.warn('noticeHide',e&&e.code);toast('지우지 못했어요. 서버 규칙을 게시했는지 확인해 주세요');return;}
+  noticeHidSet(noticeHid().concat([id]));notice.ask=null;noticeOpen();toast('공지를 지웠어요');
+}
 function noticeOld(){return notice.lvl!=null&&notice.lvl<NOTICE_NEED;}
 function noticeKind(n){
   if(n.k!=='apk')return '<span class="pill ok">앱 재시작만</span>';
@@ -9310,8 +9338,9 @@ function noticeOpen(){
   const u=notice.u!=null?notice.u:noticeUnseen();notice.u=u;
   /* 위에는 새 소식(없으면 최근 10개)과 아직 안 깔린 apk 공지만, 나머지는 '지난 공지'로 접는다 */
   const nTop=Math.max(10,Math.min(u,20));const keep=(n,i)=>i<nTop||(n.k==='apk'&&notice.lvl!=null&&notice.lvl<(n.need||0));
-  const L=NOTICES.map((n,i)=>({n,i}));const top=L.filter(x=>keep(x.n,x.i)),rest=L.filter(x=>!keep(x.n,x.i));
-  const li=({n,i})=>`<li class="notice-item${i<u?' new':''}"><div class="notice-head">${i<u?'<span class="pill">새 소식</span>':''}<b>${esc(n.t)}</b><span class="meta">${esc(n.d.slice(5).replace('-','/'))}</span>${noticeKind(n)}</div><ul>${n.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></li>`;
+  const L=noticeList().map((n,i)=>({n,i}));const top=L.filter(x=>keep(x.n,x.i)),rest=L.filter(x=>!keep(x.n,x.i));
+  const del=n=>!notice.maker?'':notice.ask===n.id?`<span class="notice-del"><button type="button" class="btn small danger-solid" data-act="notice-del" data-id="${esc(n.id)}">지우기</button><button type="button" class="btn small" data-act="notice-del-no">취소</button></span>`:`<button type="button" class="btn small ghost notice-del" data-act="notice-del-ask" data-id="${esc(n.id)}" title="이 공지 지우기(제작자만)">지우기</button>`;
+  const li=({n,i})=>`<li class="notice-item${i<u?' new':''}"><div class="notice-head">${i<u?'<span class="pill">새 소식</span>':''}<b>${esc(n.t)}</b><span class="meta">${esc(n.d.slice(5).replace('-','/'))}</span>${noticeKind(n)}${del(n)}</div><ul>${n.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></li>`;
   let d=$('#notice-dlg');
   if(!d){d=document.createElement('div');d.id='notice-dlg';d.className='sync-dlg';document.body.appendChild(d);
     d.addEventListener('click',e=>{if(e.target===d)noticeClose();});}
@@ -9326,9 +9355,10 @@ function noticeOpen(){
   d.hidden=false;const h=d.querySelector('h2');if(h){h.tabIndex=-1;h.focus();}
   try{localStorage.setItem(NOTICE_KEY,NOTICES[0].id);}catch(e){}
 }
-function noticeClose(){const d=$('#notice-dlg');if(d){d.hidden=true;d.innerHTML='';}notice.u=null;noticeDot();if(ui.view==='home')render();}
+function noticeClose(){const d=$('#notice-dlg');if(d){d.hidden=true;d.innerHTML='';}notice.u=null;notice.ask=null;noticeDot();if(ui.view==='home')render();}
 document.addEventListener('keydown',e=>{const d=$('#notice-dlg');if(e.key==='Escape'&&d&&!d.hidden)noticeClose();});
-Object.assign(actions,{'notice-open':()=>noticeOpen(),'notice-close':()=>noticeClose()});
+Object.assign(actions,{'notice-open':()=>noticeOpen(),'notice-close':()=>noticeClose(),
+  'notice-del-ask':el=>{notice.ask=el.dataset.id;noticeOpen();},'notice-del-no':()=>{notice.ask=null;noticeOpen();},'notice-del':el=>noticeDel(el.dataset.id)});
 Object.assign(actions,{
   'pg-go':el=>pgGo(Number(el.dataset.i)),
   'pg-save':()=>{saveSend();toast(saveMsg());},
