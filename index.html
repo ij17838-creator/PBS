@@ -915,6 +915,8 @@ html.in-ink .ink-host{caret-color:transparent}
 .ai-err{margin:0;color:var(--rec);font-size:.88rem;font-weight:600}
 .ai-send summary{cursor:pointer;font-size:.82rem;color:var(--muted)}
 .ai-send pre{white-space:pre-wrap;font-family:var(--font-body);font-size:.8rem;max-height:220px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0 0}
+.ai-send-ed{display:block;width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:.8rem;line-height:1.5;min-height:140px;max-height:320px;overflow:auto;resize:vertical;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0 0}
+.ai-send-foot{justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.ai-send-foot .hint{margin:4px 0 0}
 .ai-prev{margin:-6px 0 12px}.ai-prev>summary{cursor:pointer;font-size:.85rem;color:var(--muted);padding:4px 0}.ai-prev[open]>summary{margin-bottom:6px}.ai-prev .ai-opts{margin:0;opacity:.92}
 .ai-opts{display:grid;gap:6px;margin:-4px 0 12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .ai-opt{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:8px 10px;background:var(--surface)}
@@ -8824,7 +8826,7 @@ const aiIsClaude=m=>/^claude-/i.test(String(m||''));
 function aiCKey(){try{return String(localStorage.getItem(AI_CKEY_KEY)||'').trim();}catch(e){return '';}}
 function aiCKeySet(v){try{v=String(v||'').trim();if(v)localStorage.setItem(AI_CKEY_KEY,v);else localStorage.removeItem(AI_CKEY_KEY);}catch(e){toast('이 기기에 저장하지 못했습니다');}}
 const AI_SYS='너는 특수교육과 긍정적 행동지원(PBS)을 돕는 조력자다. 교사가 입력한 자료만 근거로 삼고, 자료에 없는 사실을 지어내지 않는다. 학생을 진단하거나 낙인찍는 말을 쓰지 않는다. 한국어로, 교사가 바로 쓸 수 있는 쉬운 문장으로 쓴다.';
-const ai={busy:'',err:{},sdk:null,run:null};
+const ai={busy:'',err:{},sdk:null,run:null,send:{}};/* send: 고친 '보낼 내용'(프로젝트:자리 → {auto,text}). 이 화면을 연 동안만 */
 function aiCfg(){let o={};try{o=JSON.parse(localStorage.getItem(AI_CFG_KEY)||'{}')||{};}catch(e){}return {model:String(o.model||'').trim()||AI_MODEL_DEF,level:'HIGH'};}/* 사고 수준 고르기는 뺌(4.x는 높음만 받음). 예전에 저장된 MEDIUM도 높음으로 */
 function aiCfgSet(o){try{localStorage.setItem(AI_CFG_KEY,JSON.stringify(Object.assign(aiCfg(),o)));}catch(e){toast('이 기기에 저장하지 못했습니다');}}
 function aiAvail(){return aiIsClaude(aiCfg().model)||!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey);}
@@ -8934,7 +8936,15 @@ function aiFacts(p,withIv){
   }
   return out.filter(([,v])=>aiT(v)).map(([k,v])=>`[${k}]\n${v}`).join('\n\n');
 }
-function aiSendBox(text){return `<details class="ai-send"><summary>보낼 내용 보기</summary><pre>${esc(text)}</pre><p class="hint">학생 코드·민감 정보 제외</p></details>`;}
+/* 보낼 내용: 기본은 자동으로 만든 글. 고치면 고친 글이 그대로 AI로 간다 */
+function aiSendKey(p,k){return p.id+':'+k;}
+function aiSendText(p,k,auto){const e=ai.send[aiSendKey(p,k)];return e?e.text:auto;}
+function aiSendBox(p,k,auto,x){const e=ai.send[aiSendKey(p,k)];const ed=!!e;const stale=ed&&e.auto!==auto;
+  return `<details class="ai-send${x?' '+x:''}"${ed?' open':''}><summary>보낼 내용 보기${ed?' <span class="pill">고침</span>':''}</summary><textarea class="ai-send-ed" data-k="${k}" rows="8" aria-label="AI에 보낼 내용" spellcheck="false">${esc(ed?e.text:auto)}</textarea><div class="row ai-send-foot"><p class="hint">학생 코드·민감 정보 제외 · 고친 내용 그대로 보냄</p>${ed?`<button type="button" class="btn small ghost" data-act="ai-send-reset" data-k="${k}">처음 내용으로</button>`:''}</div>${stale?'<p class="hint">그 뒤 기록이 바뀜 · 처음 내용으로 누르면 새로 만듦</p>':''}</details>`;}
+function aiSendAuto(p,k){return k==='flow'?flowFacts(p):aiFacts(p,k!=='plan');}
+document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('.ai-send-ed'))return;const p=curProject();if(!p)return;const k=el.dataset.k;const key=aiSendKey(p,k);const o=ai.send[key];const auto=o?o.auto:aiSendAuto(p,k);
+  if(el.value===auto){delete ai.send[key];return;}
+  ai.send[key]={auto,text:el.value};});
 const AI_BUSY_HTML='<span class="ai-mark" aria-hidden="true">✦</span>쓰는 중… 누르면 취소';
 function aiBtn(act,label,extra){const on=ai.busy===act;return `<button type="button" class="btn small ai-go${on?' busy':''}" data-act="${act}"${ai.busy&&!on?' disabled':''}${extra||''}>${on?AI_BUSY_HTML:`<span class="ai-mark" aria-hidden="true">✦</span>${esc(label)}`}</button>`;}
 function aiErrLine(k){return ai.err[k]?`<p class="ai-err" role="alert">${esc(ai.err[k])}</p>`:'';}
@@ -8957,7 +8967,7 @@ function aiRefresh(){$$('.ai-go').forEach(b=>{const on=b.dataset.act===ai.busy;b
 const AI_PLAN_KEYS=[['antecedent',3],['replacement',3],['consequence',3],['crisis',2]];
 async function aiPlanRun(p){
   const n=Object.fromEntries(AI_PLAN_KEYS);
-  const prompt=`아래는 한 학생의 긍정적 행동지원 자료다.\n\n${aiFacts(p)}\n\n이 자료를 근거로 중재 방법을 제안하라. 추정 기능에 맞고, 기초선 수치와 학생 특성(강점·선호·의사소통)을 활용하라. 교사 혼자 수업 중에 실행할 수 있어야 한다.\n다음 JSON만 출력하라:\n{"antecedent":[…${n.antecedent}개],"replacement":[…${n.replacement}개],"consequence":[…${n.consequence}개],"crisis":[…${n.crisis}개]}\n각 항목은 {"title":"12자 이내 이름","text":"교사가 할 일 1~2문장","why":"근거가 된 자료 한 문장(예: 가설 기능, 기초선 평균, 선호)"}.\nantecedent=선행사건 중재(환경 조정), replacement=같은 기능의 대체행동 교수, consequence=후속결과 중재, crisis=위기 대응·역할 분담.`;
+  const prompt=`아래는 한 학생의 긍정적 행동지원 자료다.\n\n${aiSendText(p,'plan',aiFacts(p))}\n\n이 자료를 근거로 중재 방법을 제안하라. 추정 기능에 맞고, 기초선 수치와 학생 특성(강점·선호·의사소통)을 활용하라. 교사 혼자 수업 중에 실행할 수 있어야 한다.\n다음 JSON만 출력하라:\n{"antecedent":[…${n.antecedent}개],"replacement":[…${n.replacement}개],"consequence":[…${n.consequence}개],"crisis":[…${n.crisis}개]}\n각 항목은 {"title":"12자 이내 이름","text":"교사가 할 일 1~2문장","why":"근거가 된 자료 한 문장(예: 가설 기능, 기초선 평균, 선호)"}.\nantecedent=선행사건 중재(환경 조정), replacement=같은 기능의 대체행동 교수, consequence=후속결과 중재, crisis=위기 대응·역할 분담.`;
   const j=aiJson(await aiCall(prompt,true));
   const items={};AI_PLAN_KEYS.forEach(([k])=>{items[k]=(Array.isArray(j[k])?j[k]:[]).filter(x=>x&&aiT(x.text)).slice(0,4).map(x=>({title:aiT(x.title).slice(0,30),text:aiT(x.text),why:aiT(x.why),used:false}));});
   if(!AI_PLAN_KEYS.some(([k])=>items[k].length))throw new Error('제안을 읽지 못했습니다. 다시 시도하세요');
@@ -8975,7 +8985,7 @@ const AI_WARN='AI 생성 결과에는 오류나 편향이 포함될 수 있으�
 function aiWarn(x){return `<p class="hint ai-warn${x?' '+x:''}">${AI_WARN}</p>`;}
 function aiPlanBar(p){
   const o=aiOut(p,'plan');
-  return `<div class="ai-bar"><div class="row">${aiBtn('ai-plan',o?'AI 제안 다시 받기':'AI 중재 제안 받기')}<button type="button" class="btn small ghost" data-act="ai-set">AI 설정</button>${o?`<small class="muted">${fmtShort(o.at)} 제안 · 고르면 칸에 들어감</small>`:'<small class="muted">고르면 칸에 들어감</small>'}</div>${aiErrLine('ai-plan')}${aiWarn()}${aiSendBox(aiFacts(p))}</div>`;
+  return `<div class="ai-bar"><div class="row">${aiBtn('ai-plan',o?'AI 제안 다시 받기':'AI 중재 제안 받기')}<button type="button" class="btn small ghost" data-act="ai-set">AI 설정</button>${o?`<small class="muted">${fmtShort(o.at)} 제안 · 고르면 칸에 들어감</small>`:'<small class="muted">고르면 칸에 들어감</small>'}</div>${aiErrLine('ai-plan')}${aiWarn()}${aiSendBox(p,'plan',aiFacts(p))}</div>`;
 }
 function planGoalLine(p){
   const hs=hyAll(p);const bd=p.procs.baseline.data;const st=blStats(blVals(bd.sessions));const u=p.procs.define.data.unit||'';
@@ -9034,7 +9044,7 @@ function evSentence(p){
   return s.join(' ');
 }
 async function aiEvRun(p){
-  const prompt=`아래는 한 학생의 긍정적 행동지원 자료다.\n\n${aiFacts(p,true)}\n\n기초선 대비 중재기의 변화를 평가 보고서용 문단으로 써라. 4~6문장, 위 수치만 근거로 쓰고 숫자를 바꾸지 마라. 변화의 크기, PND, 추세, 목표 달성 여부를 포함하고, 마지막 문장은 '검토 의견:'으로 시작해 유지·수정·중단 중 무엇을 검토할지 근거와 함께 한 문장으로 써라. 머리말·목록 기호 없이 문단만 출력하라.`;
+  const prompt=`아래는 한 학생의 긍정적 행동지원 자료다.\n\n${aiSendText(p,'ev',aiFacts(p,true))}\n\n기초선 대비 중재기의 변화를 평가 보고서용 문단으로 써라. 4~6문장, 위 수치만 근거로 쓰고 숫자를 바꾸지 마라. 변화의 크기, PND, 추세, 목표 달성 여부를 포함하고, 마지막 문장은 '검토 의견:'으로 시작해 유지·수정·중단 중 무엇을 검토할지 근거와 함께 한 문장으로 써라. 머리말·목록 기호 없이 문단만 출력하라.`;
   const t=(await aiCall(prompt,false)).replace(/^\s*[-*]\s+/gm,'').trim();
   aiOutSet(p,'ev',{at:nowISO(),text:t});
 }
@@ -9053,7 +9063,7 @@ function flowFacts(p){
 }
 async function flowRun(p){
   const rows=flowRows(p);if(!rows.length)throw new Error('ABC 기록이 없습니다');
-  const prompt=`아래는 한 학생의 ABC 관찰 기록이다. 행 번호(R1…)는 시간 순서다.\n\n${flowFacts(p)}\n\n이 학생의 행동 기능을 추정하라. 지켜야 할 것:\n- 한 행이 아니라 전체 흐름을 본다. 같은 종류의 상황 뒤에 행동이 반복되는지, 행동 뒤 학생에게 무엇이 바뀌었는지(과제가 멈췄는지 이어졌는지, 관심을 받았는지, 원하던 것을 얻었는지, 아무것도 바뀌지 않았는지), 그 뒤 행동이 다시 나왔는지·줄었는지를 이어서 본다.\n- 교사의 반응 낱말(예: 제지, 잡음)은 교사 입장이다. 그 반응으로 학생에게 무엇이 바뀌었는지로 해석하고, 드러나지 않으면 모른다고 한다.\n- 표현이 달라도 같은 뜻이면 같은 흐름으로 묶는다(예: 학습지 제시·문제 풀자고 제안·쓰기 지시).\n- 관찰자 해석은 사실이 아니므로 근거로 쓰지 않는다.\n- 기록에 없는 것은 지어내지 않는다.\n다음 JSON만 출력하라:\n{"functions":[{"f":"관심 얻기|과제·요구 피하기|물건·활동 얻기|감각 자극 얻기|신체적 불편 줄이기 중 하나","level":"뚜렷|기울어짐|약함","flow":"반복된 흐름을 '상황 → 행동 → 학생에게 바뀐 것'으로 한 문장","rows":["근거 행 번호"],"why":"학생 입장에서 그렇게 본 이유 1~2문장"}],"unclear":["판단이 어려운 점이나 더 관찰할 것, 0~3개"],"summary":"전체를 한 문장으로"}\nfunctions는 근거가 있는 것만 강한 순서로 넣는다.`;
+  const prompt=`아래는 한 학생의 ABC 관찰 기록이다. 행 번호(R1…)는 시간 순서다.\n\n${aiSendText(p,'flow',flowFacts(p))}\n\n이 학생의 행동 기능을 추정하라. 지켜야 할 것:\n- 한 행이 아니라 전체 흐름을 본다. 같은 종류의 상황 뒤에 행동이 반복되는지, 행동 뒤 학생에게 무엇이 바뀌었는지(과제가 멈췄는지 이어졌는지, 관심을 받았는지, 원하던 것을 얻었는지, 아무것도 바뀌지 않았는지), 그 뒤 행동이 다시 나왔는지·줄었는지를 이어서 본다.\n- 교사의 반응 낱말(예: 제지, 잡음)은 교사 입장이다. 그 반응으로 학생에게 무엇이 바뀌었는지로 해석하고, 드러나지 않으면 모른다고 한다.\n- 표현이 달라도 같은 뜻이면 같은 흐름으로 묶는다(예: 학습지 제시·문제 풀자고 제안·쓰기 지시).\n- 관찰자 해석은 사실이 아니므로 근거로 쓰지 않는다.\n- 기록에 없는 것은 지어내지 않는다.\n다음 JSON만 출력하라:\n{"functions":[{"f":"관심 얻기|과제·요구 피하기|물건·활동 얻기|감각 자극 얻기|신체적 불편 줄이기 중 하나","level":"뚜렷|기울어짐|약함","flow":"반복된 흐름을 '상황 → 행동 → 학생에게 바뀐 것'으로 한 문장","rows":["근거 행 번호"],"why":"학생 입장에서 그렇게 본 이유 1~2문장"}],"unclear":["판단이 어려운 점이나 더 관찰할 것, 0~3개"],"summary":"전체를 한 문장으로"}\nfunctions는 근거가 있는 것만 강한 순서로 넣는다.`;
   const j=aiJson(await aiCall(prompt,true));
   const ok=new Set(FUNCS);const nos=new Set(rows.map(x=>x.no));
   const fns=(Array.isArray(j.functions)?j.functions:[]).filter(x=>x&&ok.has(aiT(x.f))).slice(0,5).map(x=>({f:aiT(x.f),level:['뚜렷','기울어짐','약함'].includes(aiT(x.level))?aiT(x.level):'약함',flow:aiT(x.flow),why:aiT(x.why),rows:(Array.isArray(x.rows)?x.rows:[]).map(v=>aiT(v).toUpperCase().replace(/^(\d+)$/,'R$1')).filter(v=>nos.has(v)).slice(0,20)}));
@@ -9071,7 +9081,7 @@ function flowAiView(p){
     ${x.rows.length?`<details><summary class="ai-why">근거 행 ${x.rows.length}개</summary><ul class="flow-rows">${x.rows.map(n=>{const r=by.get(n);return r?`<li><b>${n}</b>${r.time?`<small class="mono">${fmtTime(r.time)}</small> `:''}${esc(r.a||'-')} → ${esc(r.b||'-')} → ${esc(r.c||'-')}</li>`:'';}).join('')}</ul></details>`:''}</div>`;};
   return `<div class="ai-bar flow-ai"><div class="row">${aiBtn('ai-flow',o?'AI로 흐름 다시 읽기':'AI로 흐름 읽기')}<button type="button" class="btn small ghost" data-act="ai-set">AI 설정</button><small class="muted">${o?`${fmtShort(o.at)} · ${o.n}행 읽음${stale?' · 그 뒤 기록 바뀜':''}`:'판단은 교사가'}</small></div>${aiErrLine('ai-flow')}${aiWarn()}
     ${o?`${o.summary?`<p class="flow-q">${esc(o.summary)}</p>`:''}${o.fns.map(card).join('')}${o.unclear.length?`<p class="ai-why">더 볼 것 · ${o.unclear.map(esc).join(' / ')}</p>`:''}${o.fns.length?`<div class="row"><button type="button" class="btn small" data-act="flow-put">근거 칸에 넣기</button><small class="muted">가설 1 근거 끝에</small></div>`:''}`:''}
-    ${aiSendBox(flowFacts(p))}</div>`;
+    ${aiSendBox(p,'flow',flowFacts(p))}</div>`;
 }
 function flowText(o){return 'ABC 흐름(AI 읽기, '+fmtShort(o.at)+'): '+o.fns.map(x=>`${x.f} ${x.level}${x.flow?` — ${x.flow}`:''}${x.rows.length?` (${x.rows.join(', ')})`:''}`).join('; ');}
 function evAutoView(p){
@@ -9080,7 +9090,7 @@ function evAutoView(p){
     <p class="ev-text">${esc(s)}</p>
     <div class="ai-bar"><div class="row">${aiBtn('ai-ev',o?'AI 문단 다시 쓰기':'AI로 문단 쓰기')}<button type="button" class="btn small ghost" data-act="ai-set">AI 설정</button></div>${aiErrLine('ai-ev')}${aiWarn()}
     ${o?`<div class="ai-opt"><div class="ai-opt-t"><b>AI 문단</b><small class="muted">${fmtShort(o.at)}</small><button type="button" class="btn small" data-act="ai-ev-put">변화 칸에 넣기</button></div><p>${esc(o.text)}</p></div>`:''}
-    ${aiSendBox(aiFacts(p,true))}</div></div>`;
+    ${aiSendBox(p,'ev',aiFacts(p,true))}</div></div>`;
 }
 function evPut(p,t){
   const d=p.procs.evaluate.data;const cur=String(d.change||'');
@@ -9131,11 +9141,11 @@ function repHTML(p){
   ${sec(7,'중재 실행',`${ivl.length?`<ol class="rep-log">${ivl.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:'<p class="muted">회기 기록 없음</p>'}${repTable([repRow('앱 밖에서 적은 기록',iv.log),repRow('실행 충실도',iv.fidelity)])}`)}
   ${sec(8,'평가',`<div class="rep-chart">${blChart(p,true)}</div>${evSentence(p)?`<p>${esc(evSentence(p))}</p>`:''}${repTable([repRow('결정',ev.decPick),...MEMO_FIELDS.evaluate.map(([k,l])=>repRow(l,ev[k]))])}`)}
   <section class="rep-sec rep-ai"><h2>종합 의견 <small class="no-print">AI 초안 · 고쳐 쓰기</small></h2>
-    <div class="no-print row">${aiBtn('ai-rep',ai1?'AI 종합 의견 다시 쓰기':'AI 종합 의견 쓰기')}<button type="button" class="btn small ghost" data-act="ai-set">AI 설정</button></div>${aiErrLine('ai-rep')}
+    <div class="no-print row">${aiBtn('ai-rep',ai1?'AI 종합 의견 다시 쓰기':'AI 종합 의견 쓰기')}<button type="button" class="btn small ghost" data-act="ai-set">AI 설정</button></div>${aiErrLine('ai-rep')}${aiSendBox(p,'rep',aiFacts(p,true),'no-print')}
     <div class="rep-opinion" id="rep-opinion" contenteditable="true" aria-label="종합 의견" data-ph="여기에 종합 의견을 쓰세요">${esc(ai1&&ai1.text||'').replace(/\n/g,'<br>')}</div>${aiWarn('no-print')}</section>`;
 }
 async function aiRepRun(p){
-  const prompt=`아래는 한 학생의 긍정적 행동지원 전 과정 자료다.\n\n${aiFacts(p,true)}\n\n상담·협의회에서 보호자와 동료 교사에게 줄 보고서의 '종합 의견'을 써라. 3개 문단: (1) 학생과 표적행동, 기능평가로 세운 가설 (2) 실행한 중재와 수치로 본 변화 (3) 앞으로의 지원 방향과 가정 협력 제안. 각 문단 3~4문장, 위 자료와 수치만 근거로 쓰고 학생의 강점을 함께 드러내라. 머리말·목록 기호 없이 문단만, 문단 사이는 빈 줄 하나.`;
+  const prompt=`아래는 한 학생의 긍정적 행동지원 전 과정 자료다.\n\n${aiSendText(p,'rep',aiFacts(p,true))}\n\n상담·협의회에서 보호자와 동료 교사에게 줄 보고서의 '종합 의견'을 써라. 3개 문단: (1) 학생과 표적행동, 기능평가로 세운 가설 (2) 실행한 중재와 수치로 본 변화 (3) 앞으로의 지원 방향과 가정 협력 제안. 각 문단 3~4문장, 위 자료와 수치만 근거로 쓰고 학생의 강점을 함께 드러내라. 머리말·목록 기호 없이 문단만, 문단 사이는 빈 줄 하나.`;
   const t=(await aiCall(prompt,false)).replace(/^\s*[-*]\s+/gm,'').trim();
   aiOutSet(p,'rep',{at:nowISO(),text:t});
 }
@@ -9157,6 +9167,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-14-1',d:'2026-12-14',k:'web',t:'AI에 보낼 내용 고쳐 보내기',items:['AI 쓰는 네 곳(ABC 흐름 읽기·중재 제안·평가 문단·보고서 종합 의견)의 \'보낼 내용 보기\'를 직접 고칠 수 있음','고친 내용이 그대로 AI로 감 · \'처음 내용으로\'로 되돌리기','보고서 종합 의견에도 보낼 내용 칸 생김(인쇄·저장에는 안 나옴)','고친 내용은 앱을 다시 열면 자동 내용으로 돌아감']},
   {id:'2026-12-11-1',d:'2026-12-11',k:'web',t:'화면 문구를 더 자연스럽게',items:['안내·알림 문장을 \'~해요\' 말투의 완결된 문장으로','도움말의 안정 범위 설명을 실제 계산(평균 ±15%, 80%)과 맞춤','칸 이름 통일: 아동→학생, 최종 종료 시간→종료 시각 등','칸과 화면 순서는 그대로']},
   {id:'2026-12-10-1',d:'2026-12-10',k:'web',t:'출처 문구 줄이기',items:['평가 > 자세히 맨 아래 출처를 책 이름(저자) 한 줄로 줄임']},
   {id:'2026-12-03-8',d:'2026-12-03',k:'apk',need:20,t:'원에서 그린 모양만 떼어 판별',items:['시작점에서 잠깐 멈춘 곳부터를 모양으로 봄','멈추지 않고 이어 그려도 모양이 시작된 곳을 찾아 봄','맞으면 시작점까지 간 줄은 옅게 보임']},
@@ -9381,6 +9392,7 @@ Object.assign(actions,{
   'ai-ev-put':()=>{const p=curProject();const o=aiOut(p,'ev');if(o&&o.text)evPut(p,o.text);},
   'ai-rep':()=>{const p=curProject();aiRun('ai-rep',()=>aiRepRun(p));},
   'ai-flow':()=>{const p=curProject();aiRun('ai-flow',()=>flowRun(p));},
+  'ai-send-reset':el=>{const p=curProject();if(!p)return;delete ai.send[aiSendKey(p,el.dataset.k)];aiRepaint();toast('처음 내용으로 되돌렸습니다');},
   'flow-put':()=>{const p=curProject();const o=aiOut(p,'flow');if(!o||!o.fns.length)return;const t=flowText(o);const d=p.procs.hypo.data;const cur=String(d.evidence||'');
     if(cur.includes(t)){toast('이미 근거 칸에 들어 있습니다');return;}
     d.evidence=cur.trim()?cur.replace(/\s+$/,'')+'\n'+t:t;touch(p,'hypo');saveNow();const y=window.scrollY;render();window.scrollTo(0,y);toast('흐름 읽기를 근거에 넣었습니다');},
