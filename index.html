@@ -1372,10 +1372,13 @@ const QABF_SCALES=[
   {key:'tan',name:'획득(물건)',en:'Tangible'}
 ];
 /* QABF 문항 칸 기본값: 원 검사(Matson & Vollmer, 1995) 문장이 아니라 이 앱이 새로 쓴 짧은 상황 요약(2026-12-03, 저작권). 원문은 검사지를 가진 사람이 '문항 문구 설정'에 직접 넣음.
+   2026-12-22: 문항은 프로젝트마다(qabf.data.items) 처음부터 직접 씀. store.settings.qabfItems는 예전 프로젝트(응답지 있음)를 옮길 때만 씀
    QABF_OLD_H: 예전 기본 문구의 해시(문장은 남기지 않음). 기기에 그 문구가 그대로 있으면 새 요약으로 바꾸고, 사용자가 고친 문구는 그대로 둠 */
 const QABF_DEFAULT_ITEMS=["주변 사람의 주의를 끌고 싶을 때","공부·작업 자리를 떠나고 싶을 때","스스로 감각을 즐기는 듯할 때","통증이 있을 때","갖고 싶은 물건·간식이 있을 때","꾸지람 같은 반응도 반기는 듯할 때","씻기·옷 입기 같은 일을 하라고 할 때","곁에 아무도 없을 때도","몸이 좋지 않은 날","가지고 있던 물건을 치울 때","자기 쪽을 봐 주길 바랄 때","싫어하는 과제가 주어질 때","할 거리가 없을 때","몸이 거슬리거나 불편할 때","원하는 물건을 어른이 들고 있을 때","어른이 어떻게 반응할지 살필 때","사람들에게서 떨어지고 싶을 때","주변과 상관없이 같은 동작을 되풀이할 때","덥거나 배고픈 등 몸 상태가 나쁠 때","원하는 물건이 눈앞에 있을 때","'나 좀 봐 줘'라는 뜻으로 보일 때","'그만 시켜'라는 뜻으로 보일 때","행동 그 자체를 즐기는 듯할 때","아프다는 신호로 보일 때","'그거 줘'라는 뜻으로 보일 때"];
 const QABF_OLD_H=["x5xxwx","ypsc64","27auxv","128maa7","z2iuir","1jc5be3","1gp032x","vxrlxe","gwzf77","1wnjw8d","1pmazkb","18fvdot","1clfiur","1d4msjv","1c0vca0","xfagf3","ezy0en","pv95ti","10cecyc","t3rvor","gj4b2n","i346j0","wl7nt3","bn7a81","167x43p"];
 function qabfHash(t){let x=0x811c9dc5;for(const c of String(t)){x^=c.codePointAt(0);x=Math.imul(x,16777619)>>>0;}return x.toString(36);}
+let qabfLegacySrc=null;/* 저장 자료를 읽는 중(store가 아직 없을 때) 예전 기기 공통 문구 */
+function qabfLegacy(){try{if(store&&store.settings&&store.settings.qabfItems)return store.settings.qabfItems;}catch(e){}return qabfLegacySrc;}
 function fillQabfDefaults(st){const it=st.qabfItems;QABF_DEFAULT_ITEMS.forEach((t,i)=>{const n=i+1;if(!it[n]||qabfHash(it[n])===QABF_OLD_H[i])it[n]=t;});return st;}
 const QABF_OPTS=[{v:'X',full:'해당 없음',sub:'상황 자체가 없음',tip:'그 상황이 이 학생에게 아예 없어요(예: 혼자 있을 일이 없음). 합계에서 빠져요.'},{v:'0',full:'전혀 없음',sub:'상황은 있고 행동 없음',tip:'그 상황은 있는데 행동은 한 번도 안 보여요. 0점으로 합계에 들어가요.'},{v:'1',full:'드물게'},{v:'2',full:'가끔'},{v:'3',full:'자주'}];
 const DEFAULT_A=['과제·학습지 제시','지시·요구','활동 전환','관심 없음(혼자 있음)','선호물 제거·거절','기다리기','또래와 상호작용','소음·감각 자극'];
@@ -1416,7 +1419,7 @@ function blankStore(){return {version:1,projects:[],settings:fillQabfDefaults({q
 function loadStore(){
   try{
     const raw=localStorage.getItem(LS_KEY);syncedRaw=raw;
-    if(raw){const s=JSON.parse(raw);if(s&&Array.isArray(s.projects)){s.settings=s.settings||{};s.settings.qabfItems=s.settings.qabfItems||{};fillQabfDefaults(s.settings);s.projects.forEach(ensureProject);return s;}}
+    if(raw){const s=JSON.parse(raw);if(s&&Array.isArray(s.projects)){s.settings=s.settings||{};s.settings.qabfItems=s.settings.qabfItems||{};fillQabfDefaults(s.settings);qabfLegacySrc=s.settings.qabfItems;s.projects.forEach(ensureProject);return s;}}
     firstRun=true;
     localStorage.setItem(LS_KEY+':probe','1');localStorage.removeItem(LS_KEY+':probe');
   }catch(e){storageOK=false;firstRun=true;}
@@ -1426,7 +1429,7 @@ function defaultData(key){
   switch(key){
     case 'profile':return {grade:'',age:'',gender:'',classType:'',classNote:'',homeroom:'',specialTeacher:'',referDate:'',referBy:'',referReason:'',disability:'',diagDate:'',meds:'',sensory:'',health:'',comm:[],commNote:'',academic:'',attention:'',social:'',daily:'',motor:'',strengths:'',likes:'',prefs:[],teach:'',hard:'',dislikes:'',triggers:'',history:[],supports:'',family:'',homeBeh:'',contact:'',homeWish:'',goalStudent:'',goalFamily:'',goalTeacher:''};
     case 'define':return {name:'',definition:'',start:'',end:'',examples:'',nonExamples:'',measures:[],setting:'',checks:[],stage:'초안',sources:[],sourceNote:'',priority:[],priorityNote:'',boundary:'',episode:'',questions:'',planWhen:'',planLength:'',planPeriod:'',planObserver:'',planDate:'',planTools:'',planIoa:'',measure:'',unit:'',measureWhy:'',measureFixed:false,ioaDone:false,ioaNote:'',revLog:'',latCue:'',latResp:'',latMax:'60',latPlan:'3',lvl1:'',lvl2:'',lvl3:'',lvlAgg:'평균',ivType:'순간 표집',ivSec:'120',ivAlign:true,ivAlert:'vib'};
-    case 'qabf':return {forms:[],activeForm:null};
+    case 'qabf':return {forms:[],activeForm:null,items:{}};/* items: 이 프로젝트 문항 문구(직접 씀) */
     case 'abc':return {sheets:[],session:null,interval:15,audio:{},plan:{start:'',end:'',fired:'',auto:false}};
     case 'hypo':return {when:'',behavior:'',funcs:[],funcOther:'',evidence:'',confidence:'',memo:'',setting:'',cons:'',verify:[],verifyNote:'',more:[]};
     /* scale·when·scores·memo는 예전 '기본 메모' 칸. when·scores는 예전에 적은 내용으로 보여 주고, memo는 주의점 칸으로 옮긴다 */
@@ -1436,8 +1439,9 @@ function defaultData(key){
     default:{const o={};(MEMO_FIELDS[key]||[]).forEach(f=>o[f[0]]='');return o;}
   }
 }
-function ensureProject(p){
+function ensureProject(p,qLeg){/* qLeg: 백업 파일에 든 예전 공통 QABF 문구(있으면 이것을 옮김) */
   p.procs=p.procs||{};
+  const qOld=p.procs.qabf&&p.procs.qabf.data;const qHad=!!(qOld&&qOld.items&&typeof qOld.items==='object');
   if(p.mprocs!=null)p.mprocs=Array.isArray(p.mprocs)?mprocsSort(p.mprocs):undefined;
   PROCS.forEach(x=>{
     const s=p.procs[x.key]=p.procs[x.key]||{status:'none',updatedAt:null,completedAt:null,data:null};
@@ -1453,6 +1457,10 @@ function ensureProject(p){
   if(!Array.isArray(hd.funcs))hd.funcs=[];if(!Array.isArray(hd.verify))hd.verify=[];if(!Array.isArray(hd.more))hd.more=[];hd.more.forEach(hyFix);
   const bd=p.procs.baseline.data,ivd=p.procs.intervene.data;
   [bd,ivd].forEach(o=>{if(!Array.isArray(o.sessions))o.sessions=[];o.sessions.forEach(blFix);});
+  const qd=p.procs.qabf.data;if(!Array.isArray(qd.forms))qd.forms=[];
+  /* 문항은 프로젝트마다 직접 쓴다(2026-12-22). 예전 프로젝트: 응답지가 있으면 그때 쓰던 기기 공통 문구를 그대로 옮기고, 없으면 빈칸 */
+  if(!qHad){const src=(qd.forms.length&&((qLeg&&typeof qLeg==='object')?qLeg:qabfLegacy()))||{};qd.items={};for(let n=1;n<=25;n++)if(src[n])qd.items[n]=src[n];}
+  for(let n=1;n<=25;n++)if(qd.items[n]&&qabfHash(qd.items[n])===QABF_OLD_H[n-1])qd.items[n]=QABF_DEFAULT_ITEMS[n-1];
   const rd=p.procs.rating.data;
   ['raters','rows','funcs','files'].forEach(k=>{if(!Array.isArray(rd[k]))rd[k]=[];});
   if(rd.memo&&rd.memo.trim()){rd.cautions=rd.cautions&&rd.cautions.trim()?rd.cautions+'\n'+rd.memo:rd.memo;rd.memo='';}/* 예전 '메모'는 주의점·메모 칸으로 합친다 */
@@ -2728,21 +2736,23 @@ function viewDefine(p){
 /* 2. QABF */
 function viewQabf(p){
   const q=p.procs.qabf.data;const f=activeForm(p);
+  if(!qItemsAny(q))ui.qItemsOpen='first';const qFirst=ui.qItemsOpen==='first';/* 문항을 아직 안 썼으면 문구 칸을 맨 앞에 펼쳐 둔다 */
   const tabs=q.forms.map(fm=>`<button type="button" class="tab${f&&fm.id===f.id?' on':''}" data-act="qform" data-id="${fm.id}">${esc(fm.rater||'응답자 미입력')}<small>${esc([fm.role,fm.date?fm.date.slice(5).replace('-','/'):''].filter(Boolean).join(' · ')||' ')}</small></button>`).join('');
-  return `
+  return `${qFirst?qItemsPanel(q):''}
   <section class="q-top">
     <div class="tabs" id="q-tabs">${tabs}<button type="button" class="tab add" data-act="qadd">+ 응답지 추가</button></div>
   </section>
-  ${f?qFormView(p,f):`<div class="empty">아직 응답지가 없습니다. 교사·보호자 등 응답자마다 응답지를 하나씩 추가하세요.<button type="button" class="btn primary" data-act="qadd">응답지 추가</button></div>`}
+  ${f?qFormView(p,f):`<div class="empty">아직 응답지가 없습니다. 아래에 문항 25개를 먼저 쓰고, 교사·보호자 등 응답자마다 응답지를 하나씩 추가하세요.<button type="button" class="btn primary" data-act="qadd">응답지 추가</button></div>`}
   ${q.forms.length>1?qCompare(q.forms):''}
-  ${ui.qItemsOpen?qItemsPanel():''}
+  ${ui.qItemsOpen&&!qFirst?qItemsPanel(q):''}
   <div class="row end q-foot"><p class="hint">25문항·5척도, 0~3점 · QABF: Matson &amp; Vollmer(1995)</p><button type="button" class="btn small ghost" data-act="qitems">${ui.qItemsOpen?'문항 문구 설정 닫기':'문항 문구 설정'}</button></div>`;
 }
-function qItemsPanel(){
-  const items=store.settings.qabfItems;
+function qItemsAny(q){const it=q.items||{};for(let n=1;n<=25;n++)if(String(it[n]||'').trim())return true;return false;}
+function qItemsPanel(q){
+  const items=q.items||{};
   return `<section class="card q-items-panel">
-    <div class="sec-head"><h2 class="h3">문항 문구 설정</h2><span class="hint">모든 프로젝트 공통</span></div>
-    <p class="hint">기본은 앱이 쓴 짧은 요약이에요. 원문은 가진 검사지에서 직접 넣으세요.</p>
+    <div class="sec-head"><h2 class="h3">문항 문구 설정</h2><span class="hint">이 프로젝트 응답지 공통</span></div>
+    <p class="hint">가진 검사지를 보고 문항을 직접 쓰세요.</p>
     <ol>${Array.from({length:25},(_,i)=>{const n=i+1;const s=QABF_SCALES[i%5];return `<li><span class="q-no mono">${n}</span><span class="scale-tag">${s.name}</span><textarea rows="1" class="one" id="qtext-${n}" data-f="qitem:${n}" placeholder="문항 ${n} 문구">${esc(items[n]||'')}</textarea></li>`;}).join('')}</ol>
   </section>`;
 }
@@ -2764,15 +2774,15 @@ function qFormView(p,f){
     <div class="sec-head"><h2 class="h3">문항 응답</h2><span class="meta" id="q-count">응답 ${qAnswered(f)}/25</span></div>
     <p class="q-who">응답자: <b>${esc(f.rater||'미입력')}</b>${f.role?` · ${esc(f.role)}`:''}</p>
     <p class="scale-legend">${QABF_OPTS.map(o=>`<span${o.tip?` title="${o.tip}"`:''}><b class="mono">${o.v}</b> ${o.full}${o.sub?` <small class="muted">(${o.sub})</small>`:''}</span>`).join('')}</p>
-    <ol class="q-list">${Array.from({length:25},(_,i)=>qItemRow(f,i+1)).join('')}</ol>
+    <ol class="q-list">${Array.from({length:25},(_,i)=>qItemRow(p,f,i+1)).join('')}</ol>
   </section>
   <section class="card" id="q-result">${qResult(f)}</section>`;
 }
-function qItemRow(f,n){
-  const s=QABF_SCALES[(n-1)%5];const v=f.ratings[n]==null?'':f.ratings[n];const txt=store.settings.qabfItems[n];
+function qItemRow(p,f,n){
+  const s=QABF_SCALES[(n-1)%5];const v=f.ratings[n]==null?'':f.ratings[n];const txt=(p.procs.qabf.data.items||{})[n];
   return `<li class="q-item" id="q-${n}">
     <div class="q-left"><span class="q-no mono">${n}</span><span class="scale-tag">${s.name}</span></div>
-    <p class="q-text">${txt?esc(txt):`<span class="muted">문항 ${n}</span>`}</p>
+    <p class="q-text">${txt?esc(txt):`<span class="muted">문항 ${n} · 문구 미입력</span>`}</p>
     <div class="seg" role="group" aria-label="문항 ${n} 응답">${QABF_OPTS.map(o=>`<button type="button" class="seg-btn${v===o.v?' on':''}" data-act="qrate" data-n="${n}" data-v="${o.v}" aria-pressed="${v===o.v}" title="${o.tip||o.full}">${o.v}</button>`).join('')}</div>
   </li>`;
 }
@@ -4382,7 +4392,7 @@ async function importBackup(file){
   const audioById=new Map((data.audio||[]).map(x=>[x.id,x]));
   let added=0,copies=0,audioIn=0;
   for(const src of data.projects){
-    const p=ensureProject(clone(src));delete p.shared;delete p.owner;if(!p.example&&acctUid())p.owner=acctUid();if(p.procs.abc.data.session)p.procs.abc.data.session.running=false;
+    const p=ensureProject(clone(src),data.settings&&data.settings.qabfItems);delete p.shared;delete p.owner;if(!p.example&&acctUid())p.owner=acctUid();if(p.procs.abc.data.session)p.procs.abc.data.session.running=false;
     const clash=store.projects.some(x=>x.id===p.id);
     const map={};const srcIds=blobIds(p);
     if(clash){p.id=uid('p');p.code=p.code+' (불러옴)';copies++;srcIds.forEach(k=>map[k]=uid('a'));remapAudio(p,map);}
@@ -4689,7 +4699,7 @@ function exampleProject(){
   const ratings2={};vals2.forEach((arr,i)=>arr.forEach((v,k)=>{ratings2[i+1+k*5]=String(v);}));
   const fid=uid('q');
   p.procs.qabf.data={forms:[{id:fid,rater:'담임교사',role:'담임교사',date:ymdLocal(base),behavior:'자리 이탈',ratings,note:'예시 응답입니다.',createdAt:at(0,9,30)},
-    {id:uid('q'),rater:'특수교사',role:'특수교사',date:ymdLocal(base),behavior:'자리 이탈',ratings:ratings2,note:'특수학급 국어 시간 기준 (예시)',createdAt:at(0,9,35)}],activeForm:fid};
+    {id:uid('q'),rater:'특수교사',role:'특수교사',date:ymdLocal(base),behavior:'자리 이탈',ratings:ratings2,note:'특수학급 국어 시간 기준 (예시)',createdAt:at(0,9,35)}],activeForm:fid,items:Object.fromEntries(QABF_DEFAULT_ITEMS.map((t,i)=>[i+1,t]))};
   Object.assign(p.procs.qabf,{status:'done',completedAt:at(0,9,40),updatedAt:at(0,9,40)});
   const A=p.procs.abc.data;
   const s1=uid('n'),s2=uid('n');
@@ -5066,8 +5076,8 @@ document.addEventListener('submit',e=>{
 function onField(el){
   const p=curProject();
   const spec=el.dataset.f;const i=spec.indexOf(':');const scope=spec.slice(0,i),name=spec.slice(i+1);
-  if(scope==='qitem'){store.settings.qabfItems[name]=el.value;scheduleSave();return;}
   if(!p)return;
+  if(scope==='qitem'){p.procs.qabf.data.items[name]=el.value;touch(p,'qabf');return;}
   const val=el.value;
   switch(scope){
     case 'proj':
@@ -5240,8 +5250,8 @@ function inkSpec(el){return el.dataset.f||(el.id==='new-code'?'new:code':el.id==
 function inkTarget(spec){
   const i=spec.indexOf(':');const scope=spec.slice(0,i),name=spec.slice(i+1);
   if(scope==='new')return {obj:inkUI.pending,field:name,save:()=>{}};
-  if(scope==='qitem'){store.settings.qabfInk=store.settings.qabfInk||{};return {obj:store.settings.qabfInk,field:name,save:()=>scheduleSave(),flat:true};}
   const p=curProject();if(!p)return null;
+  if(scope==='qitem')return {obj:p.procs.qabf.data.items,field:name,save:()=>touch(p,'qabf')};
   switch(scope){
     case 'proj':return {obj:p,field:name,save:()=>{p.updatedAt=nowISO();scheduleSave();}};
     case 'prof':return {obj:p.procs.profile.data,field:name,save:()=>touch(p,'profile')};
@@ -5679,7 +5689,7 @@ function kbApply(){
   if(v!==k.orig||(host&&host.value!==v)){
     if(host){host.value=v;host.dispatchEvent(new Event('input',{bubbles:true}));host.dispatchEvent(new Event('change',{bubbles:true}));inkHostMark(host,k.spec);}
     else if(k.t&&k.t.obj&&!k.t.flat&&k.t.obj!==inkUI.pending){k.t.obj[k.t.field]=v;k.t.save();}
-    else if(k.spec.startsWith('qitem:')){store.settings.qabfItems[k.spec.slice(6)]=v;scheduleSave();}
+    else if(k.spec.startsWith('qitem:')){const p=curProject();if(p){p.procs.qabf.data.items[k.spec.slice(6)]=v;touch(p,'qabf');}}
   }
   kbClose();
   if(Sync.cur)syncFlushSoon(50);
@@ -9178,6 +9188,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-22-2',d:'2026-12-22',k:'web',t:'QABF 문항은 직접 쓰기',items:['새 프로젝트의 QABF는 문항 25칸이 비어 있고, 맨 앞에 \'문항 문구 설정\'이 펼쳐짐','쓴 문항은 그 프로젝트의 모든 응답지가 같이 씀(프로젝트마다 따로)','이미 응답지가 있던 프로젝트는 쓰던 문항을 그대로 둠']},
   {id:'2026-12-22-1',d:'2026-12-22',k:'web',t:'간격 기록 신호 설명 쉽게',items:['정의 > 측정 방법 > 간격 기록의 \'벽시계 정각에 맞추기\'를 \'시계에 맞춰 울리기\'로 바꿈','그 아래에 지금 시작하면 신호가 울릴 시각 2개를 보여 줌(간격 길이·체크에 따라 바로 바뀜)','신호 계산은 그대로']},
   {id:'2026-12-14-1',d:'2026-12-14',k:'web',t:'AI에 보낼 내용 고쳐 보내기',items:['AI 쓰는 네 곳(ABC 흐름 읽기·중재 제안·평가 문단·보고서 종합 의견)의 \'보낼 내용 보기\'를 직접 고칠 수 있음','고친 내용이 그대로 AI로 감 · \'처음 내용으로\'로 되돌리기','보고서 종합 의견에도 보낼 내용 칸 생김(인쇄·저장에는 안 나옴)','고친 내용은 앱을 다시 열면 자동 내용으로 돌아감']},
   {id:'2026-12-11-1',d:'2026-12-11',k:'web',t:'화면 문구를 더 자연스럽게',items:['안내·알림 문장을 \'~해요\' 말투의 완결된 문장으로','도움말의 안정 범위 설명을 실제 계산(평균 ±15%, 80%)과 맞춤','칸 이름 통일: 아동→학생, 최종 종료 시간→종료 시각 등','칸과 화면 순서는 그대로']},
