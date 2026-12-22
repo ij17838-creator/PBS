@@ -4,6 +4,23 @@
 
 ---
 
+## 2026-12-22 · 제작자 전용 공지 지우기 없앰
+### 한 일
+- 공지 창의 '지우기' 버튼(제작자 계정만 보이던 것)과 제작자 판별을 없앰. 공지 보기는 그대로
+- 서버에서 이미 지웠던 공지 1개(2026-12-10-1 '출처 문구 줄이기')는 NOTICES에서 빼서 계속 안 보이게 함
+- firestore.rules에서 isMaker·meta/notices 블록 삭제(그 경로는 기본 거부)
+- 앱 안 공지 항목은 넣지 않음(제작자만 보이던 변화, 2026-12-12 결정과 같게)
+### 확인한 것
+- Playwright(탭 800): 공지 창 열림, 지우기 버튼 0개, 2026-12-10-1 안 보임, 오류 없음. 커밋 훅(va-check·smoke) 통과
+- 시험 못 한 것: 실제 Firebase에 새 규칙 게시(사용자가 콘솔에서)
+### 알려진 한계
+- 서버 meta/notices 문서는 남아 있지만 앱이 읽지 않음(새 규칙 게시 후 읽기·쓰기 모두 막힘). 기기 localStorage 'pbs-notice-hidden'도 남지만 안 씀
+### 코드 위치 (index.html)
+- NOTICES·noticeList·noticeUnseen·noticeOpen·noticeClose, 어댑터의 noticeHidden·noticeHide 삭제, CSS .notice-del 삭제
+### 다음에 할 일
+- 사용자: 고친 firestore.rules를 Firebase 콘솔에 게시
+- 공지를 없애고 싶으면 NOTICES에서 항목을 지우고 main 반영
+
 ## 2026-12-22 · 간격 기록 '시계에 맞춰 울리기' 문구와 예시 시각
 ### 한 일
 - 정의 > 측정 방법 > 간격 기록: 체크칸 '벽시계 정각에 맞추기' → '시계에 맞춰 울리기'
@@ -41,23 +58,3 @@
 ### 다음에 할 일
 - 폰·탭에서 고쳐 보내기 써 보기, 고친 글을 남겨 둘지 사용자 결정
 
-## 2026-12-12 · 공지 지우기는 제작자만, 지운 공지는 다시 안 보이게
-### 한 일
-- 공지 창 각 항목 오른쪽 '지우기'(제작자 계정으로 로그인했을 때만 보임) → 그 자리에서 '지우기/취소' 한 번 더 확인
-- 지운 공지는 모든 기기에서 목록·새 소식 수·홈 안내에서 빠짐. NOTICES에 같은 id가 남아 있거나 다시 들어와도 안 보임
-- 사용자 요청으로 '지웠다'는 공지는 띄우지 않음 → 이번 변경도 NOTICES 항목을 넣지 않음(CLAUDE.md 공지 규칙의 예외)
-### 데이터
-- Firestore meta/notices {hidden:[공지 id], at}. 기기에는 localStorage pbs-notice-hidden(서버가 비어도 기기 쪽은 지우지 않음, G-005)
-- 제작자 = 이메일이 확인된 계정 중 이메일 SHA-256이 NOTICE_MAKER와 같은 계정(공개 저장소라 이메일 대신 해시)
-### 확인한 것
-- 규칙 에뮬레이터 시험 9가지 통과: 다른 계정·이메일 미확인 계정은 못 씀, 제작자는 추가만(빼기·문서 지우기 막힘), 로그인 안 해도 읽기 됨
-- Playwright(가짜 어댑터): 제작자만 버튼 보임, 지운 뒤 새로 고침·기기 기록 지운 뒤에도 안 보임
-- 실제 서버·실기기는 확인 못 함
-### 알려진 한계
-- firestore.rules 새 규칙을 콘솔에 게시해야 지우기가 됨(전에는 '지우지 못했어요' 알림)
-- 이메일·비밀번호 계정은 이메일 확인 전이면 제작자로 안 봄 → 구글 로그인으로 지우기
-- 지운 공지 되살리기 버튼 없음(콘솔에서 hidden 배열에서 빼면 됨)
-### 코드 위치 (index.html)
-- noticeList·noticeHid·noticeIsMaker·noticeHidPull·noticeDel·NOTICE_MAKER, 어댑터 noticeHidden·noticeHide, syncOnAuth 한 줄, .notice-del / firestore.rules isMaker·meta/notices
-### 다음에 할 일
-- 사용자: 콘솔에 firestore.rules 게시 → 구글 로그인 후 공지 창에서 지우기 시험

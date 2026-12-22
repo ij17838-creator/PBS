@@ -2,6 +2,27 @@
 
 HANDOFF.md에서 옮긴 오래된 항목입니다.
 
+## 2026-12-12 · 공지 지우기는 제작자만, 지운 공지는 다시 안 보이게
+### 한 일
+- 공지 창 각 항목 오른쪽 '지우기'(제작자 계정으로 로그인했을 때만 보임) → 그 자리에서 '지우기/취소' 한 번 더 확인
+- 지운 공지는 모든 기기에서 목록·새 소식 수·홈 안내에서 빠짐. NOTICES에 같은 id가 남아 있거나 다시 들어와도 안 보임
+- 사용자 요청으로 '지웠다'는 공지는 띄우지 않음 → 이번 변경도 NOTICES 항목을 넣지 않음(CLAUDE.md 공지 규칙의 예외)
+### 데이터
+- Firestore meta/notices {hidden:[공지 id], at}. 기기에는 localStorage pbs-notice-hidden(서버가 비어도 기기 쪽은 지우지 않음, G-005)
+- 제작자 = 이메일이 확인된 계정 중 이메일 SHA-256이 NOTICE_MAKER와 같은 계정(공개 저장소라 이메일 대신 해시)
+### 확인한 것
+- 규칙 에뮬레이터 시험 9가지 통과: 다른 계정·이메일 미확인 계정은 못 씀, 제작자는 추가만(빼기·문서 지우기 막힘), 로그인 안 해도 읽기 됨
+- Playwright(가짜 어댑터): 제작자만 버튼 보임, 지운 뒤 새로 고침·기기 기록 지운 뒤에도 안 보임
+- 실제 서버·실기기는 확인 못 함
+### 알려진 한계
+- firestore.rules 새 규칙을 콘솔에 게시해야 지우기가 됨(전에는 '지우지 못했어요' 알림)
+- 이메일·비밀번호 계정은 이메일 확인 전이면 제작자로 안 봄 → 구글 로그인으로 지우기
+- 지운 공지 되살리기 버튼 없음(콘솔에서 hidden 배열에서 빼면 됨)
+### 코드 위치 (index.html)
+- noticeList·noticeHid·noticeIsMaker·noticeHidPull·noticeDel·NOTICE_MAKER, 어댑터 noticeHidden·noticeHide, syncOnAuth 한 줄, .notice-del / firestore.rules isMaker·meta/notices
+### 다음에 할 일
+- 사용자: 콘솔에 firestore.rules 게시 → 구글 로그인 후 공지 창에서 지우기 시험
+
 ## 2026-12-11 · 화면 문구 다듬기 (순서는 그대로)
 ### 한 일
 - Claude 문서 「PBS 앱 문구 다듬기 안」을 반영. 사용자 조건: 발표 때문에 화면·절차·칸 순서는 바꾸지 않음
