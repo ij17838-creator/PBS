@@ -36,7 +36,7 @@
 - 학생 기본 정보 · viewProfile·pfRef·PF_* · 가설·중재 계획 요약 카드
 - 표적행동 정의 · viewDefine·defWarnings·MEASURES·MEASURE_GUIDE·measureTip · 기초선·중재(측정 단위), 회기 시작 줄
 - 기초선 · viewBaseline·blStats·blJudge·blChart·sesRow·sesSection·BL_*(안정=평균 ±15%·80%)·blJudge0·blWasStable(BL_RULE_DAY 전 기초선이 예전 기준으론 안정이면 한 줄 알림) · 정의, 중재, 평가, 앱 밖 측정, 함께 ＋1. 회기 순서 blSorted(빈 시각은 같은 날 맨 뒤), ses-add는 시작 시각=지금
-- 회기 안 기록(지속·지연·강도·간격) · durEdit·latEd·lvlEd·ivEd·measureOpts·IV_*·LAT_MAXS · 기초선·중재, 앱 밖 측정
+- 회기 안 기록(지속·지연·강도·간격) · durEdit·latEd·lvlEd·ivEd·measureOpts·ivAlignTip(시계 맞춤 예시 시각)·IV_*·LAT_MAXS · 기초선·중재, 앱 밖 측정
 - QABF · viewQabf·qabfScores·qCompare·QABF_* · 가설
 - 행동평정척도 · viewRating·rItemRow·rItemsPanel·rItemsResult(문항 응답 d.items·d.ans·d.steps)·ratingCompare·RATING_* · 가설
 - ABC 관찰 · viewAbc·sheetView·rowView·startSession·endSession·rollover·planAutoStart · 녹음, 낱말 집계, 흐름 읽기, 간편 측정

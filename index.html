@@ -2655,6 +2655,7 @@ function refreshDefine(p){
   const st=$('#stage-tip');if(st)st.textContent=DEF_STAGE_TIP[d.stage]||'';
   const mo=$('#measure-opts');if(mo&&mo.dataset.m!==(d.measure||''))mo.outerHTML=measureOpts(d);
   const it=$('#iv-type-tip');if(it)it.textContent=IV_TYPE_TIP[d.ivType]||'';
+  ivAlignWatch();
 }
 function viewDefine(p){
   const d=p.procs.define.data;const w=defWarnings(d);const g=MEASURE_GUIDE[d.measure];const nw=Object.keys(w).length;
@@ -5082,7 +5083,7 @@ function onField(el){
     case 'define':
       p.procs.define.data[name]=val;touch(p,'define');refreshDefine(p);if(NAT_OPT_F.has(name))natOptsPush(p);break;
     case 'defbool':
-      p.procs.define.data[name]=el.checked;touch(p,'define');if(NAT_OPT_F.has(name))natOptsPush(p);break;
+      p.procs.define.data[name]=el.checked;touch(p,'define');if(name==='ivAlign')ivAlignWatch();if(NAT_OPT_F.has(name))natOptsPush(p);break;
     case 'defcheck':{
       const n=Number(name);const arr=p.procs.define.data.checks;const has=arr.includes(n);
       if(el.checked&&!has)arr.push(n);if(!el.checked&&has)arr.splice(arr.indexOf(n),1);
@@ -7039,6 +7040,20 @@ const LVL_NAMES=['약','중','강'];
 const IV_ALERTS=[['vib','진동'],['sound','소리'],['both','소리+진동'],['quiet','무음 알림']];
 function secLabel(x){x=Number(x);return x>=60?`${x/60}분`:`${x}초`;}
 function latMaxSec(p){const n=Number(p.procs.define.data.latMax);return n>=5?n:60;}
+/* '시계에 맞춰 울리기' 설명 줄: 지금 시작하면 신호가 울릴 시각 2개(ivSlots·안드로이드 firstSignal과 같은 계산) */
+function ivAlignTip(d,now){
+  const n=Number(d.ivSec);const P=n>=10?n:120;const S=secOfDay(now);
+  const t1=d.ivAlign!==false?(Math.floor(S/P)+1)*P:S+P;const ts=[t1,t1+P];
+  const sec=ts.some(t=>t%60);
+  const fmt=t=>{t%=86400;const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h+':'+String(m).padStart(2,'0')+(sec?':'+String(x).padStart(2,'0'):'');};
+  return `지금 시작하면 ${fmt(ts[0])}, ${fmt(ts[1])}에 울려요`;
+}
+/* 설명 줄이 화면에 있을 때만 시각을 새로 고침(1초마다 확인) */
+function ivAlignWatch(){
+  const el=document.getElementById('iv-align-tip');if(!el)return;const p=curProject();
+  if(p){const t=ivAlignTip(p.procs.define.data);if(el.textContent!==t)el.textContent=t;}
+}
+setInterval(ivAlignWatch,1000);
 function ivSecOf(p){const n=Number(p.procs.define.data.ivSec);return n>=10?n:120;}
 /* 표적행동 정의 화면: 고른 측정 방법에 맞는 설정 칸 */
 function measureOpts(d){
@@ -7060,7 +7075,8 @@ function measureOpts(d){
       <label class="field"><span>간격 길이</span><select id="def-ivsec" data-f="define:ivSec">${opt(IV_SECS,d.ivSec,secLabel)}</select></label>
       <label class="field"><span>신호 방식 <small>설치형 앱</small></span><select id="def-ivalert" data-f="define:ivAlert">${IV_ALERTS.map(([x,l])=>`<option value="${x}"${x===d.ivAlert?' selected':''}>${l}</option>`).join('')}</select></label>
     </div>
-    <label class="check"><input type="checkbox" id="def-ivalign" data-f="defbool:ivAlign" ${d.ivAlign!==false?'checked':''}> <span>벽시계 정각에 맞추기</span></label>
+    <label class="check"><input type="checkbox" id="def-ivalign" data-f="defbool:ivAlign" ${d.ivAlign!==false?'checked':''}> <span>시계에 맞춰 울리기</span></label>
+    <p class="hint" id="iv-align-tip">${esc(ivAlignTip(d))}</p>
     <p class="hint" id="iv-type-tip">${esc(IV_TYPE_TIP[d.ivType]||'')}</p>`;
   return `<div class="measure-opts" id="measure-opts" data-m="${esc(m)}">${h}</div>`;
 }
@@ -9167,6 +9183,7 @@ async function repSave(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep.on&&!e.defaultPrevented){const d=$('#ai-dlg');if(d&&!d.hidden)aiDlgClose();else repClose();}});
 
 const NOTICES=[
+  {id:'2026-12-22-1',d:'2026-12-22',k:'web',t:'간격 기록 신호 설명 쉽게',items:['정의 > 측정 방법 > 간격 기록의 \'벽시계 정각에 맞추기\'를 \'시계에 맞춰 울리기\'로 바꿈','그 아래에 지금 시작하면 신호가 울릴 시각 2개를 보여 줌(간격 길이·체크에 따라 바로 바뀜)','신호 계산은 그대로']},
   {id:'2026-12-14-1',d:'2026-12-14',k:'web',t:'AI에 보낼 내용 고쳐 보내기',items:['AI 쓰는 네 곳(ABC 흐름 읽기·중재 제안·평가 문단·보고서 종합 의견)의 \'보낼 내용 보기\'를 직접 고칠 수 있음','고친 내용이 그대로 AI로 감 · \'처음 내용으로\'로 되돌리기','보고서 종합 의견에도 보낼 내용 칸 생김(인쇄·저장에는 안 나옴)','고친 내용은 앱을 다시 열면 자동 내용으로 돌아감']},
   {id:'2026-12-11-1',d:'2026-12-11',k:'web',t:'화면 문구를 더 자연스럽게',items:['안내·알림 문장을 \'~해요\' 말투의 완결된 문장으로','도움말의 안정 범위 설명을 실제 계산(평균 ±15%, 80%)과 맞춤','칸 이름 통일: 아동→학생, 최종 종료 시간→종료 시각 등','칸과 화면 순서는 그대로']},
   {id:'2026-12-10-1',d:'2026-12-10',k:'web',t:'출처 문구 줄이기',items:['평가 > 자세히 맨 아래 출처를 책 이름(저자) 한 줄로 줄임']},
